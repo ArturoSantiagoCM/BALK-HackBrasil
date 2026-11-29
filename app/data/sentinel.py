@@ -27,9 +27,16 @@ def bbox_around(lat: float, lon: float, half_m: float = 500) -> list[float]:
     return [lon - dlon, lat - dlat, lon + dlon, lat + dlat]
 
 
+# Tempo limite das leituras remotas (COG no S3 da AWS). Sem isto, numa rede lenta o GDAL espera indefinidamente e a
+# primeira análise nunca termina; com isto, a leitura falha em segundos e a análise segue como "sem imagem".
+GDAL_REMOTE = dict(AWS_NO_SIGN_REQUEST="YES", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_CONNECTTIMEOUT="10",
+                   GDAL_HTTP_TIMEOUT="45", GDAL_HTTP_MAX_RETRY="2", GDAL_HTTP_RETRY_DELAY="2")
+STAC_TIMEOUT = (10, 30)  # (conexão, leitura) em segundos, para a busca de cenas no Earth Search
+
+
 def _save_window(href: str, bbox: list[float], out: Path, scale: float = 1.0, offset: float = 0.0,
                  as_reflectance: bool = False, nodata_dn: Optional[float] = None) -> None:
-    with rasterio.Env(AWS_NO_SIGN_REQUEST="YES", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
+    with rasterio.Env(**GDAL_REMOTE):
         with rasterio.open(href) as src:
             b = transform_bounds("EPSG:4326", src.crs, *bbox)
             win = from_bounds(*b, transform=src.transform).round_offsets().round_lengths()
@@ -61,7 +68,7 @@ VALIDAS = (4, 5)  # classes da SCL que valem: vegetação e solo exposto (nuvem,
 def _valid_fraction(scl_href: str, bbox: list[float]) -> float:
     """Fração da área com pixel útil na SCL (20 m, leitura barata). É o que diz se a cena serve PARA ESTE TALHÃO:
     o percentual de nuvem do item é do recorte inteiro de 100 km e pode esconder um talhão nublado ou limpo."""
-    with rasterio.Env(AWS_NO_SIGN_REQUEST="YES", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
+    with rasterio.Env(**GDAL_REMOTE):
         with rasterio.open(scl_href) as src:
             b = transform_bounds("EPSG:4326", src.crs, *bbox)
             win = from_bounds(*b, transform=src.transform).round_offsets().round_lengths()
@@ -81,7 +88,7 @@ def fetch_sentinel_clip(lat: float, lon: float, out_dir: Path, today: Optional[d
     today = today or datetime.now()
     out_dir.mkdir(parents=True, exist_ok=True)
     bbox = bbox or bbox_around(lat, lon)
-    client = Client.open(STAC_URL)
+    client = Client.open(STAC_URL, timeout=STAC_TIMEOUT)
     rng = f"{(today - timedelta(days=days)):%Y-%m-%d}/{today:%Y-%m-%d}"
     items = list(client.search(collections=[S2_COLLECTION], bbox=bbox, datetime=rng,
                                query={"eo:cloud_cover": {"lt": max_cloud}}, max_items=40).items())
@@ -177,7 +184,7 @@ def _fetch_soilgrids(url: str, lat: float, lon: float, out: Path) -> bool:
     """Janela pequena de um VRT do SoilGrids, dividida por 10 (g/kg -> %, pH x 10 -> pH). False se falhar."""
     try:
         d = 0.002
-        with rasterio.Env(GDAL_HTTP_TIMEOUT="20"):
+        with rasterio.Env(GDAL_HTTP_CONNECTTIMEOUT="10", GDAL_HTTP_TIMEOUT="20", GDAL_HTTP_MAX_RETRY="1"):
             with rasterio.open(url) as src:
                 b = transform_bounds("EPSG:4326", src.crs, lon - d, lat - d, lon + d, lat + d)
                 win = from_bounds(*b, transform=src.transform).round_offsets().round_lengths()

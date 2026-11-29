@@ -173,3 +173,35 @@ def test_sms_gateway_envia_e_recebe(monkeypatch):
     n = len(sent)
     client.post("/webhooks/smsgate", content=body, headers={"X-Timestamp": ts, "X-Signature": _sign_sms(body, "chave", ts)})
     assert len(sent) == n
+
+
+# ---- tempo de resposta: a conversa não espera a análise; as fontes remotas têm tempo limite ----
+def test_resposta_do_cadastro_sai_antes_da_primeira_analise(monkeypatch):
+    from app import webhooks
+    ordem = []
+    monkeypatch.setattr(webhooks, "deliver", lambda pid, phone, ch, text, **kw: ordem.append(("envio", kw.get("kind"))) or {"ok": True})
+
+    def analise_lenta(pid, full=True):
+        ordem.append(("analise", None))
+        return {"messages": [{"kind": "report", "text": "relatório", "report_token": "t"}], "report_token": "t"}
+
+    monkeypatch.setattr(webhooks, "analyze_producer", analise_lenta)
+    from app.ingest.conversation import Reply
+    monkeypatch.setattr(webhooks, "handle_message", lambda *a, **k: Reply("Cadastro pronto!", producer_id=1, became_active=True))
+    webhooks.process_whatsapp(webhooks.Incoming("m-ordem", "+5565999990000", "20/10"))
+    assert ordem == [("envio", "reply"), ("analise", None), ("envio", "report")]
+
+
+def test_leituras_remotas_do_satelite_tem_tempo_limite(monkeypatch, tmp_path):
+    from app.data import sentinel
+    assert int(sentinel.GDAL_REMOTE["GDAL_HTTP_TIMEOUT"]) <= 60 and "GDAL_HTTP_CONNECTTIMEOUT" in sentinel.GDAL_REMOTE
+    visto = {}
+
+    class Falso:
+        def search(self, **kw):
+            raise RuntimeError("parar aqui")
+
+    monkeypatch.setattr(sentinel.Client, "open", lambda url, timeout=None, **kw: visto.update(timeout=timeout) or Falso())
+    with pytest.raises(RuntimeError, match="parar aqui"):
+        sentinel.fetch_sentinel_clip(-12.5, -55.7, tmp_path)
+    assert visto["timeout"] == sentinel.STAC_TIMEOUT

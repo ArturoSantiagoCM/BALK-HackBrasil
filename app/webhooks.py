@@ -59,18 +59,22 @@ def process_whatsapp(msg: Incoming) -> list[dict]:
     db.log_message(reply.producer_id, msg.phone, "in", "whatsapp", "texto" if msg.text else "localizacao",
                    msg.text or "(pin de localização)", provider_id=msg.id, state="received")  # o que chegou, sem o pin exato
     out = [{"text": reply.text, "media_url": None, "kind": "reply", "token": None}]
+    # a resposta da conversa sai JÁ: a primeira análise (satélite, clima, solo) pode levar 1 minuto ou mais, e o produtor
+    # não pode ficar sem retorno ("Cadastro pronto! Vou analisar...") enquanto as fontes respondem
+    deliver(reply.producer_id, msg.phone, "whatsapp", reply.text, kind="reply")
     if reply.became_active:
         try:
             res = analyze_producer(reply.producer_id, full=True)
-            out += [{"text": m["text"], "media_url": m.get("media_url"), "kind": "report", "token": m.get("report_token") or res["report_token"],
-                     "sms_text": m.get("sms_text")} for m in res["messages"] if m["kind"] == "report" and not m.get("so_clima")]
+            reports = [{"text": m["text"], "media_url": m.get("media_url"), "kind": "report", "token": m.get("report_token") or res["report_token"],
+                        "sms_text": m.get("sms_text")} for m in res["messages"] if m["kind"] == "report" and not m.get("so_clima")]
         except Exception:  # noqa: BLE001  (clima fora do ar etc.: o cadastro vale; o relatório vem no próximo ciclo)
             log.exception("primeira análise falhou para %s", mask_phone(msg.phone))
-            out.append({"text": "Tive um problema para buscar os dados agora. Seu cadastro está feito e eu aviso assim que conseguir.",
-                        "media_url": None, "kind": "reply", "token": None})
-    for m in out:
-        deliver(reply.producer_id, msg.phone, "whatsapp", m["text"], kind=m["kind"], report_token=m["token"],
-                media_url=m["media_url"], sms_text=m.get("sms_text"))
+            reports = [{"text": "Tive um problema para buscar os dados agora. Seu cadastro está feito e eu aviso assim que conseguir.",
+                        "media_url": None, "kind": "reply", "token": None}]
+        for m in reports:
+            deliver(reply.producer_id, msg.phone, "whatsapp", m["text"], kind=m["kind"], report_token=m["token"],
+                    media_url=m["media_url"], sms_text=m.get("sms_text"))
+        out += reports
     for phone, text, channel in reply.notify:  # convite ao sucessor: mensagem para OUTRA pessoa, proativa (template)
         deliver(reply.producer_id, phone, channel, text, kind="convite", proactive=True, purpose="invite")
     return out
@@ -161,14 +165,17 @@ def process_sms(msg: Incoming) -> list[str]:
     r = handle_message(msg.phone, msg.text, channel="sms")
     db.log_message(r.producer_id, msg.phone, "in", "sms", "texto", msg.text, provider_id=msg.id, state="received")
     texts = [(r.text, "reply")]
+    deliver(r.producer_id, msg.phone, "sms", r.text, kind="reply")  # a resposta sai antes da análise, que pode demorar
     if r.became_active:
         try:
             res = analyze_producer(r.producer_id, full=True)
-            texts += [(m["text"], "report") for m in res["messages"] if m["kind"] == "report" and not m.get("so_clima")]
+            reports = [(m["text"], "report") for m in res["messages"] if m["kind"] == "report" and not m.get("so_clima")]
         except Exception:  # noqa: BLE001
             log.exception("primeira análise falhou para %s", mask_phone(msg.phone))
-    for text, kind in texts:
-        deliver(r.producer_id, msg.phone, "sms", text, kind=kind)
+            reports = []
+        for text, kind in reports:
+            deliver(r.producer_id, msg.phone, "sms", text, kind=kind)
+        texts += reports
     for phone, text, channel in r.notify:
         deliver(r.producer_id, phone, channel, text, kind="convite", proactive=True, purpose="invite")
     return [t for t, _ in texts]
