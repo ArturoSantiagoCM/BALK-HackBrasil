@@ -16,6 +16,14 @@ async function carregar() {
     $("t1").textContent = cfg.consentimento.dados_localizacao;
     $("t2").textContent = cfg.consentimento.mensagens;
     $("versao").textContent = "Texto de consentimento " + cfg.consentimento.versao + (cfg.consentimento.status ? " (" + cfg.consentimento.status + ")" : "") + ".";
+    const sb = cfg.whatsapp_sandbox;  // só existe quando o WhatsApp sai pelo Sandbox da Twilio
+    if (sb) {
+      $("sandbox-frase").textContent = sb.frase;
+      $("sandbox-numero").textContent = sb.numero;
+      $("sandbox-link").href = sb.link;
+      $("sandbox").classList.remove("escondido");
+      $("sandbox-dica").classList.remove("escondido");
+    }
   } catch (e) {
     mostrarErro($("erro1"), e);
   }

@@ -28,6 +28,21 @@
   <main class="wrap">
     <h1>Cadastro</h1>
 
+    <section id="sandbox" class="card aviso-sandbox escondido" aria-labelledby="sandbox-t">
+      <h2 id="sandbox-t">Antes de começar: libere o seu WhatsApp</h2>
+      <p>Nesta demonstração, o BALK fala pelo número de testes da Twilio. Ele só consegue escrever para quem mandou
+        antes uma mensagem de liberação. Faça isso uma vez, pelo celular em que você quer receber o código:</p>
+      <ol class="passos">
+        <li>No WhatsApp, mande <strong><code id="sandbox-frase">join</code></strong> para
+          <strong id="sandbox-numero">+1 415 523 8886</strong>. No celular, é só tocar no botão abaixo.</li>
+        <li>Espere a resposta da Twilio confirmando a entrada.</li>
+        <li>Volte aqui e peça o código.</li>
+      </ol>
+      <p><a class="btn sec" id="sandbox-link" href="#" rel="noopener">Abrir o WhatsApp com a mensagem pronta</a></p>
+      <p class="suave">A liberação vale por 3 dias. Depois de liberado, você também pode escrever "Oi" para esse número e
+        fazer o cadastro pela conversa. Mensagens do BALK só chegam até 24 horas depois da sua última mensagem: se um
+        aviso não chegar, mande qualquer texto para o número.</p>
+    </section>
     <section id="passo1" class="card">
       <h2>1. Seu número de WhatsApp</h2>
       <form id="f1" novalidate>
@@ -46,6 +61,7 @@
     <section id="passo2" class="card escondido">
       <h2>2. Digite o código</h2>
       <p>Enviamos 6 dígitos para o seu WhatsApp. Eles valem por 10 minutos.</p>
+      <p class="suave escondido" id="sandbox-dica">Não chegou? Confira se você mandou a mensagem de liberação (o passo do topo da página) e peça um novo código.</p>
       <form id="f2" novalidate>
         <label for="cod">Código</label>
         <input id="cod" class="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"

@@ -6,7 +6,12 @@ Todos implementam send(phone, text, media_url, proactive) e devolvem o id da men
 Os oficiais (Meta e Twilio) NÃO foram testados com contas de verdade (sem chaves). Em produção, canal sem credencial
 LEVANTA ERRO: nunca se "envia" para um console que ninguém lê.
 
-Escolha (get_channel): OPENWA_URL liga o OpenWA para o WhatsApp e SMSGATE_URL liga o Android para o SMS, em QUALQUER modo
+TwilioWhatsAppChannel: WhatsApp pela Twilio, pensado para o Sandbox (número compartilhado +1 415 523 8886, sem chip). Só
+chega a quem mandou a frase "join ..." ao número nos últimos 3 dias; fora da janela de 24 h desde a última mensagem da
+pessoa, a Twilio recusa texto livre (o Sandbox só aceita os templates de teste dela).
+
+Escolha (get_channel): OPENWA_URL liga o OpenWA e TWILIO_WHATSAPP_FROM liga a Twilio para o WhatsApp; SMSGATE_URL liga o
+Android para o SMS. Valem em QUALQUER modo
 de dados (o modo de dados decide de onde vêm satélite e clima; o canal decide para onde vai a mensagem). Sem eles, o
 modo simulado usa o console, e o real usa Meta e Twilio quando há chave.
 """
@@ -14,6 +19,8 @@ import base64
 import itertools
 import logging
 import os
+import threading
+import time
 from typing import Optional
 
 import requests
@@ -139,6 +146,57 @@ class OpenWAChannel:
         return mid
 
 
+# endereço exato com que cada pessoa escreveu pela Twilio ("whatsapp:+55..."), por número normalizado: a conta de WhatsApp
+# de um celular antigo do Brasil pode não ter o 9, e o BALK guarda o número com o 9 (webhooks.br_mobile)
+TWILIO_WA_ADDR: dict[str, str] = {}
+
+
+def remember_twilio_address(phone: str, address: str) -> None:
+    from app.db import norm_phone
+    TWILIO_WA_ADDR[norm_phone(phone)] = address
+    if len(TWILIO_WA_ADDR) > 5000:  # só uma memória de curto prazo; o pior caso é usar o número com o 9
+        TWILIO_WA_ADDR.pop(next(iter(TWILIO_WA_ADDR)))
+
+
+class TwilioWhatsAppChannel:
+    """WhatsApp pela API de mensagens da Twilio (o mesmo endpoint do SMS, com o prefixo whatsapp:)."""
+    name = "whatsapp"
+    MIN_GAP_S = 3.0  # o Sandbox envia no máximo 1 mensagem a cada 3 segundos
+    _lock = threading.Lock()
+    _last = 0.0
+
+    def send(self, phone: str, text: str, media_url: Optional[str] = None, proactive: bool = False,
+             purpose: Optional[str] = None) -> Optional[str]:
+        from app.db import norm_phone
+        sid, token = os.environ["TWILIO_ACCOUNT_SID"], os.environ["TWILIO_AUTH_TOKEN"]
+        to = TWILIO_WA_ADDR.get(norm_phone(phone)) or "whatsapp:+" + phone_digits(phone)
+        data = {"From": config.twilio_whatsapp_from(), "To": to, "Body": text[:1600]}
+        if media_url and media_url.startswith("https://"):  # a Twilio busca a imagem: precisa ser um endereço público
+            data["MediaUrl"] = media_url
+        with TwilioWhatsAppChannel._lock:
+            wait = self.MIN_GAP_S - (time.monotonic() - TwilioWhatsAppChannel._last)
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                r = requests.post(f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json", timeout=15,
+                                  auth=(sid, token), data=data)
+            finally:
+                TwilioWhatsAppChannel._last = time.monotonic()
+        r.raise_for_status()
+        return r.json().get("sid")
+
+
+def is_fictitious(phone: str) -> bool:
+    """Telefone de dado de exemplo (DDD 00, que não existe: o CSV da cooperativa fictícia usa +55 00 9...).
+    Nunca sai por canal real, mesmo com a Twilio ou o OpenWA configurados."""
+    return phone_digits(phone).startswith("5500")
+
+
+def is_real_provider(ch) -> bool:
+    """O canal entrega de verdade (Meta, Twilio, OpenWA ou celular com chip)?"""
+    return isinstance(ch, (SmsChannel, WhatsAppChannel, OpenWAChannel, TwilioWhatsAppChannel, SmsGateChannel))
+
+
 class SmsGateChannel:
     """SMS por um Android com chip, com o app "SMS Gateway for Android" (Apache-2.0, github.com/capcom6/android-sms-gateway).
     SMSGATE_URL: servidor na nuvem do app (https://api.sms-gate.app/3rdparty/v1) ou o servidor local do aparelho
@@ -162,6 +220,8 @@ def phone_digits(phone: str) -> str:
 def get_channel(name: str):
     if name == "whatsapp" and os.getenv("OPENWA_URL"):
         return OpenWAChannel()
+    if name == "whatsapp" and config.twilio_whatsapp_from() and os.getenv("TWILIO_ACCOUNT_SID"):
+        return TwilioWhatsAppChannel()
     if name == "sms" and os.getenv("SMSGATE_URL"):
         return SmsGateChannel()
     if config.data_mode() == "simulado":

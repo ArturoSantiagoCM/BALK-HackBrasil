@@ -88,6 +88,8 @@ def production_problems() -> list[str]:
         )
     if os.getenv("TWILIO_ACCOUNT_SID") and not os.getenv("TWILIO_AUTH_TOKEN"):
         p.append("TWILIO_ACCOUNT_SID definido sem TWILIO_AUTH_TOKEN")
+    if twilio_whatsapp_from() and not (os.getenv("TWILIO_ACCOUNT_SID") and os.getenv("TWILIO_AUTH_TOKEN")):
+        p.append("TWILIO_WHATSAPP_FROM definido sem TWILIO_ACCOUNT_SID e TWILIO_AUTH_TOKEN")
     if os.getenv("OPENWA_URL") and len(os.getenv("OPENWA_WEBHOOK_SECRET", "")) < 16:
         p.append("OPENWA_URL definido sem OPENWA_WEBHOOK_SECRET (16+ caracteres; o webhook do OpenWA ficaria sem assinatura)")
     if os.getenv("SMSGATE_URL") and not os.getenv("SMSGATE_WEBHOOK_KEY"):
@@ -107,10 +109,35 @@ def demo_problems() -> list[str]:
         p.append("BALK_AUTH_SECRET ausente ou curto (24+ caracteres aleatórios)")
     if data_mode() == "real":
         p.append("DATA_MODE=real na demo: use simulado ou auto")
-    for k in ("WHATSAPP_TOKEN", "TWILIO_ACCOUNT_SID", "OPENWA_URL", "SMSGATE_URL"):
+    for k in ("WHATSAPP_TOKEN", "OPENWA_URL", "SMSGATE_URL"):
         if os.getenv(k):
             p.append(f"{k} definido: a demo não envia mensagens reais, remova a credencial")
+    # única exceção: o WhatsApp pelo Sandbox da Twilio (número compartilhado, só chega a quem mandou "join")
+    if os.getenv("TWILIO_ACCOUNT_SID"):
+        if not twilio_whatsapp_from():
+            p.append("TWILIO_ACCOUNT_SID definido sem TWILIO_WHATSAPP_FROM: na demo, a Twilio só serve para o WhatsApp do Sandbox")
+        if os.getenv("TWILIO_FROM"):
+            p.append("TWILIO_FROM definido: a demo não envia SMS reais, remova a variável")
+        if not os.getenv("TWILIO_AUTH_TOKEN"):
+            p.append("TWILIO_AUTH_TOKEN ausente: sem ele não há como conferir a assinatura do webhook da Twilio")
+    elif twilio_whatsapp_from():
+        p.append("TWILIO_WHATSAPP_FROM definido sem TWILIO_ACCOUNT_SID e TWILIO_AUTH_TOKEN")
     return p
+
+
+def twilio_whatsapp_from() -> str:
+    """Remetente do WhatsApp pela Twilio, no formato whatsapp:+<número> (o do Sandbox é whatsapp:+14155238886).
+    Vazio = canal desligado."""
+    v = os.getenv("TWILIO_WHATSAPP_FROM", "").strip()
+    if v and not v.startswith("whatsapp:"):
+        v = "whatsapp:" + v
+    return v
+
+
+def twilio_sandbox_join() -> str:
+    """Frase que a pessoa manda ao número do Sandbox para poder receber mensagens (ex.: "join palavra-palavra").
+    Aparece na página de cadastro. Vazio = a página não mostra as instruções do Sandbox."""
+    return os.getenv("TWILIO_SANDBOX_JOIN", "").strip()[:60]
 
 
 def public_base_url() -> str:

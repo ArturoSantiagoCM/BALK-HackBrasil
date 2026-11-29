@@ -124,6 +124,24 @@ def parse_openwa(payload: dict) -> tuple[list[Incoming], list[tuple[str, str, Op
     return msgs, statuses
 
 
+def parse_twilio_whatsapp(form: dict) -> list[Incoming]:
+    """Formulário do webhook de WhatsApp da Twilio: From=whatsapp:+55..., Body, MessageSid e, num pin de localização,
+    Latitude e Longitude. Guarda o endereço exato para responder ao mesmo (com ou sem o 9)."""
+    from app.channels import remember_twilio_address
+    raw_from, mid = str(form.get("From") or ""), str(form.get("MessageSid") or form.get("SmsMessageSid") or "")
+    if not raw_from.startswith("whatsapp:") or not mid:
+        return []
+    phone = "+" + br_mobile(raw_from.split(":", 1)[1])
+    remember_twilio_address(phone, raw_from)
+    lat, lon = form.get("Latitude"), form.get("Longitude")
+    if lat not in (None, "") and lon not in (None, ""):
+        try:
+            return [Incoming(mid, phone, "", (float(lat), float(lon)))]
+        except ValueError:
+            return []
+    return [Incoming(mid, phone, str(form.get("Body") or ""))]
+
+
 def parse_smsgate(payload: dict) -> list[Incoming]:
     """Corpo do webhook do SMS Gateway for Android: {event: "sms:received", payload: {messageId, message, phoneNumber}}."""
     if payload.get("event") != "sms:received":

@@ -12,6 +12,8 @@ from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from urllib.parse import quote
+
 from pydantic import BaseModel, Field
 
 from app import auth, config, db, db_site, plots as plots_mod, security
@@ -61,7 +63,17 @@ def site_config():
     return {"consentimento": {"versao": c["versao"], "dados_localizacao": c["finalidades"]["dados_localizacao"],
                               "mensagens": c["finalidades"]["mensagens"], "status": c.get("status", "")},
             "mapa": config.map_tiles(), "limites": plots_mod.limits(), "culturas": crop_names(),
-            "brasil_bbox": plots_mod.BRASIL_BBOX}
+            "brasil_bbox": plots_mod.BRASIL_BBOX, "whatsapp_sandbox": _sandbox_info()}
+
+
+def _sandbox_info():
+    """Instruções do Sandbox da Twilio para a tela de cadastro: o código só chega a quem mandou a frase "join" antes."""
+    frm, join = config.twilio_whatsapp_from(), config.twilio_sandbox_join()
+    if not (frm and join):
+        return None
+    digits = "".join(c for c in frm if c.isdigit())
+    shown = f"+1 {digits[1:4]} {digits[4:7]} {digits[7:]}" if len(digits) == 11 and digits[0] == "1" else "+" + digits
+    return {"numero": shown, "frase": join, "link": f"https://wa.me/{digits}?text={quote(join)}"}
 
 
 class SignupStart(BaseModel):

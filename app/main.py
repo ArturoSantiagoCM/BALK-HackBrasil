@@ -147,7 +147,8 @@ def ready():
         db_ok = False
     return {"ok": db_ok, "env": config.env(), "data_mode": config.data_mode(), "engine": config.engine_name(),
             "pendencias": config.production_problems(),
-            "canais": {"whatsapp": "openwa" if os.getenv("OPENWA_URL") else bool(os.getenv("WHATSAPP_TOKEN")),
+            "canais": {"whatsapp": "openwa" if os.getenv("OPENWA_URL") else
+                       "twilio" if config.twilio_whatsapp_from() and os.getenv("TWILIO_ACCOUNT_SID") else bool(os.getenv("WHATSAPP_TOKEN")),
                        "sms": "celular" if os.getenv("SMSGATE_URL") else bool(os.getenv("TWILIO_ACCOUNT_SID")),
                        "ia_redacao": bool(os.getenv("ANTHROPIC_API_KEY"))}}
 
@@ -205,6 +206,23 @@ async def openwa_inbound(request: Request, tasks: BackgroundTasks):
     for m in msgs:
         tasks.add_task(webhooks.process_whatsapp, m)
     return {"recebidas": len(msgs), "status_atualizados": len(statuses)}
+
+
+@public.post("/webhooks/twilio-whatsapp", dependencies=[security.limiter_dependency(webhook_limiter)])
+async def twilio_whatsapp_inbound(request: Request, tasks: BackgroundTasks):
+    """WhatsApp pela Twilio (Sandbox). Valida X-Twilio-Signature com TWILIO_AUTH_TOKEN sobre PUBLIC_BASE_URL + caminho,
+    responde um TwiML vazio na hora e manda as respostas depois, pela API (a análise pode levar 1 minuto)."""
+    d = {k: str(v) for k, v in (await request.form()).items()}
+    token = os.getenv("TWILIO_AUTH_TOKEN", "")
+    if token:
+        url = config.public_base_url() + request.url.path
+        if not security.verify_twilio_signature(url, d, request.headers.get("x-twilio-signature"), token):
+            raise HTTPException(401, "assinatura inválida")
+    elif config.is_production() or config.is_demo():
+        raise HTTPException(503, "TWILIO_AUTH_TOKEN não configurado")
+    for m in webhooks.parse_twilio_whatsapp(d):
+        tasks.add_task(webhooks.process_whatsapp, m)
+    return Response(webhooks.twiml([]), media_type="application/xml")
 
 
 @public.post("/webhooks/smsgate", dependencies=[security.limiter_dependency(webhook_limiter)])

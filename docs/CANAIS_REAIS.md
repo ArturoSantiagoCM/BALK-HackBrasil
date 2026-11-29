@@ -343,3 +343,33 @@ Rodando o OpenWA com `npm run dev` numa máquina Linux, o WhatsApp só funcionou
    `curl -s http://localhost:8000/ready -H "X-API-Key: <BALK_API_KEY>"` deve mostrar `"whatsapp": "openwa"`.
 7. **Túnel:** se o `cloudflared` der `i/o timeout` na porta 7844, a rede bloqueia o túnel; use
    `--protocol http2`, troque de rede ou use o ngrok com o domínio fixo do plano gratuito.
+
+
+## WhatsApp pelo Sandbox da Twilio (branch demo-twilio)
+
+Alternativa ao OpenWA que não precisa de chip nem de celular ligado: a Twilio empresta um número compartilhado
+(+1 415 523 8886). Serve para a demonstração e para o avaliador testar no próprio celular.
+
+**Limites do Sandbox** (documentação da Twilio):
+- Só recebe mensagens quem mandou a frase de entrada (`join <duas-palavras>`) ao número. A entrada vale 3 dias.
+- Texto livre só até 24 horas depois da última mensagem da pessoa. Fora disso, só os templates de teste da Twilio:
+  o aviso do dia seguinte só chega se a pessoa tiver escrito nesse intervalo.
+- No máximo uma mensagem a cada 3 segundos (o canal espera sozinho).
+
+**Configurar:**
+1. Crie uma conta na Twilio. Em Console > Messaging > Try it out > Send a WhatsApp message, ative o Sandbox e anote a
+   frase `join ...`.
+2. Em **Sandbox settings**, em "When a message comes in", ponha `https://<PUBLIC_BASE_URL>/webhooks/twilio-whatsapp`,
+   método POST. O endereço precisa ser exatamente o `PUBLIC_BASE_URL`: a assinatura da Twilio é conferida sobre ele.
+3. No `.env` (ou nas variáveis do Render):
+   ```
+   TWILIO_ACCOUNT_SID=AC...
+   TWILIO_AUTH_TOKEN=...
+   TWILIO_WHATSAPP_FROM=whatsapp:+14155238886
+   TWILIO_SANDBOX_JOIN=join <suas-duas-palavras>
+   ```
+   Deixe `TWILIO_FROM` vazio (sem SMS real) e `OPENWA_URL` vazio (o OpenWA tem prioridade sobre a Twilio).
+4. Confira com `curl -s <base>/ready -H "X-API-Key: <BALK_API_KEY>"`: `"whatsapp": "twilio"`.
+
+**Na demo pública (`BALK_ENV=demo`):** a Twilio é o único canal real aceito, e só para o WhatsApp do Sandbox. Os
+produtores fictícios do CSV (DDD 00) continuam indo só para o simulador: telefone com DDD 00 nunca sai por canal real.
