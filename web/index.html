@@ -22,7 +22,10 @@
         <a href="#numeros">O problema</a><a href="#como">Como funciona</a><a href="#demo">Demo</a><a
           href="#transparencia">Transparência</a><a href="#quem">Para quem</a><a href="#time">Time</a><a href="#entrega">Entrega</a>
       </nav>
-      <span class="track">Hack Brasil 2026 · Logística &amp; automação</span>
+      <div class="auth" role="group" aria-label="Acesso à conta">
+        <a class="btn ghost sm" href="/app/entrar.html">Entrar</a>
+        <a class="btn sm" href="/app/cadastro.html">Criar conta</a>
+      </div>
     </div>
   </header>
 
@@ -131,6 +134,18 @@
         <h2>Veja o que o Seu João recebe no celular.</h2>
         <p class="lead">Escolha um momento da safra. Os dados abaixo são de amostra e a conta é um exemplo ilustrativo
           do que o BALK calcula.</p>
+        <div class="note limites" id="limites">
+          <strong>Limitações do estado atual</strong>
+          <ul>
+            <li>Os simuladores desta página e do <a href="/demo/index.html">simulador completo</a> usam dados de
+              amostra e não enviam mensagens reais.</li>
+            <li>O WhatsApp real, com dados reais de satélite e clima, já funciona, mas roda num computador da equipe
+              com um número de teste. Ele não está aberto ao público: aparece no vídeo.</li>
+            <li>O SMS real depende de um celular com chip ligado e não está disponível ao público.</li>
+            <li>Os dados reais foram testados em poucos locais e datas, e as regras agronômicas estão em revisão.</li>
+            <li>O servidor gratuito desliga após 15 minutos sem acesso: o primeiro acesso pode levar cerca de 1 minuto.</li>
+          </ul>
+        </div>
         <div class="demo-grid">
           <div>
             <div class="scen" id="scen" role="group" aria-label="Cenários"></div>
@@ -316,6 +331,8 @@
             <li>Trilha Logística &amp; automação</li>
             <li>Time de 4 estudantes</li>
             <li><a href="/app/produtor.html">Para produtores</a></li>
+            <li><a href="/app/termos.html">Termos de uso</a></li>
+            <li><a href="/app/privacidade.html">Privacidade</a></li>
           </ul>
         </div>
         <div>

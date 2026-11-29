@@ -1,6 +1,13 @@
 import { api, mostrarErro, limparErro } from "/app/js/api.js";
 
 const $ = (id) => document.getElementById(id);
+
+// /app/cadastro.html?modo=entrar: o mesmo fluxo (código no WhatsApp) serve para entrar; só o título muda
+if (new URLSearchParams(location.search).get("modo") === "entrar") {
+  const h1 = document.querySelector("main h1");
+  if (h1) h1.textContent = "Entrar";
+  document.title = "BALK: entrar";
+}
 let telefone = "";
 
 async function carregar() {
