@@ -321,3 +321,25 @@ O túnel do passo 5 cai se o computador desligar ou dormir. Para alguns dias de 
 - **Para escala e produção,** o caminho continua sendo o oficial: a WhatsApp Cloud API da Meta, com templates
   aprovados, e um provedor de SMS com contrato. Os dois já estão no código (`WHATSAPP_*` e `TWILIO_*` no
   `.env.example`). O OpenWA e o celular com chip servem para a demonstração.
+
+
+## Problemas encontrados no primeiro teste real (27/11)
+
+Rodando o OpenWA com `npm run dev` numa máquina Linux, o WhatsApp só funcionou depois destes ajustes:
+
+1. **`RESOLVE_LID_TO_PHONE=true` no `.env` da pasta do OpenWA** (crie o arquivo se não existir, ao lado do
+   `package.json`). Sem isso, o WhatsApp manda o remetente como id de privacidade (`...@lid`), sem o número, e o
+   BALK descarta a mensagem: o webhook responde 200, mas nenhuma linha `in` aparece na tabela `messages`. No
+   Docker, a linha já está no `docker-compose.yml`.
+2. **Portas do OpenWA em modo de desenvolvimento:** o painel fica em `http://localhost:2886` e a API em
+   `http://localhost:2785` (a do `OPENWA_URL`). Em produção (Docker), painel e API ficam na 2785.
+3. **Chrome do OpenWA:** se a sessão falhar com "Could not find Chrome", rode `npx puppeteer browsers install chrome`
+   na pasta do OpenWA.
+4. **Id da sessão:** as rotas `/api/sessions/<id>/...` usam o `id` (formato 8-4-4-4-12), não o nome da sessão.
+5. **Webhook pelo próprio computador:** se o cadastro do webhook com o endereço do túnel der "Destination address is
+   not allowed", ponha `SSRF_ALLOWED_HOSTS=localhost` no `.env` do OpenWA e cadastre
+   `http://localhost:8000/webhooks/openwa`. Assim o webhook do WhatsApp também não muda quando o túnel muda.
+6. **Conferir os canais:** os canais aparecem no `/ready` (com a chave), não no `/health`:
+   `curl -s http://localhost:8000/ready -H "X-API-Key: <BALK_API_KEY>"` deve mostrar `"whatsapp": "openwa"`.
+7. **Túnel:** se o `cloudflared` der `i/o timeout` na porta 7844, a rede bloqueia o túnel; use
+   `--protocol http2`, troque de rede ou use o ngrok com o domínio fixo do plano gratuito.

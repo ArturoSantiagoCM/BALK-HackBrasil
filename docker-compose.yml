@@ -49,6 +49,7 @@ services:
     environment:
       - NODE_ENV=production
       - SSRF_ALLOWED_HOSTS=api
+      - RESOLVE_LID_TO_PHONE=true   # sem isto o remetente chega só como @lid (sem o número) e o BALK descarta a mensagem
       - TZ=America/Sao_Paulo
     volumes:
       - openwa_data:/app/data
