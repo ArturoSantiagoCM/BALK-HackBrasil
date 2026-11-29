@@ -107,7 +107,7 @@ def _fake_client(monkeypatch, tmp_path, with_dem=True, cloud_items=True, items=N
 
     class FakeClient:
         @staticmethod
-        def open(url):
+        def open(url, **kw):  # o código real passa timeout=STAC_TIMEOUT
             c = FakeClient()
             c.url = url
             return c
