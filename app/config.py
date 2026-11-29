@@ -88,6 +88,8 @@ def production_problems() -> list[str]:
         )
     if os.getenv("TWILIO_ACCOUNT_SID") and not os.getenv("TWILIO_AUTH_TOKEN"):
         p.append("TWILIO_ACCOUNT_SID definido sem TWILIO_AUTH_TOKEN")
+    if telegram_token() and len(os.getenv("TELEGRAM_WEBHOOK_SECRET", "")) < 24:
+        p.append("TELEGRAM_BOT_TOKEN definido sem TELEGRAM_WEBHOOK_SECRET (24+ caracteres)")
     if os.getenv("OPENWA_URL") and len(os.getenv("OPENWA_WEBHOOK_SECRET", "")) < 16:
         p.append("OPENWA_URL definido sem OPENWA_WEBHOOK_SECRET (16+ caracteres; o webhook do OpenWA ficaria sem assinatura)")
     if os.getenv("SMSGATE_URL") and not os.getenv("SMSGATE_WEBHOOK_KEY"):
@@ -110,7 +112,20 @@ def demo_problems() -> list[str]:
     for k in ("WHATSAPP_TOKEN", "TWILIO_ACCOUNT_SID", "OPENWA_URL", "SMSGATE_URL"):
         if os.getenv(k):
             p.append(f"{k} definido: a demo não envia mensagens reais, remova a credencial")
+    # única exceção: o bot do Telegram (API oficial, sem chip; só fala com quem abriu o bot e compartilhou o número)
+    if telegram_token() and len(os.getenv("TELEGRAM_WEBHOOK_SECRET", "")) < 24:
+        p.append("TELEGRAM_WEBHOOK_SECRET ausente ou curto (24+ caracteres de A-Z, a-z, 0-9, _ e -)")
     return p
+
+
+def telegram_token() -> str:
+    """Token do bot, dado pelo @BotFather. Vazio = Telegram desligado."""
+    return os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+
+
+def telegram_bot_username() -> str:
+    """Nome do bot sem o @ (ex.: BALK_demo_bot), para o link t.me na página de cadastro."""
+    return os.getenv("TELEGRAM_BOT_USERNAME", "").strip().lstrip("@")
 
 
 def public_base_url() -> str:

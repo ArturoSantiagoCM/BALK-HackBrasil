@@ -16,6 +16,15 @@ async function carregar() {
     $("t1").textContent = cfg.consentimento.dados_localizacao;
     $("t2").textContent = cfg.consentimento.mensagens;
     $("versao").textContent = "Texto de consentimento " + cfg.consentimento.versao + (cfg.consentimento.status ? " (" + cfg.consentimento.status + ")" : "") + ".";
+    const tg = cfg.telegram;  // só existe quando o BALK fala pelo bot do Telegram (demonstração)
+    if (tg) {
+      $("telegram-bot").textContent = tg.bot;
+      $("telegram-link").href = tg.link;
+      $("telegram").classList.remove("escondido");
+      $("tg-dica").classList.remove("escondido");
+      document.querySelectorAll(".canal-nome").forEach((el) => { el.textContent = "Telegram"; });
+      $("passo1-t").textContent = "1. Seu celular (o mesmo número do Telegram)";
+    }
   } catch (e) {
     mostrarErro($("erro1"), e);
   }

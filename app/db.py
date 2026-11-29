@@ -64,6 +64,8 @@ CREATE TABLE IF NOT EXISTS links (
   token TEXT PRIMARY KEY, producer_id INTEGER, scope TEXT, created_at TEXT, expires_at TEXT);
 CREATE TABLE IF NOT EXISTS processed_messages (
   id TEXT PRIMARY KEY, at TEXT);
+CREATE TABLE IF NOT EXISTS telegram_links (
+  phone TEXT PRIMARY KEY, chat_id TEXT NOT NULL UNIQUE, linked_at TEXT);
 CREATE TABLE IF NOT EXISTS reports (
   token TEXT PRIMARY KEY, producer_id INTEGER, created_at TEXT, expires_at TEXT, data_json TEXT);
 """
@@ -429,6 +431,27 @@ def seen_message(message_id: str) -> bool:
             return True
 
 
+def link_telegram(phone: str, chat_id: str) -> None:
+    """Liga o telefone (contato que a própria pessoa compartilhou no Telegram) à conversa com o bot. Um chat por número e
+    um número por chat: se a pessoa trocar de número ou de conta, o vínculo antigo é substituído."""
+    phone = norm_phone(phone)
+    with connect() as con:
+        con.execute("DELETE FROM telegram_links WHERE phone=? OR chat_id=?", (phone, str(chat_id)))
+        con.execute("INSERT INTO telegram_links (phone, chat_id, linked_at) VALUES (?,?,?)", (phone, str(chat_id), _now()))
+
+
+def telegram_chat(phone: str) -> Optional[str]:
+    with connect() as con:
+        row = con.execute("SELECT chat_id FROM telegram_links WHERE phone=?", (norm_phone(phone),)).fetchone()
+    return row["chat_id"] if row else None
+
+
+def telegram_phone(chat_id: str) -> Optional[str]:
+    with connect() as con:
+        row = con.execute("SELECT phone FROM telegram_links WHERE chat_id=?", (str(chat_id),)).fetchone()
+    return row["phone"] if row else None
+
+
 def delete_producer(producer_id: int) -> dict:
     """LGPD: apaga o produtor e tudo que é dele (análises, alertas, relatórios, escalonamentos e a pasta de dados)."""
     import hashlib
@@ -442,6 +465,7 @@ def delete_producer(producer_id: int) -> dict:
                   "sessions", "magic_links", "farms", "seasons", "observations"):
             counts[t] = con.execute(f"DELETE FROM {t} WHERE producer_id=?", (producer_id,)).rowcount
         for ph in phones:  # consentimentos e mensagens sem produtor associado, do mesmo número
+            counts["telegram"] = counts.get("telegram", 0) + con.execute("DELETE FROM telegram_links WHERE phone=?", (ph,)).rowcount
             counts["consents"] += con.execute("DELETE FROM consents WHERE phone=?", (ph,)).rowcount
             counts["messages"] += con.execute("DELETE FROM messages WHERE phone=?", (ph,)).rowcount
             counts["verifications"] = counts.get("verifications", 0) + con.execute("DELETE FROM verifications WHERE phone=?", (ph,)).rowcount
@@ -479,7 +503,7 @@ def reset_all() -> None:
     with connect() as con:
         for t in ("producers", "analyses", "alert_log", "cache", "escalations", "reports", "messages", "contacts",
                   "consents", "links", "audit_log", "processed_messages", "plots", "verifications", "sessions",
-                  "magic_links", "farms", "seasons", "observations"):
+                  "magic_links", "farms", "seasons", "observations", "telegram_links"):
             con.execute(f"DELETE FROM {t}")
 
 

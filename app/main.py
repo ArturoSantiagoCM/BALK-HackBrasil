@@ -5,6 +5,7 @@ Três grupos de rotas:
 - públicas com defesa própria: webhooks (assinatura da Meta e da Twilio) e a página de relatório (token aleatório, expira);
 - de demonstração (simulador, /maps, /docs): só existem fora de BALK_ENV=production.
 """
+import hmac
 import json
 import logging
 import os
@@ -147,7 +148,8 @@ def ready():
         db_ok = False
     return {"ok": db_ok, "env": config.env(), "data_mode": config.data_mode(), "engine": config.engine_name(),
             "pendencias": config.production_problems(),
-            "canais": {"whatsapp": "openwa" if os.getenv("OPENWA_URL") else bool(os.getenv("WHATSAPP_TOKEN")),
+            "canais": {"whatsapp": "openwa" if os.getenv("OPENWA_URL") else
+                       "telegram" if config.telegram_token() else bool(os.getenv("WHATSAPP_TOKEN")),
                        "sms": "celular" if os.getenv("SMSGATE_URL") else bool(os.getenv("TWILIO_ACCOUNT_SID")),
                        "ia_redacao": bool(os.getenv("ANTHROPIC_API_KEY"))}}
 
@@ -205,6 +207,34 @@ async def openwa_inbound(request: Request, tasks: BackgroundTasks):
     for m in msgs:
         tasks.add_task(webhooks.process_whatsapp, m)
     return {"recebidas": len(msgs), "status_atualizados": len(statuses)}
+
+
+@public.post("/webhooks/telegram", dependencies=[security.limiter_dependency(webhook_limiter)])
+async def telegram_inbound(request: Request, tasks: BackgroundTasks):
+    """Bot do Telegram. Confere o cabeçalho X-Telegram-Bot-Api-Secret-Token (o secret_token do setWebhook) com
+    TELEGRAM_WEBHOOK_SECRET, responde 200 logo e processa depois (a análise pode levar 1 minuto)."""
+    secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+    if secret:
+        got = request.headers.get("x-telegram-bot-api-secret-token") or ""
+        if not hmac.compare_digest(got.encode(), secret.encode()):
+            raise HTTPException(401, "segredo inválido")
+    elif config.is_production() or config.is_demo():
+        raise HTTPException(503, "TELEGRAM_WEBHOOK_SECRET não configurado")
+    try:
+        update = await request.json()
+    except ValueError:
+        raise HTTPException(400, "corpo inválido")
+    if not isinstance(update, dict):
+        raise HTTPException(400, "corpo inválido")
+    tasks.add_task(_telegram_safe, update)
+    return {"ok": True}
+
+
+def _telegram_safe(update: dict) -> None:
+    try:
+        webhooks.process_telegram(update)
+    except Exception:  # noqa: BLE001  (um erro do Telegram não pode derrubar o servidor)
+        log.exception("falha ao processar a mensagem do Telegram")
 
 
 @public.post("/webhooks/smsgate", dependencies=[security.limiter_dependency(webhook_limiter)])

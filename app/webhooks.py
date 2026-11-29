@@ -124,6 +124,52 @@ def parse_openwa(payload: dict) -> tuple[list[Incoming], list[tuple[str, str, Op
     return msgs, statuses
 
 
+TG_ASK = ("Olá! Eu sou o BALK: avisos curtos de clima, satélite e colheita para a sua lavoura.\n\n"
+          "Para começar, toque em \"Compartilhar meu número\" aqui embaixo. É o seu número que identifica a sua conta "
+          "(é o mesmo do cadastro pelo site).")
+TG_OWN = "Por segurança, compartilhe o SEU número pelo botão \"Compartilhar meu número\"."
+TG_LINKED = ("Número confirmado.\n\nSe você está se cadastrando pelo site, volte lá e peça o código: ele chega aqui.\n"
+             "Para se cadastrar por esta conversa, mande Oi.")
+
+
+def process_telegram(update: dict) -> list[dict]:
+    """Uma atualização do bot do Telegram. Conversa privada apenas. Sem número vinculado, pede o contato (o Telegram só
+    mostra o telefone ao bot se a pessoa compartilhar); com número, segue o mesmo fluxo do WhatsApp."""
+    from app.channels import TelegramChannel
+    msg = update.get("message") or {}
+    chat = msg.get("chat") or {}
+    if chat.get("type") != "private" or "update_id" not in update:
+        return []
+    chat_id, uid = str(chat.get("id")), (msg.get("from") or {}).get("id")
+    tg = TelegramChannel()
+    contact = msg.get("contact")
+    if contact:
+        if not uid or contact.get("user_id") != uid:  # contato de outra pessoa não vale como identidade
+            tg.ask_contact(chat_id, TG_OWN)
+            return []
+        phone = "+" + br_mobile(str(contact.get("phone_number") or ""))
+        if len(phone) < 9:
+            tg.ask_contact(chat_id, TG_OWN)
+            return []
+        db.link_telegram(phone, chat_id)
+        tg.confirm_contact(chat_id, TG_LINKED)
+        return []
+    phone = db.telegram_phone(chat_id)
+    if not phone:
+        tg.ask_contact(chat_id, TG_ASK)
+        return []
+    mid = f"tg-{update['update_id']}"
+    loc = msg.get("location")
+    if loc and "latitude" in loc and "longitude" in loc:
+        return process_whatsapp(Incoming(mid, phone, "", (float(loc["latitude"]), float(loc["longitude"]))))
+    text = str(msg.get("text") or "").strip()
+    if not text:
+        return []
+    if text.startswith("/start"):  # o botão Iniciar (ou o link t.me/...?start=...) vale como um "Oi"
+        text = "Oi"
+    return process_whatsapp(Incoming(mid, phone, text))
+
+
 def parse_smsgate(payload: dict) -> list[Incoming]:
     """Corpo do webhook do SMS Gateway for Android: {event: "sms:received", payload: {messageId, message, phoneNumber}}."""
     if payload.get("event") != "sms:received":

@@ -61,7 +61,15 @@ def site_config():
     return {"consentimento": {"versao": c["versao"], "dados_localizacao": c["finalidades"]["dados_localizacao"],
                               "mensagens": c["finalidades"]["mensagens"], "status": c.get("status", "")},
             "mapa": config.map_tiles(), "limites": plots_mod.limits(), "culturas": crop_names(),
-            "brasil_bbox": plots_mod.BRASIL_BBOX}
+            "brasil_bbox": plots_mod.BRASIL_BBOX, "telegram": _telegram_info()}
+
+
+def _telegram_info():
+    """Bot do Telegram para a tela de cadastro: o código só chega a quem abriu o bot e compartilhou o número antes."""
+    bot = config.telegram_bot_username()
+    if not (config.telegram_token() and bot):
+        return None
+    return {"bot": "@" + bot, "link": f"https://t.me/{bot}?start=site"}
 
 
 class SignupStart(BaseModel):

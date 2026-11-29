@@ -6,7 +6,12 @@ Todos implementam send(phone, text, media_url, proactive) e devolvem o id da men
 Os oficiais (Meta e Twilio) NÃO foram testados com contas de verdade (sem chaves). Em produção, canal sem credencial
 LEVANTA ERRO: nunca se "envia" para um console que ninguém lê.
 
-Escolha (get_channel): OPENWA_URL liga o OpenWA para o WhatsApp e SMSGATE_URL liga o Android para o SMS, em QUALQUER modo
+TelegramChannel: bot do Telegram (API oficial e gratuita, sem chip). Ocupa o lugar do WhatsApp: a mensagem é a mesma, só o
+transporte muda. Só fala com quem abriu o bot e compartilhou o próprio número (o vínculo número -> chat fica em
+telegram_links); para quem não fez isso, o envio falha e a entrega tenta o SMS.
+
+Escolha (get_channel): OPENWA_URL liga o OpenWA e TELEGRAM_BOT_TOKEN liga o Telegram no lugar do WhatsApp; SMSGATE_URL liga
+o Android para o SMS. Valem em QUALQUER modo
 de dados (o modo de dados decide de onde vêm satélite e clima; o canal decide para onde vai a mensagem). Sem eles, o
 modo simulado usa o console, e o real usa Meta e Twilio quando há chave.
 """
@@ -139,6 +144,63 @@ class OpenWAChannel:
         return mid
 
 
+def telegram_html(text: str) -> str:
+    """O texto do BALK usa o negrito do WhatsApp (*assim*). No Telegram vira <b>, com o resto escapado para HTML."""
+    import html
+    import re
+    return re.sub(r"\*([^*\n]+)\*", r"<b>\1</b>", html.escape(text, quote=False))
+
+
+class TelegramNotLinked(RuntimeError):
+    """O número ainda não abriu o bot e compartilhou o contato: o Telegram não deixa o bot escrever primeiro."""
+
+
+class TelegramChannel:
+    name = "whatsapp"  # ocupa o lugar do WhatsApp: mesmo texto, mesmo registro em `messages`
+
+    def _api(self, method: str, payload: dict) -> dict:
+        r = requests.post(f"https://api.telegram.org/bot{config.telegram_token()}/{method}", json=payload, timeout=15)
+        data = r.json() if r.content else {}
+        if not r.ok or not data.get("ok"):  # o erro do Telegram vem no corpo; o token (na URL) nunca vai para o log
+            raise RuntimeError(f"Telegram {method}: {r.status_code} {str(data.get('description', ''))[:120]}")
+        return data.get("result") or {}
+
+    def send(self, phone: str, text: str, media_url: Optional[str] = None, proactive: bool = False,
+             purpose: Optional[str] = None) -> Optional[str]:
+        from app import db
+        chat = db.telegram_chat(phone)
+        if not chat:
+            raise TelegramNotLinked("o número ainda não abriu o bot do BALK no Telegram")
+        res = self._api("sendMessage", {"chat_id": chat, "text": telegram_html(text[:3500]), "parse_mode": "HTML",
+                                         "link_preview_options": {"is_disabled": True}})
+        if media_url and media_url.startswith("https://"):  # o Telegram busca a imagem: precisa ser um endereço público
+            try:
+                self._api("sendPhoto", {"chat_id": chat, "photo": media_url})
+            except Exception as e:  # noqa: BLE001  (o texto, com o link, já foi: a imagem é um extra)
+                log.warning("imagem não enviada pelo Telegram: %s", e)
+        return str(res.get("message_id")) if res.get("message_id") is not None else None
+
+    def ask_contact(self, chat_id: str, text: str) -> None:
+        """Botão "Compartilhar meu número": o Telegram não mostra o telefone ao bot sem isso."""
+        self._api("sendMessage", {"chat_id": chat_id, "text": text, "reply_markup": {
+            "keyboard": [[{"text": "Compartilhar meu número", "request_contact": True}]],
+            "resize_keyboard": True, "one_time_keyboard": True}})
+
+    def confirm_contact(self, chat_id: str, text: str) -> None:
+        self._api("sendMessage", {"chat_id": chat_id, "text": text, "reply_markup": {"remove_keyboard": True}})
+
+
+def is_fictitious(phone: str) -> bool:
+    """Telefone de dado de exemplo (DDD 00, que não existe: o CSV da cooperativa fictícia usa +55 00 9...).
+    Nunca sai por canal real."""
+    return phone_digits(phone).startswith("5500")
+
+
+def is_real_provider(ch) -> bool:
+    """O canal entrega de verdade (Meta, Twilio, OpenWA, Telegram ou celular com chip)?"""
+    return isinstance(ch, (SmsChannel, WhatsAppChannel, OpenWAChannel, TelegramChannel, SmsGateChannel))
+
+
 class SmsGateChannel:
     """SMS por um Android com chip, com o app "SMS Gateway for Android" (Apache-2.0, github.com/capcom6/android-sms-gateway).
     SMSGATE_URL: servidor na nuvem do app (https://api.sms-gate.app/3rdparty/v1) ou o servidor local do aparelho
@@ -162,6 +224,8 @@ def phone_digits(phone: str) -> str:
 def get_channel(name: str):
     if name == "whatsapp" and os.getenv("OPENWA_URL"):
         return OpenWAChannel()
+    if name == "whatsapp" and config.telegram_token():
+        return TelegramChannel()
     if name == "sms" and os.getenv("SMSGATE_URL"):
         return SmsGateChannel()
     if config.data_mode() == "simulado":

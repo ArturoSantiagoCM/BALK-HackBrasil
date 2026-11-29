@@ -8,7 +8,7 @@ import time
 from typing import Optional
 
 from app import db
-from app.channels import get_channel
+from app.channels import ConsoleChannel, TelegramNotLinked, get_channel, is_fictitious, is_real_provider
 from app.security import mask_phone
 
 log = logging.getLogger("balk.delivery")
@@ -29,17 +29,25 @@ def deliver(producer_id: Optional[int], phone: str, channel: str, text: str, *, 
     err = ""
     for attempt in range(RETRIES):
         try:
-            pid = get_channel(channel).send(phone, text, media_url, proactive=proactive, **extra)
+            ch = get_channel(channel)
+            if is_fictitious(phone) and is_real_provider(ch):  # dado de exemplo nunca sai por canal real
+                ch = ConsoleChannel(channel)
+            pid = ch.send(phone, text, media_url, proactive=proactive, **extra)
             db.update_message(mid, state="sent", provider_id=pid)
             return {"ok": True, "channel": channel, "message_id": mid, "error": ""}
         except Exception as e:  # noqa: BLE001
             err = f"{type(e).__name__}: {e}"[:300]
             log.warning("falha de envio (%s, tentativa %d) para %s: %s", channel, attempt + 1, mask_phone(phone), err)
+            if isinstance(e, TelegramNotLinked):  # tentar de novo não adianta: a pessoa precisa abrir o bot antes
+                break
             if attempt + 1 < RETRIES:
                 time.sleep(BACKOFF_S * (2 ** attempt))
     if channel == "whatsapp" and sms_text:  # reserva: o aviso importante não pode morrer só porque o WhatsApp falhou
         try:
-            pid = get_channel("sms").send(phone, sms_text, None, proactive=True, **extra)
+            ch = get_channel("sms")
+            if is_fictitious(phone) and is_real_provider(ch):
+                ch = ConsoleChannel("sms")
+            pid = ch.send(phone, sms_text, None, proactive=True, **extra)
             db.update_message(mid, state="sent", provider_id=pid, channel="sms", error=f"whatsapp falhou ({err}); enviado por SMS")
             return {"ok": True, "channel": "sms", "message_id": mid, "error": err}
         except Exception as e:  # noqa: BLE001

@@ -343,3 +343,36 @@ Rodando o OpenWA com `npm run dev` numa máquina Linux, o WhatsApp só funcionou
    `curl -s http://localhost:8000/ready -H "X-API-Key: <BALK_API_KEY>"` deve mostrar `"whatsapp": "openwa"`.
 7. **Túnel:** se o `cloudflared` der `i/o timeout` na porta 7844, a rede bloqueia o túnel; use
    `--protocol http2`, troque de rede ou use o ngrok com o domínio fixo do plano gratuito.
+
+
+## Bot do Telegram (branch demo-telegram)
+
+Canal da demonstração para o avaliador testar no próprio celular sem chip, sem celular ligado e sem custo. O bot ocupa
+o lugar do WhatsApp: as mensagens são as mesmas. O produto continua pensado para o WhatsApp.
+
+**Como funciona:** o Telegram não mostra o telefone ao bot. Na primeira conversa, o bot pede para a pessoa tocar em
+"Compartilhar meu número" (só vale o número da própria conta). O BALK guarda o vínculo número -> conversa
+(`telegram_links`) e, daí em diante, tudo que iria para o WhatsApp daquele número vai para o bot, inclusive o código do
+site e os avisos do dia (o Telegram não tem a janela de 24 h do WhatsApp). Telefone de exemplo (DDD 00) nunca sai pelo
+bot. Excluir a conta apaga o vínculo.
+
+**Configurar:**
+1. No Telegram, fale com o **@BotFather**, mande `/newbot`, escolha o nome (ex.: BALK) e o usuário (termina em `bot`).
+   Ele devolve o token. Opcional: `/setuserpic` e `/setdescription` para a foto e a descrição.
+2. Gere o segredo do webhook: `python -c "import secrets;print(secrets.token_urlsafe(32))"`.
+3. Variáveis (no Render ou no `.env`):
+   ```
+   TELEGRAM_BOT_TOKEN=<token do BotFather>
+   TELEGRAM_BOT_USERNAME=<usuário do bot, sem @>
+   TELEGRAM_WEBHOOK_SECRET=<segredo>
+   ```
+   Deixe `OPENWA_URL` vazio (o OpenWA tem prioridade). Na demo pública (`BALK_ENV=demo`), o Telegram é o único canal
+   real aceito.
+4. Aponte o bot para o BALK (uma vez; refaça se o endereço mudar):
+   ```bash
+   curl -s "https://api.telegram.org/bot<TOKEN>/setWebhook" \
+     -d "url=https://<PUBLIC_BASE_URL>/webhooks/telegram" -d "secret_token=<SEGREDO>" \
+     -d 'allowed_updates=["message"]'
+   ```
+   Conferir: `curl -s "https://api.telegram.org/bot<TOKEN>/getWebhookInfo"` (sem `last_error_message`).
+5. Teste: abra o bot, toque em Iniciar, compartilhe o número e mande Oi. Pelo site, peça o código com o mesmo número.

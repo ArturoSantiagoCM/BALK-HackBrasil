@@ -28,12 +28,26 @@
   <main class="wrap">
     <h1>Cadastro</h1>
 
+    <section id="telegram" class="card aviso-canal escondido" aria-labelledby="telegram-t">
+      <h2 id="telegram-t">Antes de começar: abra o bot do BALK no Telegram</h2>
+      <p>Nesta demonstração, o BALK fala pelo Telegram. Um bot só pode escrever para quem abriu a conversa com ele, por
+        isso faça isto uma vez, no celular em que você quer receber o código:</p>
+      <ol class="passos">
+        <li>Abra o bot <strong id="telegram-bot">do BALK</strong> no Telegram (botão abaixo) e toque em
+          <strong>Iniciar</strong>.</li>
+        <li>Toque em <strong>Compartilhar meu número</strong>. É ele que identifica a sua conta.</li>
+        <li>Volte aqui e peça o código, com o mesmo número.</li>
+      </ol>
+      <p><a class="btn sec" id="telegram-link" href="#" rel="noopener">Abrir o bot no Telegram</a></p>
+      <p class="suave">Depois disso, você também pode mandar "Oi" para o bot e fazer o cadastro pela conversa, e os avisos
+        chegam por lá.</p>
+    </section>
     <section id="passo1" class="card">
-      <h2>1. Seu número de WhatsApp</h2>
+      <h2 id="passo1-t">1. Seu número de WhatsApp</h2>
       <form id="f1" novalidate>
         <label for="nome">Seu nome (opcional)</label>
         <input id="nome" type="text" maxlength="80" autocomplete="name">
-        <label for="tel">WhatsApp com DDD</label>
+        <label for="tel">Celular com DDD</label>
         <input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="65 99999-0000" required>
         <label class="check"><input id="c1" type="checkbox"><span id="t1">Carregando…</span></label>
         <label class="check"><input id="c2" type="checkbox"><span id="t2">Carregando…</span></label>
@@ -45,7 +59,8 @@
 
     <section id="passo2" class="card escondido">
       <h2>2. Digite o código</h2>
-      <p>Enviamos 6 dígitos para o seu WhatsApp. Eles valem por 10 minutos.</p>
+      <p>Enviamos 6 dígitos para o seu <span class="canal-nome">WhatsApp</span>. Eles valem por 10 minutos.</p>
+      <p class="suave escondido" id="tg-dica">Não chegou? Confira se você abriu o bot e compartilhou o seu número (o passo do topo da página) e peça um novo código.</p>
       <form id="f2" novalidate>
         <label for="cod">Código</label>
         <input id="cod" class="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
@@ -57,7 +72,7 @@
         </div>
       </form>
     </section>
-    <p class="suave">Para parar de receber, escreva SAIR no WhatsApp a qualquer momento.</p>
+    <p class="suave">Para parar de receber, escreva SAIR no <span class="canal-nome">WhatsApp</span> a qualquer momento.</p>
     <p class="suave">Leia os <a href="/app/termos.html">termos de uso</a> e a <a href="/app/privacidade.html">política de privacidade</a>.</p>
   </main>
   <script type="module" src="/app/js/cadastro.js"></script>
