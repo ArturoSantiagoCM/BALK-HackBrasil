@@ -679,7 +679,7 @@ def _site_csp() -> str:
     hosts = {urlparse(x["url"].replace("{s}", "a")).netloc for x in config.map_tiles()["layers"]}
     tiles = " ".join(f"https://{h}" for h in sorted(hosts) if h)
     return ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-            f"img-src 'self' data: blob: {tiles}; connect-src 'self' {tiles}; worker-src 'self' blob:; "
+            f"img-src 'self' data: blob: {tiles}; connect-src 'self' {tiles}; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; "
             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 
 
