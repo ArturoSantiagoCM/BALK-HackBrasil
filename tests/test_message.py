@@ -119,3 +119,18 @@ def test_ia_desligada_nao_quebra_o_render(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     a = evaluate_spraying(Weather(hours=make_hours()), now=NOW)
     assert render(a, "whatsapp", "pt", use_ai=True) == render(a, "whatsapp", "pt")
+
+
+def test_empate_na_frente_aparece_como_empate():
+    from app.models import Viability
+    def v(c, s):
+        return Viability(crop=c, score=s, factors={"chuva_mm": 0.0, "temp_media_c": 0.9}, limiting_factor="chuva_mm",
+                         orientation="x", confidence="media")
+    txt = render(Report(ranking=[v("soja", 40), v("milho", 40), v("feijao", 40)], stats=None), "whatsapp", "pt")
+    assert "Empatam na frente, com nota 40/100: soja, milho e feijão." in txt
+    assert "Nota limitada a 40: chuva fora da faixa que essas culturas toleram." in txt
+    txt = render(Report(ranking=[v("feijao", 40), v("soja", 40), v("milho", 40)], stats=None, crop_pref="feijao",
+                        crop_source="talhao"), "whatsapp", "pt")
+    assert txt.splitlines()[1].startswith("Feijão (a que você escolheu para este talhão): nota 40/100")
+    assert "Nota parecida: soja (40) e milho (40)" in txt
+    assert render(Report(ranking=[v("soja", 40)], stats=None), "sms", "pt").startswith("BALK: sem cultura informada")

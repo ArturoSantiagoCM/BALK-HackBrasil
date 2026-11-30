@@ -84,8 +84,10 @@ def _analyze_unit(p, plot: Optional[dict], full: bool, now: datetime, multi: boo
     label = plot_name if (multi and plot_name) else None  # o nome só aparece quando há mais de um talhão
     if plot:
         lat, lon = _plot_centroid(plot)
-        p = p.model_copy(update={"crop": plot["crop"] or p.crop, "planting_date": plot["planting_date"] or p.planting_date,
+        # a cultura é a escolhida no talhão; "Ainda não sei" (vazio) compara as culturas, sem herdar a do cadastro
+        p = p.model_copy(update={"crop": plot["crop"], "planting_date": plot["planting_date"] or p.planting_date,
                                  "lat": lat, "lon": lon, "location_precision": "ponto"})
+    crop_source = ("talhao" if plot else "cadastro") if p.crop else None
     polygon = plot["geojson"] if plot else None
     key = _work_key(p.id, plot)
     shared = next((w for w in wx if _km(w["lat"], w["lon"], p.lat, p.lon) <= SAME_WEATHER_KM), None)
@@ -143,7 +145,7 @@ def _analyze_unit(p, plot: Optional[dict], full: bool, now: datetime, multi: boo
     if full:
         so_clima = stats is None and not sem_imagem  # cadastro por município: relatório do clima dos próximos dias
         rep = Report(ranking=ranking, stats=stats, crop_pref=p.crop, map_url=None, only_weather=stats is None,
-                     relations=relations_, sem_imagem=sem_imagem, plot_name=label,
+                     relations=relations_, sem_imagem=sem_imagem, plot_name=label, crop_source=crop_source,
                      weather_days=weather_days(weather.hours, now.date()) if so_clima else None)
         messages.append({"kind": "report", "type": "relatorio", "text": render(rep, p.channel, p.lang),
                          "sms_text": render(rep, "sms", p.lang), "media_url": None, "confidence": None, "evidence": None,
