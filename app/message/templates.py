@@ -160,6 +160,7 @@ class Report:
     sem_imagem: bool = False  # satélite indisponível ou velho demais: só clima, e o relatório diz isso
     plot_name: Optional[str] = None  # só preenchido quando o produtor tem mais de um talhão
     relations: Optional[dict] = None  # {"saldo_mm": float, "atencao_agua": bool} (clima x umidade da vegetação)
+    crop_source: Optional[str] = None  # "talhao" ou "cadastro": de onde veio a cultura analisada; None = não informada
     weather_days: Optional[list] = None  # cadastro por município: resumo do clima dos próximos dias (weather_days())
 
 
@@ -328,7 +329,10 @@ def render_report(rep: Report, channel: str, lang: str = "pt") -> str:
         short = SHORT[lang].get(top.limiting_factor, SHORT[lang]["_ok"]) if top.factors.get(top.limiting_factor, 0) < 0.8 \
             else SHORT[lang]["_ok"]
         tag = f"BALK {rep.plot_name[:12].strip()}" if rep.plot_name else "BALK"
-        return to_sms(f"{tag}: {crops[top.crop]} nota {top.score}/100. Limite: {lim}. {short}", 160)
+        mine_sms = bool(rep.crop_pref and top.crop == rep.crop_pref)
+        pre = "" if mine_sms else {"pt": "sem cultura informada, melhor: ", "es": "sin cultivo informado, mejor: ",
+                                   "en": "no crop given, best: "}[lang]
+        return to_sms(f"{tag}: {pre}{crops[top.crop]} nota {top.score}/100. Limite: {lim}. {short}", 160)
     # WhatsApp: curto e ao ponto. Nota da cultura, a melhor alternativa (se for bem melhor), UM ponto de atenção,
     # a confiança e o aviso. Os números, mapas, zonas, relevo, água e a conta de cada nota ficam no relatório do link.
     head = {"pt": "*BALK · sua lavoura*", "es": "*BALK · su cultivo*", "en": "*BALK · your field*"}[lang]
@@ -340,14 +344,48 @@ def render_report(rep: Report, channel: str, lang: str = "pt") -> str:
     mine = next((v for v in rep.ranking if v.crop == rep.crop_pref), None) if rep.crop_pref else None
     nota = {"pt": "{c}: nota {s}/100 ({q}).", "es": "{c}: nota {s}/100 ({q}).", "en": "{c}: score {s}/100 ({q})."}[lang]
     if mine:
-        lines.append(nota.format(c=crops[mine.crop].capitalize(), s=mine.score, q=QUALITY[lang][_quality(mine.score)]))
+        # deixa explícito QUAL cultura foi analisada e por quê: a que o produtor escolheu (no talhão ou na conversa)
+        why = {"talhao": {"pt": "a que você escolheu para este talhão", "es": "la que eligió para este lote",
+                          "en": "the one you chose for this field"},
+               "cadastro": {"pt": "a que você informou no cadastro", "es": "la que informó en el registro",
+                            "en": "the one you gave at sign-up"}}.get(rep.crop_source or "cadastro")[lang]
+        lines.append(nota.format(c=f"{crops[mine.crop].capitalize()} ({why})", s=mine.score, q=QUALITY[lang][_quality(mine.score)]))
         if best.crop != mine.crop and best.score - mine.score >= 10:
             lines.append({"pt": "Melhor opção para esta área: {c} ({s}/100).", "es": "Mejor opción para esta área: {c} ({s}/100).",
                           "en": "Best option for this area: {c} ({s}/100)."}[lang].format(c=crops[best.crop], s=best.score))
+        else:
+            same = [v for v in ordered if v.crop != mine.crop and abs(v.score - mine.score) < 5]
+            if same:
+                lines.append({"pt": "Nota parecida: {l}. Nesta área, elas ficam praticamente empatadas.",
+                              "es": "Nota parecida: {l}. En esta área quedan prácticamente empatados.",
+                              "en": "Similar score: {l}. Here they are practically tied."}[lang]
+                             .format(l=_join([f"{crops[v.crop]} ({v.score})" for v in same], lang)))
     else:
-        lines.append({"pt": "Melhor cultura para esta área: {c}, nota {s}/100.", "es": "Mejor cultivo para esta área: {c}, nota {s}/100.",
-                      "en": "Best crop for this area: {c}, score {s}/100."}[lang].format(c=crops[best.crop], s=best.score))
+        # sem cultura informada: diz que comparou e quais; empate na frente aparece como empate, não como "a melhor"
+        todas = _join([crops[c] for c in CROP_ORDER], lang)
+        tied = [v for v in ordered if best.score - v.score < 5]
+        if len(tied) > 1:
+            lines.append({"pt": "Você não informou a cultura, então comparei {t}. Empatam na frente, com nota {s}/100: {l}.",
+                          "es": "No informó el cultivo, así que comparé {t}. Empatan adelante, con nota {s}/100: {l}.",
+                          "en": "You did not give a crop, so I compared {t}. Tied at the top, score {s}/100: {l}."}[lang]
+                         .format(t=todas, s=best.score, l=_join([crops[v.crop] for v in tied], lang)))
+        else:
+            lines.append({"pt": "Você não informou a cultura, então comparei {t}. A melhor para esta área é {c}, nota {s}/100.",
+                          "es": "No informó el cultivo, así que comparé {t}. El mejor para esta área es {c}, nota {s}/100.",
+                          "en": "You did not give a crop, so I compared {t}. The best for this area is {c}, score {s}/100."}[lang]
+                         .format(t=todas, c=crops[best.crop], s=best.score))
     focus = mine or best
+    tied_top = not mine and sum(1 for v in ordered if best.score - v.score < 5) > 1
+    if focus.score <= 40 and any(v == 0 for v in focus.factors.values()) and tied_top:
+        lines.append({"pt": "Nota limitada a 40: {f} fora da faixa que essas culturas toleram.",
+                      "es": "Nota limitada a 40: {f} fuera del rango que toleran esos cultivos.",
+                      "en": "Score capped at 40: {f} outside the range these crops tolerate."}[lang]
+                     .format(f=FACTOR[lang].get(focus.limiting_factor, focus.limiting_factor)))
+    elif focus.score <= 40 and any(v == 0 for v in focus.factors.values()):  # a regra do teto: um fator fora da faixa
+        lines.append({"pt": "Nota limitada a 40: {f} fora da faixa que a cultura ({c}) tolera.",
+                      "es": "Nota limitada a 40: {f} fuera del rango que tolera el cultivo ({c}).",
+                      "en": "Score capped at 40: {f} outside the range the crop ({c}) tolerates."}[lang]
+                     .format(f=FACTOR[lang].get(focus.limiting_factor, focus.limiting_factor), c=crops[focus.crop]))
     r = rep.relations or {}
     old = bool(r.get("cena_antiga") and r.get("idade_cena_dias") is not None)
     if focus.factors.get(focus.limiting_factor, 0) < 0.8:
@@ -360,9 +398,22 @@ def render_report(rep: Report, channel: str, lang: str = "pt") -> str:
         extra = _main_extra(rep, lang)
         lines.append(extra or _orientation(focus, lang))  # sem fator crítico: não inventa um "ponto de atenção"
     lines.append(f"{LBL[lang][1]}: {CONF[lang][focus.confidence]}. {DISCLAIMER_SHORT[lang]}")
+    lines.append({"pt": "Para analisar outra cultura, responda MAPA e escolha a cultura do talhão.",
+                  "es": "Para analizar otro cultivo, responda MAPA y elija el cultivo del lote.",
+                  "en": "To analyse another crop, reply MAPA and pick the field's crop."}[lang])
     if rep.map_url:
         lines.append({"pt": "Mapa", "es": "Mapa", "en": "Map"}[lang] + f": {rep.map_url}")
     return "\n".join(lines)
+
+
+CROP_ORDER = ["soja", "milho", "feijao", "cafe", "hortalica"]
+
+
+def _join(items: list[str], lang: str) -> str:
+    """['a', 'b', 'c'] -> 'a, b e c' (ou 'y' / 'and')."""
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + {"pt": " e ", "es": " y ", "en": " and "}[lang] + items[-1]
 
 
 QUALITY = {"pt": {"boa": "boa", "media": "média", "baixa": "baixa"}, "es": {"boa": "buena", "media": "media", "baixa": "baja"},

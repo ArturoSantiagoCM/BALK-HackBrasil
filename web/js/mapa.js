@@ -11,6 +11,7 @@ const MAX_PONTOS = 400;           // o servidor aceita até 500
 const SATELITES = ["satelite", "satelite_maptiler", "sentinel"];
 
 let cfg, map, draw;
+let culturaCadastro = "";        // cultura informada na conversa, sugerida para o talhão novo
 let talhoes = [];                 // do servidor: {id, name, area_ha, crop, planting_date, geometry}
 const porFeature = new Map();     // id do Terra Draw -> id do talhão no servidor (ou null se ainda não salvo)
 const historico = new Map();      // id do Terra Draw -> geometrias anteriores (para Desfazer)
@@ -276,7 +277,7 @@ function mostrarForm(featureId) {
   $("btnSalvar").textContent = sid ? "Salvar alterações" : "Salvar talhão";
   $("btnExcluir").classList.toggle("escondido", !sid);
   $("nome").value = t ? t.name : (sugeridos.get(featureId) || `Talhão ${talhoes.length + 1}`);
-  $("cultura").value = t && t.crop ? t.crop : "";
+  $("cultura").value = t ? (t.crop || "") : (culturaCadastro || "");  // talhão novo: a cultura dita na conversa, se houver
   $("plantio").value = t && t.planting_date ? t.planting_date : "";
   limparErro($("erroForm"));
   atualizarArea(g);
@@ -558,6 +559,7 @@ async function concluir() {
 async function iniciar() {
   try {
     const me = await api("/me");
+    culturaCadastro = me.crop || "";
     $("fazenda").value = (me.farm && me.farm.name) || "";
     if (me.farm && me.farm.delivery_lat != null) { entrega = { lat: me.farm.delivery_lat, lon: me.farm.delivery_lon }; }
     cfg = await api("/config");

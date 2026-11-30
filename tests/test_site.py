@@ -641,3 +641,25 @@ def test_numero_digitado_no_site_ganha_o_55_e_casa_com_o_do_whatsapp():
     assert auth.site_phone("6533330001") == "+556533330001"  # fixo com DDD (10 dígitos)
     c = entrar()
     assert handle_message("5565999990001", "oi").producer_id == db.get_producer_by_phone(TEL_N).id  # o WhatsApp manda sem "+"
+
+
+def test_talhao_sem_cultura_compara_as_culturas_e_diz_isso():
+    """'Ainda não sei' no talhão vale: não herda a cultura do cadastro pela conversa, e a mensagem diz que comparou."""
+    p = _produtor_com_talhoes(1, crop=None)
+    db.update_producer(p.id, crop="feijao")  # dita na conversa, antes de desenhar o talhão
+    txt = next(m["text"] for m in analyze_producer(p.id, full=True, now=NOW)["messages"] if m["kind"] == "report")
+    assert "Você não informou a cultura, então comparei soja, milho, feijão, café e hortaliça" in txt
+    assert "MAPA" in txt
+
+
+def test_talhao_com_cultura_diz_de_onde_ela_veio():
+    p = _produtor_com_talhoes(1, crop="milho")
+    txt = next(m["text"] for m in analyze_producer(p.id, full=True, now=NOW)["messages"] if m["kind"] == "report")
+    assert "Milho (a que você escolheu para este talhão): nota" in txt
+
+
+def test_formulario_sugere_a_cultura_da_conversa():
+    c = entrar()
+    p = db.get_producer_by_phone(TEL_N)
+    db.update_producer(p.id, crop="soja")
+    assert c.get("/api/me").json()["crop"] == "soja"

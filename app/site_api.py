@@ -168,7 +168,7 @@ class MeIn(BaseModel):
 
 def _me(p: Producer) -> dict:
     farm = db_site.get_farm(p.id)
-    return {"id": p.id, "name": p.name, "phone_final": p.phone[-4:], "state": p.state, "channel": p.channel,
+    return {"id": p.id, "name": p.name, "phone_final": p.phone[-4:], "state": p.state, "channel": p.channel, "crop": p.crop,
             "farm": {"name": farm["name"], "delivery_name": farm["delivery_name"], "delivery_lat": farm["delivery_lat"],
                      "delivery_lon": farm["delivery_lon"]},
             "plots": len(db.list_plots(p.id)),
