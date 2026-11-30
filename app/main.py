@@ -24,7 +24,7 @@ from pydantic import BaseModel
 
 load_dotenv()
 
-from app import config, db, db_site, report, security, site_api, webhooks  # noqa: E402
+from app import config, db, db_site, report, schedule, security, site_api, webhooks  # noqa: E402
 from app.channels import OUTBOX  # noqa: E402
 from app.data import simulated  # noqa: E402
 from app.ingest.conversation import handle_message  # noqa: E402
@@ -526,6 +526,14 @@ def jobs_daily():
     return {"enviados": run_daily(errors=erros), "erros": erros}
 
 
+@internal.post("/jobs/reports")
+def jobs_reports():
+    """Análise periódica de cada produtor ativo, na frequência que ele escolheu (padrão: todo dia). Cron às 05:00 de Brasília.
+    Quem já recebeu no período é pulado; pode chamar mais de uma vez no dia sem duplicar."""
+    erros: list = []
+    return {"enviados": schedule.run_periodic_reports(errors=erros), "erros": erros}
+
+
 @internal.post("/jobs/purge")
 def jobs_purge():
     return {"relatorios_apagados": db.purge_expired_reports(), "site": db_site.purge_expired()}
@@ -589,9 +597,12 @@ def _seed_in_background():
 
 
 @asynccontextmanager
-async def _demo_lifespan(_app: FastAPI):
-    """Na demo pública, ao subir o servidor: carrega os produtores fictícios se o banco estiver vazio."""
-    _seed_in_background()
+async def _lifespan(_app: FastAPI):
+    """Ao subir o servidor: na demo pública, carrega os produtores fictícios se o banco estiver vazio; com BALK_SCHEDULER=1,
+    liga o agendador (análises às 5h e alertas às 6h05, horário de Brasília)."""
+    if config.is_demo():
+        _seed_in_background()
+    schedule.start_scheduler()
     yield
 
 
@@ -676,7 +687,7 @@ def create_app() -> FastAPI:
         raise RuntimeError("BALK_ENV=production com pendências: " + "; ".join(config.production_problems()))
     a = FastAPI(title="BALK", description="Orientação agronômica curta por WhatsApp e SMS", version="0.2.0",
                 docs_url=None if prod else "/docs", redoc_url=None, openapi_url=None if prod else "/openapi.json",
-                lifespan=_demo_lifespan if config.is_demo() else None)
+                lifespan=_lifespan)
     a.middleware("http")(observe)
     a.include_router(public)
     a.include_router(site_api.api)  # /api/*: cadastro com código, talhões, histórico (sessão por cookie)

@@ -66,6 +66,10 @@ CREATE TABLE IF NOT EXISTS processed_messages (
   id TEXT PRIMARY KEY, at TEXT);
 CREATE TABLE IF NOT EXISTS telegram_links (
   phone TEXT PRIMARY KEY, chat_id TEXT NOT NULL UNIQUE, linked_at TEXT);
+CREATE TABLE IF NOT EXISTS report_prefs (
+  producer_id INTEGER PRIMARY KEY, every_days INTEGER NOT NULL DEFAULT 1, last_sent TEXT);
+CREATE TABLE IF NOT EXISTS job_runs (
+  name TEXT NOT NULL, day TEXT NOT NULL, at TEXT, PRIMARY KEY (name, day));
 CREATE TABLE IF NOT EXISTS reports (
   token TEXT PRIMARY KEY, producer_id INTEGER, created_at TEXT, expires_at TEXT, data_json TEXT);
 """
@@ -462,7 +466,7 @@ def delete_producer(producer_id: int) -> dict:
         phones = [row["phone"]] if row else []
         phones += [r["phone"] for r in con.execute("SELECT phone FROM contacts WHERE producer_id=?", (producer_id,)).fetchall()]
         for t in ("analyses", "alert_log", "escalations", "reports", "messages", "links", "contacts", "consents", "plots",
-                  "sessions", "magic_links", "farms", "seasons", "observations"):
+                  "sessions", "magic_links", "farms", "seasons", "observations", "report_prefs"):
             counts[t] = con.execute(f"DELETE FROM {t} WHERE producer_id=?", (producer_id,)).rowcount
         for ph in phones:  # consentimentos e mensagens sem produtor associado, do mesmo número
             counts["telegram"] = counts.get("telegram", 0) + con.execute("DELETE FROM telegram_links WHERE phone=?", (ph,)).rowcount
@@ -503,8 +507,39 @@ def reset_all() -> None:
     with connect() as con:
         for t in ("producers", "analyses", "alert_log", "cache", "escalations", "reports", "messages", "contacts",
                   "consents", "links", "audit_log", "processed_messages", "plots", "verifications", "sessions",
-                  "magic_links", "farms", "seasons", "observations", "telegram_links"):
+                  "magic_links", "farms", "seasons", "observations", "telegram_links", "report_prefs", "job_runs"):
             con.execute(f"DELETE FROM {t}")
+
+
+# ---- análise periódica: frequência escolhida pelo produtor (1 = todo dia, 2, 7, 30; 0 = pausada)
+def get_report_every(producer_id: int) -> int:
+    with connect() as con:
+        row = con.execute("SELECT every_days FROM report_prefs WHERE producer_id=?", (producer_id,)).fetchone()
+    return int(row["every_days"]) if row else 1  # padrão: todo dia
+
+
+def set_report_every(producer_id: int, every_days: int) -> None:
+    with connect() as con:
+        con.execute("INSERT INTO report_prefs (producer_id, every_days) VALUES (?,?) "
+                    "ON CONFLICT(producer_id) DO UPDATE SET every_days=excluded.every_days", (producer_id, int(every_days)))
+
+
+def report_last_sent(producer_id: int) -> Optional[str]:
+    with connect() as con:
+        row = con.execute("SELECT last_sent FROM report_prefs WHERE producer_id=?", (producer_id,)).fetchone()
+    return row["last_sent"] if row else None
+
+
+def mark_report_sent(producer_id: int, day: str) -> None:
+    with connect() as con:
+        con.execute("INSERT INTO report_prefs (producer_id, every_days, last_sent) VALUES (?,1,?) "
+                    "ON CONFLICT(producer_id) DO UPDATE SET last_sent=excluded.last_sent", (producer_id, day))
+
+
+def claim_job(name: str, day: str) -> bool:
+    """Marca a rotina como feita no dia. True só para quem marcou primeiro (evita rodar duas vezes no mesmo dia)."""
+    with connect() as con:
+        return con.execute("INSERT OR IGNORE INTO job_runs (name, day, at) VALUES (?,?,?)", (name, day, _now())).rowcount == 1
 
 
 def list_all() -> list[Producer]:

@@ -95,6 +95,8 @@ Em Docker: `docker compose up --build` (a imagem sobe em `BALK_ENV=production` e
 4. Confirme remetente e regras de cadastro prévio no Brasil. Testes só para números verificados.
 
 ## 7. Rotina diária, n8n e cron
+- **Análise periódica:** `POST /jobs/reports` com a chave, às **05:00** de Brasília (`0 8 * * *` em UTC). Cada produtor recebe na frequência que escolheu por mensagem (DIARIO, 2 DIAS, SEMANAL, MENSAL ou PAUSAR; padrão: todo dia), e a última mensagem avisa quando vem a próxima. Chamar duas vezes no mesmo dia não duplica. É relatório pedido pelo produtor, não alerta: o horário quieto (20h-6h) vale só para os alertas.
+- **Sem cron (Render grátis):** `BALK_SCHEDULER=1` liga um agendador dentro do servidor que roda as análises entre 5h e 7h59 e os alertas entre 6h05 e 8h59, uma vez por dia cada (fica gravado no banco). Precisa de um único worker e do servidor acordado (ping em `/health` a cada 10 min). `REPORT_HOUR` muda a hora (padrão 5).
 - **Alertas do dia:** `POST /jobs/daily` com a chave (`X-API-Key`), às **06:05** (depois do horário quieto, que vai até as 6h). Pode ser cron do servidor:
   `5 6 * * * curl -fsS -X POST -H "X-API-Key: $BALK_API_KEY" https://seu-dominio/jobs/daily`
   ou o fluxo `n8n/wf2_diario.json`.

@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Optional
 
-from app import config, db
+from app import config, db, schedule
 from app.data.geocode import geocode
 from app.models import Producer
 
@@ -32,7 +32,8 @@ MUNI_NOTE = ("Atenção: pelo município eu só consigo enviar alertas de clima.
 BYE = "Tudo bem, não vou mais enviar mensagens. Para voltar, escreva qualquer coisa."
 ACK = "Registrado, obrigado."
 HELP_ESCALATE = "Certo, vou chamar um agrônomo da equipe para falar com você."
-IDLE = "Estou acompanhando sua área. Responda SAIR para parar."
+IDLE = ("Estou acompanhando sua área. Para mudar a frequência das análises, responda DIARIO, 2 DIAS, SEMANAL, MENSAL "
+        "ou PAUSAR. Responda SAIR para parar tudo.")
 SMS_CONSENT = config.consent()["texto_sms"]
 SMS_OK = "BALK: cadastro ok. Voce recebera alertas de clima por SMS. Para analise da lavoura envie o pin pelo WhatsApp."
 SMS_HELP = "BALK: envie assim: BALK soja 20/10 Sorriso MT (cultura, data do plantio, municipio e UF)."
@@ -147,6 +148,10 @@ def _last_alert(p: Producer) -> Optional[dict]:
 
 
 def _active_reply(p: Producer, t: str, raw: str = "") -> Reply:
+    every = schedule.parse_freq_command(t)
+    if every is not None:  # DIARIO, 2 DIAS, SEMANAL, MENSAL, PAUSAR: frequência das análises (os alertas não mudam)
+        db.set_report_every(p.id, every)
+        return Reply(schedule.freq_reply(every), producer_id=p.id)
     if t in ("1", "2"):  # retorno do produtor sobre o último aviso: vira registro (métrica) e, no 2, pedido para a equipe
         last = _last_alert(p)
         nome = {"pulverizacao": "pulverização", "estresse": "estresse da lavoura"}.get(last["type"], last["type"]) if last else ""
@@ -328,7 +333,8 @@ def handle_sms(phone: str, text: str, today: Optional[date] = None, source: str 
             grant(phone, p.id, "sms" if p.source == "direto" else f"optin:{p.source}")
             return Reply(SMS_OK, became_active=True, producer_id=p.id)
         return Reply(SMS_CONSENT if p.source == "direto" else optin_text(p.source, sms=True), producer_id=p.id)
-    if p and p.state == "ATIVO" and (t in ("1", "2") or t.startswith(("historico", "sucessor", "mapa", "produtividade"))):
+    if p and p.state == "ATIVO" and (t in ("1", "2") or t.startswith(("historico", "sucessor", "mapa", "produtividade"))
+                                      or schedule.parse_freq_command(t) is not None):
         return _active_reply(p, t, text)
     if t.startswith("balk") or difflib.SequenceMatcher(None, t.split()[0] if t else "", "balk").ratio() >= 0.75:
         d = parse_sms(text)
