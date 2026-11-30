@@ -63,8 +63,11 @@ async def observe(request: Request, call_next):
     response.headers.setdefault("X-Request-ID", rid)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     path = request.url.path
-    # as páginas do mapa mandam só a origem (o MapTiler pode restringir a chave por domínio); o resto não manda nada
-    response.headers.setdefault("Referrer-Policy", "strict-origin" if path == "/" or path.startswith("/app") else "no-referrer")
+    # as páginas do mapa mandam só a origem (o MapTiler pode restringir a chave por domínio); o resto não manda nada.
+    # A página do link do mapa (/m/) também: com "no-referrer" o navegador manda "Origin: null" no POST que abre o mapa,
+    # e a checagem de origem (contra login CSRF) recusava o próprio site. "strict-origin" manda só a origem, sem o token
+    response.headers.setdefault("Referrer-Policy", "strict-origin" if path == "/" or path.startswith(("/app", "/m/"))
+                                else "no-referrer")
     if config.public_base_url().startswith("https://"):
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     if path == "/" or path.startswith(("/app", "/m/")):
