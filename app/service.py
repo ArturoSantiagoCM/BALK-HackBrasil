@@ -20,7 +20,7 @@ from app.delivery import deliver
 from app.engine import analyze
 from app.geo.relations import water_attention, water_balance
 from app.message import render, with_link
-from app.message.templates import Report
+from app.message.templates import Report, weather_days
 from app.viability import rank_crops
 
 log = logging.getLogger("balk.service")
@@ -141,11 +141,13 @@ def _analyze_unit(p, plot: Optional[dict], full: bool, now: datetime, multi: boo
                       skip=None if first_on_weather else {"pulverizacao"})
     messages = []
     if full:
+        so_clima = stats is None and not sem_imagem  # cadastro por município: relatório do clima dos próximos dias
         rep = Report(ranking=ranking, stats=stats, crop_pref=p.crop, map_url=None, only_weather=stats is None,
-                     relations=relations_, sem_imagem=sem_imagem, plot_name=label)
+                     relations=relations_, sem_imagem=sem_imagem, plot_name=label,
+                     weather_days=weather_days(weather.hours, now.date()) if so_clima else None)
         messages.append({"kind": "report", "type": "relatorio", "text": render(rep, p.channel, p.lang),
                          "sms_text": render(rep, "sms", p.lang), "media_url": None, "confidence": None, "evidence": None,
-                         "so_clima": stats is None and not sem_imagem})  # cadastro por município: o texto de boas-vindas já explica
+                         "so_clima": so_clima and not rep.weather_days})  # sem resumo do clima, não há o que enviar
     for a in alerts:
         messages.append({"kind": "alert", "type": a.type, "text": render(a, p.channel, p.lang, use_ai=_use_ai(), plot=label),
                          "sms_text": render(a, "sms", p.lang, plot=label), "confidence": a.confidence, "evidence": a.evidence})

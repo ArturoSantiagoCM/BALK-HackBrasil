@@ -27,6 +27,9 @@ ASK_CROP_AGAIN = "Não reconheci a cultura. Responda: soja, milho, café, feijã
 ASK_DATE = "Quando plantou? Envie a data (dd/mm ou AAAA-MM-DD) ou 'não sei'."
 ASK_DATE_AGAIN = "Data inválida ou no futuro. Envie dd/mm ou AAAA-MM-DD, ou 'não sei'."
 DONE = "Cadastro pronto! Vou analisar sua área e já envio o primeiro relatório."
+DONE_MUNI = ("Cadastro pronto! Já envio o clima dos próximos dias no seu município. Para a análise da lavoura, envie o pin "
+             "de localização ou responda MAPA para desenhar o talhão no site.")
+PIN_OK = "Recebi a localização da lavoura. Vou analisar a área e já envio o relatório."
 MUNI_NOTE = ("Atenção: pelo município eu só consigo enviar alertas de clima. "
              "Para a análise da lavoura, envie depois o pin de localização.")
 BYE = "Tudo bem, não vou mais enviar mensagens. Para voltar, escreva qualquer coisa."
@@ -35,7 +38,7 @@ HELP_ESCALATE = "Certo, vou chamar um agrônomo da equipe para falar com você."
 IDLE = ("Estou acompanhando sua área. Para mudar a frequência das análises, responda DIARIO, 2 DIAS, SEMANAL, MENSAL "
         "ou PAUSAR. Responda SAIR para parar tudo.")
 SMS_CONSENT = config.consent()["texto_sms"]
-SMS_OK = "BALK: cadastro ok. Voce recebera alertas de clima por SMS. Para analise da lavoura envie o pin pelo WhatsApp."
+SMS_OK = "BALK: cadastro ok. Voce recebera alertas de clima por SMS. Para analise da lavoura, responda MAPA e desenhe o talhao no site."
 SMS_HELP = "BALK: envie assim: BALK soja 20/10 Sorriso MT (cultura, data do plantio, municipio e UF)."
 
 LAT_RANGE, LON_RANGE = (-56.0, 72.0), (-170.0, -30.0)  # Américas
@@ -304,7 +307,13 @@ def handle_message(phone: str, text: str, channel: str = "whatsapp", location: O
             except ValueError:
                 return Reply(ASK_DATE_AGAIN, producer_id=p.id)
         db.update_producer(p.id, planting_date=planting, state="ATIVO")
-        return Reply(DONE, became_active=True, producer_id=p.id)
+        return Reply(DONE_MUNI if p.location_precision == "municipio" else DONE, became_active=True, producer_id=p.id)
+
+    if p.state == "ATIVO" and location and valid_coords(*location):
+        # quem se cadastrou pelo município (ou mudou de área) manda o pin depois: passa a ter a análise da lavoura,
+        # que sai na hora como a primeira (became_active)
+        db.update_producer(p.id, lat=location[0], lon=location[1], location_precision="ponto")
+        return Reply(PIN_OK, became_active=True, producer_id=p.id)
 
     return _active_reply(p, t, text)
 

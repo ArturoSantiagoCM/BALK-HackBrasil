@@ -1,5 +1,6 @@
 """M6: modelos fixos (texto de reserva). render(alert_or_report, channel, lang) preenche os números."""
 import unicodedata
+from datetime import date
 from dataclasses import dataclass
 from typing import Optional, Union
 
@@ -159,6 +160,7 @@ class Report:
     sem_imagem: bool = False  # satélite indisponível ou velho demais: só clima, e o relatório diz isso
     plot_name: Optional[str] = None  # só preenchido quando o produtor tem mais de um talhão
     relations: Optional[dict] = None  # {"saldo_mm": float, "atencao_agua": bool} (clima x umidade da vegetação)
+    weather_days: Optional[list] = None  # cadastro por município: resumo do clima dos próximos dias (weather_days())
 
 
 def to_sms(text: str, limit: int = 160) -> str:
@@ -251,6 +253,61 @@ def _orientation(v: Viability, lang: str) -> str:
         else ORIENT[lang]["_ok"]
 
 
+WEEKDAY = {"pt": ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"], "es": ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"],
+           "en": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
+
+
+def weather_days(hours: list[dict], start: date, n: int = 3) -> list[dict]:
+    """Horas do clima -> um resumo por dia (mínima, máxima, chuva somada, vento máximo), de `start` em diante."""
+    days: dict = {}
+    for h in hours:
+        try:
+            d = date.fromisoformat(str(h["time"])[:10])
+        except (KeyError, ValueError):
+            continue
+        if d < start:
+            continue
+        x = days.setdefault(d, {"dia": d, "tmin": None, "tmax": None, "chuva_mm": 0.0, "vento_kmh": 0.0})
+        t = h.get("temp")
+        if t is not None:
+            x["tmin"] = t if x["tmin"] is None else min(x["tmin"], t)
+            x["tmax"] = t if x["tmax"] is None else max(x["tmax"], t)
+        x["chuva_mm"] += h.get("rain_mm") or 0.0
+        x["vento_kmh"] = max(x["vento_kmh"], h.get("wind_kmh") or 0.0)
+    return [days[d] for d in sorted(days)[:n] if days[d]["tmin"] is not None]
+
+
+def render_weather_report(days: list[dict], channel: str, lang: str = "pt") -> str:
+    """Relatório de quem se cadastrou pelo município: o clima dos próximos dias e como chegar à análise da lavoura."""
+    chuva = sum(d["chuva_mm"] for d in days)
+    tmin, tmax = min(d["tmin"] for d in days), max(d["tmax"] for d in days)
+    if channel == "sms":
+        return to_sms({"pt": f"BALK clima {len(days)} dias: chuva {chuva:.0f}mm, min {tmin:.0f}C, max {tmax:.0f}C. "
+                             "Analise da lavoura: responda MAPA",
+                       "es": f"BALK clima {len(days)} dias: lluvia {chuva:.0f}mm, min {tmin:.0f}C, max {tmax:.0f}C. "
+                             "Analisis del lote: responda MAPA",
+                       "en": f"BALK weather {len(days)} days: rain {chuva:.0f}mm, min {tmin:.0f}C, max {tmax:.0f}C. "
+                             "Field analysis: reply MAPA"}[lang], 160)
+    head = {"pt": "*BALK · clima no seu município*", "es": "*BALK · clima en su municipio*",
+            "en": "*BALK · weather in your municipality*"}[lang]
+    rows = []
+    for d in days:
+        wd = WEEKDAY[lang][d["dia"].weekday()]
+        rain = {"pt": "chuva", "es": "lluvia", "en": "rain"}[lang]
+        wind = {"pt": "vento até", "es": "viento hasta", "en": "wind up to"}[lang]
+        rows.append(f"• {wd} {d['dia']:%d/%m}: {d['tmin']:.0f} a {d['tmax']:.0f} °C, {rain} {d['chuva_mm']:.0f} mm, "
+                    f"{wind} {d['vento_kmh']:.0f} km/h")
+    tail = {"pt": "Para a análise da sua lavoura (satélite, solo e relevo), envie o pin de localização ou responda MAPA "
+                  "para desenhar o talhão no site.",
+            "es": "Para el análisis de su lote (satélite, suelo y relieve), envíe la ubicación o responda MAPA para "
+                  "dibujar el lote en el sitio.",
+            "en": "For your field analysis (satellite, soil and terrain), send your location pin or reply MAPA to draw "
+                  "the field on the website."}[lang]
+    disc = {"pt": "Não substitui um engenheiro agrônomo.", "es": "No sustituye a un ingeniero agrónomo.",
+            "en": "Does not replace an agronomist."}[lang]
+    return "\n".join([head, *rows, "", tail, disc])
+
+
 def render_report(rep: Report, channel: str, lang: str = "pt") -> str:
     crops = CROPS[lang]
     if rep.sem_imagem:  # estado explícito "sem imagem adequada": não se apresenta dado velho nem simulado como atual
@@ -258,6 +315,8 @@ def render_report(rep: Report, channel: str, lang: str = "pt") -> str:
                "es": "No conseguí una imagen de satélite reciente y buena de su área ahora (nubes o falla). Hoy solo envío avisos de clima, con menos confianza. Intento de nuevo mañana.",
                "en": "I could not get a recent, good satellite image of your area right now (clouds or outage). Today I only send weather alerts, with lower confidence. I will try again tomorrow."}[lang]
         return to_sms("BALK: sem imagem de satelite boa agora. So avisos de clima hoje. Tento amanha.", 160) if channel == "sms" else msg
+    if (rep.only_weather or not rep.ranking) and rep.weather_days:
+        return render_weather_report(rep.weather_days, channel, lang)
     if rep.only_weather or not rep.ranking:
         msg = {"pt": "BALK: cadastro por município recebe alertas de clima. Para a análise da lavoura, envie o pin de localização pelo WhatsApp.",
                "es": "BALK: el registro por municipio recibe alertas de clima. Para el análisis del lote, envíe la ubicación por WhatsApp.",

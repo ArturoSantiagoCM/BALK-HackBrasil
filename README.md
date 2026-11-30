@@ -133,7 +133,7 @@ Sem `BALK_ENV`, o servidor roda em modo de desenvolvimento: liga o simulador e r
 - **Regras em revisão.** Foram conferidas na web (Embrapa, MAPA/ZARC, FAO, ADAPAR, ANTT) e o que não achou fonte está
   marcado como premissa. Isso não é validação por agrônomo.
 - **Resolução de 10 m:** talhões pequenos têm margem de erro maior, e a confiança cai.
-- **Cadastro só por município** dá o centro da cidade: só avisos de clima, até o produtor desenhar o talhão.
+- **Cadastro só por município** dá o centro da cidade: o produtor recebe o clima dos próximos dias e os avisos de clima, até mandar o pin de localização ou desenhar o talhão (aí vem a análise da lavoura).
 - Frete, velocidade, caminhão e produtividade por cultura são premissas em `rules.yaml` e `crops.yaml`.
 - Open-Meteo gratuito e OSRM público servem ao hackathon, não à venda.
 - Um processo e SQLite. No Render gratuito o banco não é persistente: reiniciar o servidor apaga os cadastros (os

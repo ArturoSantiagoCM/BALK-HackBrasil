@@ -59,7 +59,9 @@ def test_sms_por_municipio_nao_repete_a_explicacao():
     client.post("/simulate", json={"phone": tel, "text": "BALK soja 20/10 Sorriso MT", "channel": "sms"})
     r = client.post("/simulate", json={"phone": tel, "text": "SIM", "channel": "sms"}).json()
     textos = [m["text"] for m in r["messages"]]
-    assert len(textos) == 1 and "cadastro ok" in textos[0] and all(len(t) <= 160 and t.isascii() for t in textos)
+    # a confirmação e o clima dos próximos dias (sem repetir a explicação), cada um em um SMS
+    assert len(textos) == 2 and "cadastro ok" in textos[0] and "BALK clima" in textos[1]
+    assert all(len(t) <= 160 and t.isascii() for t in textos)
 
 
 def test_previsao_da_cooperativa_mostra_o_que_espera_tempo_seco():
