@@ -785,49 +785,54 @@ footer .legal {
   }
 }
 
-/* ligação com as páginas do produtor (web/produtor.html) */
-.hero-prod { margin-top: 18px; color: var(--muted); font-size: 0.95rem; }
-.hero-prod a, .card-link a { color: var(--field); font-weight: 500; }
-.card-link { margin-top: 12px; }
 
-/* botões Entrar e Criar conta no cabeçalho (branch pagina-login) */
-.auth {
-  margin-left: auto;          /* empurra para a direita no header */
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* Pré-visualização do vídeo de apresentação */
+.video-preview {
+  margin: 1.5rem 0 1.75rem;
+}
+.video-ratio {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--borda, #e3eae5);
+  background: #0e1a14;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+.video-ratio iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.video-legenda {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--suave, #5a6d61);
 }
 
-.auth .btn {
-  min-height: 44px;           /* alvo de toque mínimo */
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
+/* Ajuste para fotos e cargos no time */
+.person .ph {
+  overflow: hidden;
+  position: relative;
 }
-
-.auth .btn:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
+.person .ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
 }
-
-/* Telas médias: libera espaço no header */
-@media (max-width: 960px) {
-  .track { display: none; }
+.person .cargo {
+  display: block;
+  font-weight: 500;
+  color: var(--verde, #2e7d4f);
+  margin-top: 0.2rem;
 }
-
-/* Celular: botões menores, mas ainda com 44px de altura */
-@media (max-width: 520px) {
-  .auth { gap: 6px; }
-  .auth .btn { padding-inline: 12px; font-size: .875rem; }
+.person .curso {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--suave, #5a6d61);
 }
-
-
-/* com o menu visível, os botões ficam logo depois dele (o menu já empurra para a direita) */
-@media (min-width: 861px) {
-  .bar nav + .auth { margin-left: 4px; }
-}
-
-/* aviso de limitações na seção de demonstração */
-.note.limites { margin-top: 20px; border-radius: 0; }
-.note.limites ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
-.note.limites a { color: var(--field); }
