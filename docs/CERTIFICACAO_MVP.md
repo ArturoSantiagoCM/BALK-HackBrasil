@@ -3,6 +3,9 @@
 O que foi conferido, parte por parte, e como cada parte se liga às outras. "Testado" quer dizer que há teste automático em `tests/`.
 "Conferido no navegador" quer dizer que o caminho foi percorrido clicando nas telas, com o servidor em modo de demonstração (dados simulados).
 Nada aqui foi feito com contas reais de WhatsApp ou Twilio. Os dados reais de satélite, relevo, solo e clima foram rodados (seção 5).
+Depois desta certificação, o bot do Telegram passou a ser o canal real da demonstração pública: ele recebe tudo o que
+abaixo aparece como "WhatsApp" (código do site, relatório, avisos, respostas) e tem testes próprios (`tests/test_telegram.py`).
+O SMS pelo celular-ponte também entrou na demo pública, para quem não abriu o bot (`tests/test_celular_ponte.py`).
 
 ## 1. O caminho do produtor, de ponta a ponta
 

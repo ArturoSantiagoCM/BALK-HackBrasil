@@ -1,10 +1,10 @@
 # Textos de consentimento (LGPD, SMS e WhatsApp). VERSIONADOS: ao mudar um texto, suba a versão. Cada aceite grava finalidade,
 # versão, data e origem (tabela consents). STATUS: v0 PROVISÓRIO, a revisar por advogado/DPO antes de uso real.
-versao: "v1"  # v1: a finalidade "mensagens" passou a citar o SMS como canal principal da demo
+versao: "v1"  # v1: a finalidade "mensagens" passou a citar os canais da demonstração (Telegram e SMS)
 status: "provisório; revisar com advogado (LGPD) antes de qualquer produtor real"
 finalidades:
   dados_localizacao: "Tratar meu telefone e a localização da minha lavoura para analisar clima e satélite do meu terreno."
-  mensagens: "Receber avisos curtos por SMS (ou WhatsApp, quando disponível) sobre clima, lavoura e colheita, no número que confirmei."
+  mensagens: "Receber avisos curtos pelo bot do BALK no Telegram ou por SMS sobre clima, lavoura e colheita, no número que confirmei."
 # Mensagens de conversa (o aceite é a resposta SIM; SAIR revoga na hora)
 texto_pt: "Olá, sou o BALK. Uso o seu telefone e a localização da sua lavoura para enviar avisos curtos de clima e lavoura. Responda SIM para aceitar ou SAIR para parar a qualquer momento."
 texto_sms: "BALK: responda SIM para receber alertas de clima e lavoura. SAIR para parar."

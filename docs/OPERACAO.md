@@ -7,12 +7,18 @@ verificado e o que ainda não foi**. Não pule a seção 9 (checklist).
 
 | Parte | Estado |
 |---|---|
-| Lógica (cadastro, dados, motor geo, nota, alertas, mensagens, relatório com link, logística) | testada com dados simulados e com arquivos locais no lugar das APIs (157 testes) |
+| Lógica (cadastro, dados, motor geo, nota, alertas, mensagens, relatório com link, logística, análise periódica) | testada com dados simulados e com arquivos locais no lugar das APIs (mais de 360 testes) |
 | Open-Meteo, geocodificação, rotas OSRM | exercitadas contra as APIs reais |
-| Sentinel-2, DEM e SoilGrids **reais** | lógica de recorte, escala e unidades testada com STAC falso e arquivos locais; **nunca baixou do Earth Search/SoilGrids de verdade** (o ambiente de desenvolvimento não alcançou o Earth Search) |
+| Sentinel-2, DEM e SoilGrids **reais** | rodados em 27/11/2026 num talhão de 39 ha em Sorriso (MT), 63 a 79 s por talhão (`docs/CERTIFICACAO_MVP.md`, seção 5) |
+| Bot do Telegram | **no ar na demonstração pública** (Render, `BALK_ENV=demo`): é o canal principal da entrega do hackathon |
+| WhatsApp pelo OpenWA (gateway de teste) | funcionou num computador da equipe com um número de teste (`docs/CANAIS_REAIS.md`) |
 | Assinatura dos webhooks da Meta e da Twilio, chave de API, modo production | testados com cargas de exemplo (a assinatura da Twilio bate com o exemplo da documentação) |
+| SMS pelo celular-ponte (gateway de teste) | **no ar na demonstração pública**, com o bot do Telegram |
 | WhatsApp Cloud API, SMS Twilio, IA de redação | **nunca falaram com os serviços reais** (sem contas) |
 | Docker, QGIS, n8n | **nunca executados** (sem Docker nesta máquina) |
+
+Este guia é o caminho de **produção** (WhatsApp da Meta e provedor de SMS). Para a demonstração do hackathon
+(Render, bot do Telegram, SMS pelo celular-ponte, produtores fictícios), veja o `README.md` e `docs/CANAIS_REAIS.md`.
 
 ## 1. O que você precisa providenciar (ninguém faz isso por você)
 1. **Um servidor** (Linux, 1 vCPU e 2 GB bastam para começar) com um **nome de domínio e HTTPS** (Caddy, nginx ou o balanceador do provedor). O link do relatório e os webhooks exigem HTTPS público.
