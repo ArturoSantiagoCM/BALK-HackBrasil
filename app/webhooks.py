@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import Optional
 from xml.sax.saxutils import escape
 
-from app import db
+from app import db, schedule
 from app.delivery import deliver
 from app.ingest.conversation import handle_message
 from app.security import mask_phone
@@ -67,6 +67,9 @@ def process_whatsapp(msg: Incoming) -> list[dict]:
             res = analyze_producer(reply.producer_id, full=True)
             reports = [{"text": m["text"], "media_url": m.get("media_url"), "kind": "report", "token": m.get("report_token") or res["report_token"],
                         "sms_text": m.get("sms_text")} for m in res["messages"] if m["kind"] == "report" and not m.get("so_clima")]
+            reports = schedule.add_footer(reports, db.get_report_every(reply.producer_id))
+            if reports:
+                schedule.mark_first_report(reply.producer_id)
         except Exception:  # noqa: BLE001  (clima fora do ar etc.: o cadastro vale; o relatório vem no próximo ciclo)
             log.exception("primeira análise falhou para %s", mask_phone(msg.phone))
             reports = [{"text": "Tive um problema para buscar os dados agora. Seu cadastro está feito e eu aviso assim que conseguir.",
@@ -169,7 +172,11 @@ def process_sms(msg: Incoming) -> list[str]:
     if r.became_active:
         try:
             res = analyze_producer(r.producer_id, full=True)
-            reports = [(m["text"], "report") for m in res["messages"] if m["kind"] == "report" and not m.get("so_clima")]
+            msgs = [m for m in res["messages"] if m["kind"] == "report" and not m.get("so_clima")]
+            msgs = schedule.add_footer(msgs, db.get_report_every(r.producer_id))
+            reports = [(m["text"], "report") for m in msgs]
+            if reports:
+                schedule.mark_first_report(r.producer_id)
         except Exception:  # noqa: BLE001
             log.exception("primeira análise falhou para %s", mask_phone(msg.phone))
             reports = []

@@ -220,15 +220,30 @@ def plots_get(s: dict = Session):
     return {"talhoes": [_plot_out(x) for x in db.list_plots(s["producer_id"])]}
 
 
+def _plot_report(pid: int, plot_id: int) -> None:
+    from app.service import send_plot_report
+    try:
+        send_plot_report(pid, plot_id)
+    except Exception:  # noqa: BLE001  (clima fora do ar: o talhão fica salvo e entra na próxima análise)
+        log.exception("análise do talhão novo falhou (produtor %s, talhão %s)", pid, plot_id)
+
+
 @api.post("/plots")
-def plots_post(body: PlotBody, s: dict = Session):
+def plots_post(body: PlotBody, tasks: BackgroundTasks, s: dict = Session):
+    """Salva o talhão. Se o cadastro já está concluído, a análise desse talhão sai na hora pelo canal do produtor
+    (no primeiro cadastro, quem envia é o /finish, com todos os talhões juntos)."""
     pid = s["producer_id"]
     others = [x["geojson"] for x in db.list_plots(pid)]
     chk = plots_mod.check_plot_input(body.geometry, body.name, body.crop, body.planting_date, others)
     if chk["errors"]:
         raise HTTPException(422, {"erros": chk["errors"]})
     plot = db.create_plot(pid, chk["name"], chk["geometry"], chk["area_ha"], chk["crop"], chk["planting_date"])
-    return _plot_out(plot)
+    out = _plot_out(plot)
+    p = db.get_producer(pid)
+    send = bool(p and p.state == "ATIVO" and p.active and report_limiter_site.check(f"p{pid}"))
+    if send:
+        tasks.add_task(_plot_report, pid, plot["id"])
+    return {**out, "relatorio_a_caminho": send}
 
 
 @api.put("/plots/{plot_id}")

@@ -206,13 +206,29 @@ def send_first_reports(pid: int, now: Optional[datetime] = None) -> list[dict]:
     Só os relatórios saem (alertas só no ciclo diário). Falha de clima levanta: o chamador avisa e tenta depois."""
     res = analyze_producer(pid, full=True, now=now)
     p = db.get_producer(pid)
+    from app import schedule
     out = []
-    for m in res["messages"]:
-        if m["kind"] != "report":
-            continue
+    reports = schedule.add_footer([m for m in res["messages"] if m["kind"] == "report"], db.get_report_every(pid))
+    for m in reports:
         r = deliver(p.id, p.phone, p.channel, m["text"], kind="report", type_="relatorio", report_token=m.get("report_token"),
                     media_url=m.get("media_url"), proactive=True, sms_text=m["sms_text"])
         out.append({"plot_id": m.get("plot_id") or 0, "ok": r["ok"], "canal_usado": r["channel"]})
+    if any(o["ok"] for o in out):
+        schedule.mark_first_report(pid)
+    return out
+
+
+def send_plot_report(pid: int, plot_id: int, now: Optional[datetime] = None) -> list[dict]:
+    """Talhão novo de quem já está ativo: a análise sai na hora, só desse talhão (os outros seguem o calendário)."""
+    from app import schedule
+    res = analyze_producer(pid, full=True, now=now)
+    p = db.get_producer(pid)
+    msgs = [m for m in res["messages"] if m["kind"] == "report" and m.get("plot_id") == plot_id]
+    out = []
+    for m in schedule.add_footer(msgs, db.get_report_every(pid)):
+        r = deliver(p.id, p.phone, p.channel, m["text"], kind="report", type_="relatorio", report_token=m.get("report_token"),
+                    media_url=m.get("media_url"), proactive=True, sms_text=m["sms_text"])
+        out.append({"plot_id": plot_id, "ok": r["ok"], "canal_usado": r["channel"]})
     return out
 
 
