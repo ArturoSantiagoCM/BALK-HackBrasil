@@ -57,7 +57,7 @@ def entrar(tel=TEL, nome="Maria") -> TestClient:
 # ---------------------------------------------------------------- verificação por código
 def test_config_publica_traz_consentimento_versionado_mapa_e_limites():
     r = novo_cliente().get("/api/config").json()
-    assert r["consentimento"]["versao"] == "v0" and r["consentimento"]["mensagens"] and r["consentimento"]["dados_localizacao"]
+    assert r["consentimento"]["versao"] == "v1" and r["consentimento"]["mensagens"] and r["consentimento"]["dados_localizacao"]
     assert "{z}" in r["mapa"]["url"] and r["limites"]["area_min_ha"] > 0 and "soja" in r["culturas"]
 
 
@@ -96,7 +96,7 @@ def test_fluxo_completo_cria_conta_grava_consentimentos_e_abre_sessao():
     p = db.get_producer_by_phone(TEL_N)
     assert p.consent and p.source == "site" and p.name == "Maria" and p.state == "AGUARDA_TALHAO"
     cons = db.list_consents(TEL_N)
-    assert {x["purpose"] for x in cons} == {"dados_localizacao", "mensagens"} and all(x["origin"] == "site" and x["text_version"] == "v0" for x in cons)
+    assert {x["purpose"] for x in cons} == {"dados_localizacao", "mensagens"} and all(x["origin"] == "site" and x["text_version"] == "v1" for x in cons)
     assert c.get("/api/me").json()["state"] == "AGUARDA_TALHAO"
 
 

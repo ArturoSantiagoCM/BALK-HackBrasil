@@ -2,7 +2,7 @@ import { api, mostrarErro, limparErro } from "/app/js/api.js";
 
 const $ = (id) => document.getElementById(id);
 
-// /app/cadastro.html?modo=entrar: o mesmo fluxo (código no WhatsApp) serve para entrar; só o título muda
+// /app/cadastro.html?modo=entrar: o mesmo fluxo (código por SMS) serve para entrar; só o título muda
 if (new URLSearchParams(location.search).get("modo") === "entrar") {
   const h1 = document.querySelector("main h1");
   if (h1) h1.textContent = "Entrar";
@@ -22,8 +22,14 @@ async function carregar() {
       $("telegram-link").href = tg.link;
       $("telegram").classList.remove("escondido");
       $("tg-dica").classList.remove("escondido");
-      document.querySelectorAll(".canal-nome").forEach((el) => { el.textContent = "Telegram"; });
+      document.querySelectorAll(".canal-nome").forEach((el) => { el.textContent = cfg.numero_sms ? "Telegram (ou por SMS, se você não abriu o bot)" : "Telegram"; });
       $("passo1-t").textContent = "1. Seu celular (o mesmo número do Telegram)";
+    }
+    if (cfg.numero_sms) {
+      // o produtor precisa reconhecer o remetente e saber para onde responder (SAIR, MAPA, SEMANAL...)
+      $("numeroBalk").textContent = (tg ? "Não usa Telegram? Os SMS do BALK chegam do número " : "Os SMS do BALK chegam do número ")
+        + cfg.numero_sms + ". Salve esse contato: é para ele que você responde.";
+      $("numeroBalk").classList.remove("escondido");
     }
   } catch (e) {
     mostrarErro($("erro1"), e);

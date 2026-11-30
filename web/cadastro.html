@@ -43,7 +43,7 @@
         chegam por lá.</p>
     </section>
     <section id="passo1" class="card">
-      <h2 id="passo1-t">1. Seu número de WhatsApp</h2>
+      <h2 id="passo1-t">1. Seu número de celular</h2>
       <form id="f1" novalidate>
         <label for="nome">Seu nome (opcional)</label>
         <input id="nome" type="text" maxlength="80" autocomplete="name">
@@ -59,8 +59,9 @@
 
     <section id="passo2" class="card escondido">
       <h2>2. Digite o código</h2>
-      <p>Enviamos 6 dígitos para o seu <span class="canal-nome">WhatsApp</span>. Eles valem por 10 minutos.</p>
-      <p class="suave escondido" id="tg-dica">Não chegou? Confira se você abriu o bot e compartilhou o seu número (o passo do topo da página) e peça um novo código.</p>
+      <p>Enviamos 6 dígitos para o seu <span class="canal-nome">celular, por SMS</span>. Eles valem por 10 minutos e podem
+        levar até 1 minuto para chegar.</p>
+      <p class="suave escondido" id="tg-dica">Não chegou no Telegram? Confira se você abriu o bot e compartilhou o seu número (o passo do topo da página). Se você não abriu o bot, o código vai por SMS.</p>
       <form id="f2" novalidate>
         <label for="cod">Código</label>
         <input id="cod" class="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
@@ -72,7 +73,8 @@
         </div>
       </form>
     </section>
-    <p class="suave">Para parar de receber, escreva SAIR no <span class="canal-nome">WhatsApp</span> a qualquer momento.</p>
+    <p class="aviso escondido" id="numeroBalk"></p>
+    <p class="suave">Para parar de receber, responda SAIR à mensagem do BALK a qualquer momento.</p>
     <p class="suave">Leia os <a href="/app/termos.html">termos de uso</a> e a <a href="/app/privacidade.html">política de privacidade</a>.</p>
   </main>
   <script type="module" src="/app/js/cadastro.js"></script>

@@ -259,9 +259,9 @@ def render_report(rep: Report, channel: str, lang: str = "pt") -> str:
                "en": "I could not get a recent, good satellite image of your area right now (clouds or outage). Today I only send weather alerts, with lower confidence. I will try again tomorrow."}[lang]
         return to_sms("BALK: sem imagem de satelite boa agora. So avisos de clima hoje. Tento amanha.", 160) if channel == "sms" else msg
     if rep.only_weather or not rep.ranking:
-        msg = {"pt": "BALK: cadastro por município recebe alertas de clima. Para a análise da lavoura, envie o pin de localização pelo WhatsApp.",
-               "es": "BALK: el registro por municipio recibe alertas de clima. Para el análisis del lote, envíe la ubicación por WhatsApp.",
-               "en": "BALK: municipality sign-up gets weather alerts. For field analysis, send your location pin on WhatsApp."}[lang]
+        msg = {"pt": "BALK: cadastro por município recebe alertas de clima. Para a análise da lavoura, responda MAPA e desenhe o talhão no site.",
+               "es": "BALK: el registro por municipio recibe alertas de clima. Para el análisis del lote, responda MAPA y dibuje el lote en el sitio.",
+               "en": "BALK: municipality sign-up gets weather alerts. For field analysis, reply MAPA and draw your field on the website."}[lang]
         return to_sms(msg, 160) if channel == "sms" else msg
     top = rep.ranking[0]  # a cultura informada vem primeiro (ou a melhor, se o produtor não informou)
     lim = FACTOR[lang].get(top.limiting_factor, top.limiting_factor)

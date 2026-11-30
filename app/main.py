@@ -25,7 +25,8 @@ from pydantic import BaseModel
 load_dotenv()
 
 from app import config, db, db_site, report, schedule, security, site_api, webhooks  # noqa: E402
-from app.channels import OUTBOX  # noqa: E402
+from app.channels import OUTBOX, is_fictitious  # noqa: E402
+from app.delivery import console_only  # noqa: E402
 from app.data import simulated  # noqa: E402
 from app.ingest.conversation import handle_message  # noqa: E402
 from app.ingest.csv_import import ingest_rows, parse_csv_text  # noqa: E402
@@ -542,15 +543,21 @@ def jobs_purge():
 # ------------------------------------------------------------------ demonstração (fora de produção)
 @demo.post("/simulate")
 def simulate(body: ConversationIn):
-    """Igual a /conversation, para o simulador web (sem canal real)."""
-    return _conversation(body)
+    """Igual a /conversation, para o simulador web (sem canal real). Na demo com o celular-ponte ligado, o simulador só
+    aceita números fictícios (DDD 00): senão o produtor criado aqui receberia as análises das 5h pelo chip."""
+    if config.is_demo() and os.getenv("SMSGATE_URL") and not is_fictitious(body.phone):
+        raise HTTPException(422, "No simulador, use um número fictício com DDD 00 (ex.: +5500900002222). "
+                                 "Para receber no seu celular de verdade, cadastre-se pelo site.")
+    with console_only():
+        return _conversation(body)
 
 
 @demo.post("/simulate/daily")
 def simulate_daily(hora: Optional[int] = 10):
     """Roda o que o WF2 faz às 06:05, mas na hora pedida (padrão 10h, fora do horário quieto)."""
     now = datetime.now().replace(hour=hora, minute=0, second=0, microsecond=0)
-    return {"enviados": run_daily(now)}
+    with console_only():  # o botão do simulador mostra nos celulares da tela; o envio de verdade é o das 6h05
+        return {"enviados": run_daily(now)}
 
 
 # a rota que apaga o banco continua exigindo a chave

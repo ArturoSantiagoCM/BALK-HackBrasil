@@ -109,12 +109,17 @@ def demo_problems() -> list[str]:
         p.append("BALK_AUTH_SECRET ausente ou curto (24+ caracteres aleatórios)")
     if data_mode() == "real":
         p.append("DATA_MODE=real na demo: use simulado ou auto")
-    for k in ("WHATSAPP_TOKEN", "TWILIO_ACCOUNT_SID", "OPENWA_URL", "SMSGATE_URL"):
+    for k in ("WHATSAPP_TOKEN", "TWILIO_ACCOUNT_SID", "OPENWA_URL"):
         if os.getenv(k):
             p.append(f"{k} definido: a demo não envia mensagens reais, remova a credencial")
-    # única exceção: o bot do Telegram (API oficial, sem chip; só fala com quem abriu o bot e compartilhou o número)
+    # exceções: o bot do Telegram (API oficial, sem chip; só fala com quem abriu o bot e compartilhou o número) e o
+    # celular-ponte com chip (SMS Gateway for Android). Os produtores fictícios (DDD 00) nunca saem por eles
     if telegram_token() and len(os.getenv("TELEGRAM_WEBHOOK_SECRET", "")) < 24:
         p.append("TELEGRAM_WEBHOOK_SECRET ausente ou curto (24+ caracteres de A-Z, a-z, 0-9, _ e -)")
+    if os.getenv("SMSGATE_URL"):
+        for k in ("SMSGATE_USER", "SMSGATE_PASSWORD", "SMSGATE_WEBHOOK_KEY"):
+            if not os.getenv(k):
+                p.append(f"SMSGATE_URL definido sem {k} (aparece no app do celular)")
     return p
 
 
@@ -126,6 +131,23 @@ def telegram_token() -> str:
 def telegram_bot_username() -> str:
     """Nome do bot sem o @ (ex.: BALK_demo_bot), para o link t.me na página de cadastro."""
     return os.getenv("TELEGRAM_BOT_USERNAME", "").strip().lstrip("@")
+
+
+def balk_sms_number() -> str:
+    """Número do chip do celular-ponte, para o site mostrar de onde vêm os SMS (SMSGATE_PHONE, opcional)."""
+    d = "".join(c for c in os.getenv("SMSGATE_PHONE", "") if c.isdigit())
+    if len(d) == 13 and d.startswith("55"):
+        return f"({d[2:4]}) {d[4:9]}-{d[9:]}"
+    return f"+{d}" if d else ""
+
+
+def site_channel() -> str:
+    """Por onde o site manda o código e as mensagens de quem se cadastra por ele. Com um canal de mensagens de verdade
+    (OpenWA, Meta ou o bot do Telegram, que ocupa o lugar do WhatsApp), é ele, e o SMS fica de reserva: quem ainda não
+    abriu o bot recebe por SMS. Só com o celular-ponte, é SMS."""
+    if os.getenv("OPENWA_URL") or os.getenv("WHATSAPP_TOKEN") or telegram_token():
+        return "whatsapp"
+    return "sms" if os.getenv("SMSGATE_URL") else "whatsapp"
 
 
 def public_base_url() -> str:

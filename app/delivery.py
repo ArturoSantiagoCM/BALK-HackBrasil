@@ -3,8 +3,10 @@
 Toda mensagem enviada fica na tabela `messages` (conteúdo, estado, id do provedor, erro). O estado final é:
 sent (aceita pelo provedor), failed (todas as tentativas falharam), e depois o provedor avisa delivered/read por webhook.
 """
+import contextvars
 import logging
 import time
+from contextlib import contextmanager
 from typing import Optional
 
 from app import db
@@ -12,6 +14,25 @@ from app.channels import ConsoleChannel, TelegramNotLinked, get_channel, is_fict
 from app.security import mask_phone
 
 log = logging.getLogger("balk.delivery")
+_console_only = contextvars.ContextVar("balk_console_only", default=False)
+
+
+@contextmanager
+def console_only():
+    """Tudo o que for entregue aqui dentro vai só para o console (os celulares do simulador), nunca para um canal real.
+    O simulador da demo usa isso: um visitante não consegue fazer o chip mandar SMS para um número qualquer."""
+    tok = _console_only.set(True)
+    try:
+        yield
+    finally:
+        _console_only.reset(tok)
+
+
+def _pick(channel: str, phone: str):
+    ch = get_channel(channel)
+    if (_console_only.get() or is_fictitious(phone)) and is_real_provider(ch):  # dado de exemplo nunca sai por canal real
+        return ConsoleChannel(channel)
+    return ch
 RETRIES = 2
 BACKOFF_S = 1.0
 
@@ -29,10 +50,7 @@ def deliver(producer_id: Optional[int], phone: str, channel: str, text: str, *, 
     err = ""
     for attempt in range(RETRIES):
         try:
-            ch = get_channel(channel)
-            if is_fictitious(phone) and is_real_provider(ch):  # dado de exemplo nunca sai por canal real
-                ch = ConsoleChannel(channel)
-            pid = ch.send(phone, text, media_url, proactive=proactive, **extra)
+            pid = _pick(channel, phone).send(phone, text, media_url, proactive=proactive, **extra)
             db.update_message(mid, state="sent", provider_id=pid)
             return {"ok": True, "channel": channel, "message_id": mid, "error": ""}
         except Exception as e:  # noqa: BLE001
@@ -44,10 +62,7 @@ def deliver(producer_id: Optional[int], phone: str, channel: str, text: str, *, 
                 time.sleep(BACKOFF_S * (2 ** attempt))
     if channel == "whatsapp" and sms_text:  # reserva: o aviso importante não pode morrer só porque o WhatsApp falhou
         try:
-            ch = get_channel("sms")
-            if is_fictitious(phone) and is_real_provider(ch):
-                ch = ConsoleChannel("sms")
-            pid = ch.send(phone, sms_text, None, proactive=True, **extra)
+            pid = _pick("sms", phone).send(phone, sms_text, None, proactive=True, **extra)
             db.update_message(mid, state="sent", provider_id=pid, channel="sms", error=f"whatsapp falhou ({err}); enviado por SMS")
             return {"ok": True, "channel": "sms", "message_id": mid, "error": err}
         except Exception as e:  # noqa: BLE001
