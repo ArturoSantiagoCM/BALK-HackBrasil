@@ -99,7 +99,8 @@ def test_sms_inbound_cadastro_e_resposta_1_ou_2():
     assert "SIM" in sms("BALK soja 20/10 Sorriso MT")["reply"]
     r = sms("SIM")
     # cadastro por município: a resposta já explica que só há alerta de clima; não sai uma segunda mensagem repetindo
-    assert r["became_active"] and r["reply"].startswith("BALK: cadastro ok") and r["messages"] == []
+    assert r["became_active"] and r["reply"].startswith("BALK: cadastro ok")
+    assert [m["text"][:10] for m in r["messages"]] == ["BALK clima"]  # município: o clima dos próximos dias
     assert sms("1")["reply"] == "Registrado, obrigado."
     assert client.post("/sms/inbound", json={"body": "x"}).status_code == 422
     twiml = client.post("/sms/inbound", data={"From": "+5500900008889", "Body": "oi"})  # formulário (sem token Twilio em dev)
