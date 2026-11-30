@@ -35,7 +35,7 @@ HELP_ESCALATE = "Certo, vou chamar um agrônomo da equipe para falar com você."
 IDLE = ("Estou acompanhando sua área. Para mudar a frequência das análises, responda DIARIO, 2 DIAS, SEMANAL, MENSAL "
         "ou PAUSAR. Responda SAIR para parar tudo.")
 SMS_CONSENT = config.consent()["texto_sms"]
-SMS_OK = "BALK: cadastro ok. Voce recebera alertas de clima por SMS. Para analise da lavoura envie o pin pelo WhatsApp."
+SMS_OK = "BALK: cadastro ok. Voce recebera alertas de clima por SMS. Para analise da lavoura, responda MAPA e desenhe o talhao no site."
 SMS_HELP = "BALK: envie assim: BALK soja 20/10 Sorriso MT (cultura, data do plantio, municipio e UF)."
 
 LAT_RANGE, LON_RANGE = (-56.0, 72.0), (-170.0, -30.0)  # Américas

@@ -154,6 +154,17 @@ class SmsGateChannel:
         return (r.json() or {}).get("id")
 
 
+def is_fictitious(phone: str) -> bool:
+    """Telefone de dado de exemplo (DDD 00, que não existe: o CSV da cooperativa fictícia usa +55 00 9...).
+    Nunca sai por canal real."""
+    return phone_digits(phone).startswith("5500")
+
+
+def is_real_provider(ch) -> bool:
+    """O canal entrega de verdade (Meta, Twilio, OpenWA ou celular com chip)?"""
+    return isinstance(ch, (SmsChannel, WhatsAppChannel, OpenWAChannel, SmsGateChannel))
+
+
 def phone_digits(phone: str) -> str:
     """A Meta quer o número só com dígitos (sem +, espaços ou traços)."""
     return "".join(c for c in phone if c.isdigit())

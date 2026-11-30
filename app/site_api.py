@@ -61,7 +61,7 @@ def site_config():
     return {"consentimento": {"versao": c["versao"], "dados_localizacao": c["finalidades"]["dados_localizacao"],
                               "mensagens": c["finalidades"]["mensagens"], "status": c.get("status", "")},
             "mapa": config.map_tiles(), "limites": plots_mod.limits(), "culturas": crop_names(),
-            "brasil_bbox": plots_mod.BRASIL_BBOX}
+            "brasil_bbox": plots_mod.BRASIL_BBOX, "canal": config.site_channel(), "numero_sms": config.balk_sms_number()}
 
 
 class SignupStart(BaseModel):
@@ -105,7 +105,7 @@ def signup_verify(body: SignupVerify, request: Request, response: Response):
     name = v["name"] or None
     p = db.get_producer_by_phone(phone)
     if p is None:
-        p = db.create_producer(Producer(phone=phone, channel="whatsapp", source="site", consent=True, active=True,
+        p = db.create_producer(Producer(phone=phone, channel=config.site_channel(), source="site", consent=True, active=True,
                                         state="AGUARDA_TALHAO", name=name, location_precision="ponto"))
     else:
         state = "ATIVO" if db.list_plots(p.id) else "AGUARDA_TALHAO"
@@ -123,7 +123,7 @@ def magic_page(token: str, request: Request):
     if not link_limiter.check(security.client_ip(request)):
         raise HTTPException(429, "muitas requisições")
     if not TOKEN_RE.match(token):  # nada vindo da URL entra no HTML
-        raise HTTPException(404, "Link inválido, já usado ou expirado. Peça outro escrevendo MAPA no WhatsApp.")
+        raise HTTPException(404, "Link inválido, já usado ou expirado. Peça outro respondendo MAPA à mensagem do BALK.")
     html = ('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<meta name="robots" content="noindex"><title>BALK: abrir o mapa</title>'
             '<link rel="stylesheet" href="/app/css/site.css"><body class="center"><main class="card">'
@@ -141,7 +141,7 @@ def magic_consume(token: str, request: Request):
         raise HTTPException(403, "Origem não permitida.")
     link = db_site.consume_magic_link(token) if TOKEN_RE.match(token) else None
     if link is None or db.get_producer(link["producer_id"]) is None:
-        raise HTTPException(404, "Link inválido, já usado ou expirado. Peça outro escrevendo MAPA no WhatsApp.")
+        raise HTTPException(404, "Link inválido, já usado ou expirado. Peça outro respondendo MAPA à mensagem do BALK.")
     resp = RedirectResponse("/app/mapa.html", status_code=303)
     auth.open_session(resp, link["producer_id"])
     resp.headers["Cache-Control"] = "no-store"
@@ -279,7 +279,7 @@ def finish(body: FinishIn, tasks: BackgroundTasks, s: dict = Session):
     if not plots:
         raise HTTPException(422, "Desenhe pelo menos um talhão no mapa antes de concluir.")
     if not (db.has_consent(p.phone, "mensagens") and db.has_consent(p.phone, "dados_localizacao")):
-        raise HTTPException(403, "Falta o seu aceite. Refaça o cadastro pelo número de WhatsApp.")
+        raise HTTPException(403, "Falta o seu aceite. Refaça o cadastro confirmando o seu número.")
     c = __import__("shapely.geometry", fromlist=["shape"]).shape(plots[0]["geojson"]).centroid  # o maior talhão fixa o ponto
     first = p.state != "ATIVO"
     db.update_producer(p.id, lat=c.y, lon=c.x, location_precision="ponto", state="ATIVO", active=True, consent=True,

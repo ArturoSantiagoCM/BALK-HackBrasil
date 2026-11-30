@@ -107,10 +107,32 @@ def demo_problems() -> list[str]:
         p.append("BALK_AUTH_SECRET ausente ou curto (24+ caracteres aleatórios)")
     if data_mode() == "real":
         p.append("DATA_MODE=real na demo: use simulado ou auto")
-    for k in ("WHATSAPP_TOKEN", "TWILIO_ACCOUNT_SID", "OPENWA_URL", "SMSGATE_URL"):
+    for k in ("WHATSAPP_TOKEN", "TWILIO_ACCOUNT_SID", "OPENWA_URL"):
         if os.getenv(k):
             p.append(f"{k} definido: a demo não envia mensagens reais, remova a credencial")
+    # única exceção: o celular-ponte com chip (SMS Gateway for Android). Só fala com quem pediu o código ou mandou SMS;
+    # os produtores fictícios (DDD 00) nunca saem por ele
+    if os.getenv("SMSGATE_URL"):
+        for k in ("SMSGATE_USER", "SMSGATE_PASSWORD", "SMSGATE_WEBHOOK_KEY"):
+            if not os.getenv(k):
+                p.append(f"SMSGATE_URL definido sem {k} (aparece no app do celular)")
     return p
+
+
+def balk_sms_number() -> str:
+    """Número do chip do celular-ponte, para o site mostrar de onde vêm os SMS (SMSGATE_PHONE, opcional)."""
+    d = "".join(c for c in os.getenv("SMSGATE_PHONE", "") if c.isdigit())
+    if len(d) == 13 and d.startswith("55"):
+        return f"({d[2:4]}) {d[4:9]}-{d[9:]}"
+    return f"+{d}" if d else ""
+
+
+def site_channel() -> str:
+    """Por onde o site manda o código e as mensagens de quem se cadastra por ele: WhatsApp quando há um canal de
+    WhatsApp de verdade; senão, SMS pelo celular-ponte."""
+    if os.getenv("OPENWA_URL") or os.getenv("WHATSAPP_TOKEN"):
+        return "whatsapp"
+    return "sms" if os.getenv("SMSGATE_URL") else "whatsapp"
 
 
 def public_base_url() -> str:

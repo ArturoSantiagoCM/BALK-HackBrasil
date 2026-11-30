@@ -57,8 +57,9 @@ def code_message(code: str, lang: str = "pt") -> str:
             "en": f"BALK: your verification code is {code}. Valid for {CODE_TTL_MIN} minutes. Do not share it."}[lang]
 
 
-def start_signup(phone: str, name: str, consents: list[str], ip: str, channel: str = "whatsapp") -> dict:
+def start_signup(phone: str, name: str, consents: list[str], ip: str, channel: Optional[str] = None) -> dict:
     """Valida limites e manda o código. Nada pessoal é enviado antes de o número provar que é dele."""
+    channel = channel or config.site_channel()
     digits = "".join(c for c in phone if c.isdigit())
     if not 10 <= len(digits) <= 15:
         raise AuthError(422, "Informe o telefone com DDD, só números (ex.: 65 99999-0000).")
@@ -66,7 +67,7 @@ def start_signup(phone: str, name: str, consents: list[str], ip: str, channel: s
     now = datetime.now()
     if db.get_contact_by_phone(phone_n) and not db.get_producer_by_phone(phone_n):
         # número que recebe os avisos de outra pessoa: resposta igual à de sucesso e nenhum código enviado (não revela quem está no BALK)
-        return {"enviado": True, "canal": "whatsapp", "expira_em_min": CODE_TTL_MIN}
+        return {"enviado": True, "canal": channel, "expira_em_min": CODE_TTL_MIN}
     last = db_site.last_verification_at(phone_n)
     if last and (now - last).total_seconds() < COOLDOWN_S:
         raise AuthError(429, f"Aguarde {COOLDOWN_S} segundos para pedir outro código.")
@@ -134,7 +135,7 @@ def require_session(request: Request) -> dict:
     token = request.cookies.get(COOKIE, "")
     s = db_site.get_session(token)
     if s is None:
-        raise HTTPException(401, "Entre de novo pelo seu número de WhatsApp.")
+        raise HTTPException(401, "Entre de novo confirmando o seu número.")
     if request.method not in ("GET", "HEAD", "OPTIONS") and not same_origin(request):
         raise HTTPException(403, "Origem não permitida.")
     if db.get_producer(s["producer_id"]) is None:

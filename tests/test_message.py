@@ -78,7 +78,7 @@ def test_relatorio_tem_aviso_fixo_e_sms_curto():
 
 def test_relatorio_so_municipio_explica_o_limite():
     txt = render(Report(ranking=[], stats=None, only_weather=True), "whatsapp", "pt")
-    assert "município" in txt and "pin" in txt
+    assert "município" in txt and "MAPA" in txt and "WhatsApp" not in txt
 
 
 # ---- validador e IA ----

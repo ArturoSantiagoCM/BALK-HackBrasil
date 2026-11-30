@@ -155,7 +155,7 @@ def process_sms(msg: Incoming) -> list[str]:
         try:
             res = analyze_producer(r.producer_id, full=True)
             msgs = [m for m in res["messages"] if m["kind"] == "report" and not m.get("so_clima")]
-            msgs = schedule.add_footer(msgs, db.get_report_every(r.producer_id))
+            msgs = schedule.add_footer(msgs, db.get_report_every(r.producer_id), "sms")
             reports = [(m["text"], "report") for m in msgs]
             if reports:
                 schedule.mark_first_report(r.producer_id)

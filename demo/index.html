@@ -189,7 +189,7 @@ const LUGARES = [
   ["Serra gaúcha (frio, geada)", -29.17, -50.10],
 ];
 const conversas = new Map();   // telefone -> [{eu, texto, media, hora, tipo}]
-let waNum = "+5565999990001", smsNum = "+5500900000003", ultimoSeq = 0, produtores = [];
+let waNum = "+5500900000101", smsNum = "+5500900000003", ultimoSeq = 0, produtores = [];
 
 // ---------- utilidades
 function norm(t) { return "+" + String(t).replace(/\D/g, ""); }
@@ -341,14 +341,14 @@ $("#sms-in").onkeydown = (e) => { if (e.key === "Enter") { const v = $("#sms-in"
 function opcoes(sel, atual, canal) {
   const nums = new Set([atual]);
   produtores.filter((p) => p.channel === canal).forEach((p) => nums.add(p.phone));
-  if (canal === "whatsapp") ["+5565999990001", "+5565999990002"].forEach((n) => nums.add(n));
+  if (canal === "whatsapp") ["+5500900000101", "+5500900000102"].forEach((n) => nums.add(n));
   else ["+5500900000003", "+5500900002222"].forEach((n) => nums.add(n));
   const nomes = Object.fromEntries(produtores.map((p) => [p.phone, (p.name ? p.name + " · " : "") + p.state.toLowerCase()]));
   sel.replaceChildren(...[...nums].map((n) => { const o = document.createElement("option"); o.value = n; o.textContent = n + (nomes[n] ? " (" + nomes[n] + ")" : ""); o.selected = n === atual; return o; }));
 }
 $("#wa-num").onchange = (e) => { waNum = e.target.value; salvarSessao(); desenharWa(); };
 $("#sms-num").onchange = (e) => { smsNum = e.target.value; salvarSessao(); desenharSms(); };
-$("#wa-novo").onclick = () => { const n = prompt("Número com DDI e DDD (ex.: +55 65 99999-0003):"); if (n) { waNum = norm(n); opcoes($("#wa-num"), waNum, "whatsapp"); desenharWa(); } };
+$("#wa-novo").onclick = () => { const n = prompt("Número fictício, com DDD 00 (ex.: +5500900000103):"); if (n) { waNum = norm(n); opcoes($("#wa-num"), waNum, "whatsapp"); desenharWa(); } };
 $("#sms-novo").onclick = () => { const n = prompt("Número (ex.: +5500900002222):"); if (n) { smsNum = norm(n); opcoes($("#sms-num"), smsNum, "sms"); desenharSms(); } };
 
 // ---------- o que o BALK enviou (provedor de demonstração) chega nos celulares

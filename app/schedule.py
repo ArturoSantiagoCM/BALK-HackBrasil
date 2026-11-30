@@ -83,17 +83,20 @@ def footer(every: int) -> str:
 
 
 def sms_footer(every: int) -> str:
+    """Sem acento (SMS em 7 bits cabe mais)."""
+    h = report_hour()
     if every == 1:
-        return " Prox analise amanha. Menos? SEMANAL"
-    return f" Prox analise {NEXT_IN_SMS.get(every, '')}. Diaria? DIARIO"
+        return f" Prox analise: amanha {h}h. Menos? Responda 2 DIAS, SEMANAL ou MENSAL"
+    return f" Prox analise: {NEXT_IN_SMS.get(every, '')} {h}h. Todo dia? Responda DIARIO"
 
 
-def add_footer(messages: list[dict], every: int) -> list[dict]:
-    """Põe o aviso da próxima análise só na última mensagem (um relatório por talhão). No SMS, só se couber."""
+def add_footer(messages: list[dict], every: int, channel: str = "whatsapp") -> list[dict]:
+    """Põe o aviso da próxima análise só na última mensagem (um relatório por talhão). Produtor de SMS recebe o aviso
+    curto; a reserva por SMS de quem é do WhatsApp só leva o aviso se ainda couber em uma mensagem."""
     if not messages or every not in FREQS:
         return messages
     last = dict(messages[-1])
-    last["text"] = last["text"] + footer(every)
+    last["text"] = last["text"] + (sms_footer(every) if channel == "sms" else footer(every))
     if last.get("sms_text") and len(last["sms_text"]) + len(sms_footer(every)) <= SMS_MAX:
         last["sms_text"] = last["sms_text"] + sms_footer(every)
     return messages[:-1] + [last]
@@ -134,7 +137,7 @@ def run_periodic_reports(now: Optional[datetime] = None, errors: Optional[list] 
         if not reports:
             continue
         ok = False
-        for m in add_footer(reports, db.get_report_every(p.id)):
+        for m in add_footer(reports, db.get_report_every(p.id), p.channel):
             r = deliver(p.id, p.phone, p.channel, m["text"], kind="report", type_="relatorio_periodico",
                         report_token=m.get("report_token") or res.get("report_token"), media_url=m.get("media_url"),
                         proactive=True, sms_text=m.get("sms_text"))

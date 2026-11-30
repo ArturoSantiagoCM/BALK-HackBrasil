@@ -323,6 +323,44 @@ O túnel do passo 5 cai se o computador desligar ou dormir. Para alguns dias de 
   `.env.example`). O OpenWA e o celular com chip servem para a demonstração.
 
 
+## Demo pública só com SMS (branch `demo-sms`, no Render)
+
+Sem computador da equipe ligado: o BALK fica no Render e o único canal real é o celular-ponte (chip + SMS Gateway for
+Android, modo Cloud Server). O site manda o código por SMS, quem se cadastra fica com o canal SMS, e o simulador
+continua 100% na tela (ele só aceita números fictícios, com DDD 00, e nunca usa o chip).
+
+1. Prepare o celular como na seção 3 (só os passos do SMS Gateway; o WhatsApp não é necessário).
+2. No Render, aponte o serviço para a branch `demo-sms` e defina, além das variáveis da demo
+   (`BALK_ENV=demo`, `DATA_MODE=simulado`, `BALK_API_KEY`, `BALK_AUTH_SECRET`, `PUBLIC_BASE_URL`):
+
+   | Variável | Valor |
+   |---|---|
+   | `SMSGATE_URL` | `https://api.sms-gate.app/3rdparty/v1` |
+   | `SMSGATE_USER` / `SMSGATE_PASSWORD` | usuário e senha da seção Cloud Server do app |
+   | `SMSGATE_WEBHOOK_KEY` | a chave de Settings → Webhooks → Signing Key |
+   | `SMSGATE_PHONE` | o número do chip (ex.: `5565999990000`); aparece na página de cadastro |
+   | `BALK_SCHEDULER` | `1` (análises às 5h e alertas às 6h05) |
+
+   Sem `SMSGATE_USER`, `SMSGATE_PASSWORD` ou `SMSGATE_WEBHOOK_KEY` a demo se recusa a subir. `OPENWA_URL`, Meta e
+   Twilio continuam proibidos na demo.
+3. Cadastre o webhook do app apontando para o Render (uma vez; o endereço não muda):
+
+   ```powershell
+   $BASE  = "https://balk-demo.onrender.com"
+   $auth  = "Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("${SGUSER}:${SGPASS}"))
+   $corpo = @{ id = "balk"; url = "$BASE/webhooks/smsgate"; event = "sms:received" } | ConvertTo-Json
+   Invoke-RestMethod -Method Post "https://api.sms-gate.app/3rdparty/v1/webhooks" -Headers @{ Authorization = $auth } -ContentType "application/json" -Body $corpo
+   ```
+4. Mantenha o ping do cron-job.org em `/health` a cada 10 minutos (o Render grátis dorme, e um SMS que chega com o
+   servidor dormindo atrasa cerca de 1 minuto).
+5. Teste: peça o código em `/app/cadastro.html` com o seu celular, desenhe um talhão e conclua. Chegam o código, o
+   relatório do talhão e, no dia seguinte às 5h, a nova análise. Responda SEMANAL e depois DIARIO para ver a troca.
+   Pelo SMS direto, `BALK soja 20/10 Sorriso MT` para o número do chip também cadastra (só alertas de clima, até o
+   produtor responder MAPA e desenhar o talhão).
+
+Custos: os SMS saem do plano do chip. Plano pessoal não é para envio em massa: com poucos produtores não há problema,
+mas centenas de SMS por dia podem bloquear o chip. Em produção, o caminho é um provedor de SMS oficial.
+
 ## Problemas encontrados no primeiro teste real (27/11)
 
 Rodando o OpenWA com `npm run dev` numa máquina Linux, o WhatsApp só funcionou depois destes ajustes:

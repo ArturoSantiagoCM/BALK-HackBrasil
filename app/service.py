@@ -208,7 +208,7 @@ def send_first_reports(pid: int, now: Optional[datetime] = None) -> list[dict]:
     p = db.get_producer(pid)
     from app import schedule
     out = []
-    reports = schedule.add_footer([m for m in res["messages"] if m["kind"] == "report"], db.get_report_every(pid))
+    reports = schedule.add_footer([m for m in res["messages"] if m["kind"] == "report"], db.get_report_every(pid), p.channel)
     for m in reports:
         r = deliver(p.id, p.phone, p.channel, m["text"], kind="report", type_="relatorio", report_token=m.get("report_token"),
                     media_url=m.get("media_url"), proactive=True, sms_text=m["sms_text"])
@@ -225,7 +225,7 @@ def send_plot_report(pid: int, plot_id: int, now: Optional[datetime] = None) -> 
     p = db.get_producer(pid)
     msgs = [m for m in res["messages"] if m["kind"] == "report" and m.get("plot_id") == plot_id]
     out = []
-    for m in schedule.add_footer(msgs, db.get_report_every(pid)):
+    for m in schedule.add_footer(msgs, db.get_report_every(pid), p.channel):
         r = deliver(p.id, p.phone, p.channel, m["text"], kind="report", type_="relatorio", report_token=m.get("report_token"),
                     media_url=m.get("media_url"), proactive=True, sms_text=m["sms_text"])
         out.append({"plot_id": plot_id, "ok": r["ok"], "canal_usado": r["channel"]})

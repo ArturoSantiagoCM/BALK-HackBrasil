@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>BALK</title>
-  <meta name="description" content="Orientação agronômica e logística curta por WhatsApp e SMS para pequenos e médios produtores.">
+  <meta name="description" content="Orientação agronômica e logística curta por SMS, que chega em qualquer celular, para pequenos e médios produtores.">
   <!-- Sem Google Fonts: a CSP do site só aceita arquivos do próprio servidor (a pilha de fontes cai no Segoe UI/system-ui) -->
   <link rel="stylesheet" href="/app/css/style.css">
   <link rel="shortcut icon" href="/app/assets/favicon.png" type="image/x-icon">
@@ -36,19 +36,19 @@
           <aside class="eyebrow">Agricultura de precisão sem aplicativo</aside>
           <h1>Tecnologia não deve ser privilégio.</h1>
           <p class="lead">O BALK transforma satélite, clima e dados de campo em recomendações agronômicas e logísticas
-            curtas, enviadas por WhatsApp ou SMS, para o pequeno e médio produtor reduzir perdas, produzir mais e ganhar
-            mais.
+            curtas, enviadas por SMS, que chega em qualquer celular, mesmo sem internet, para o pequeno e médio produtor
+            reduzir perdas, produzir mais e ganhar mais. O WhatsApp é o próximo canal.
           </p>
 
           <div class="cta">
             <a class="btn" href="#demo">Testar como o produtor recebe</a>
             <a class="btn ghost" href="#como">Ver como funciona</a>
           </div>
-          <p class="hero-prod">É produtor? <a href="/app/produtor.html">Receba avisos da sua lavoura no WhatsApp</a></p>
+          <p class="hero-prod">É produtor? <a href="/app/produtor.html">Receba avisos da sua lavoura por SMS</a></p>
 
           <ul class="marks">
             <li>Mensagem curta</li>
-            <li>SMS de reserva sem internet</li>
+            <li>Funciona sem internet</li>
             <li>Sem hardware na fazenda</li>
           </ul>
         </div>
@@ -79,7 +79,7 @@
               familiar.</span></div>
           <div class="num"><b>1 em 5</b><span>estabelecimentos recebe assistência técnica de forma regular.</span></div>
           <div class="num"><b>0</b><span>aplicativos para instalar. A recomendação chega onde o produtor já está:
-              WhatsApp e SMS.</span></div>
+              no SMS do celular.</span></div>
         </div>
         <p class="src">Fontes: IBGE, Censo Agropecuário 2017 (valores arredondados). Conferir o dado exato antes de
           citar em material oficial.</p>
@@ -108,7 +108,7 @@
           </li>
           <li>
             <h3>Entrega</h3>
-            <p>Envia por WhatsApp. Sem internet, cai para SMS de até 160 caracteres.</p>
+            <p>Envia por SMS de até 160 caracteres, que chega em qualquer celular. O WhatsApp, com mapa e link do relatório, é o próximo passo.</p>
           </li>
         </ol>
         <div class="grid3">
@@ -137,12 +137,16 @@
         <div class="note limites" id="limites">
           <strong>Limitações do estado atual</strong>
           <ul>
-            <li>Os simuladores desta página e do <a href="/demo/index.html">simulador completo</a> usam dados de
-              amostra e não enviam mensagens reais.</li>
-            <li>O WhatsApp real, com dados reais de satélite e clima, já funciona, mas roda num computador da equipe
-              com um número de teste. Ele não está aberto ao público: aparece no vídeo.</li>
-            <li>O SMS real depende de um celular com chip ligado e não está disponível ao público.</li>
-            <li>Os dados reais foram testados em poucos locais e datas, e as regras agronômicas estão em revisão.</li>
+            <li>Os simuladores desta página e do <a href="/demo/index.html">simulador completo</a> não enviam
+              mensagens reais: tudo aparece na tela.</li>
+            <li>O <a href="/app/cadastro.html">cadastro pelo site</a> é real: o código e as análises chegam por SMS,
+              enviados por um celular da equipe com chip (o celular-ponte). Se ele estiver desligado ou sem sinal, o SMS
+              atrasa ou não chega.</li>
+            <li>Nesta demonstração, as análises usam dados de amostra de satélite, clima e solo. A leitura dos dados
+              reais já funciona, mas foi testada em poucos locais e datas.</li>
+            <li>Por SMS a mensagem é curta e não leva o mapa. O WhatsApp funciona em teste num computador da equipe
+              (aparece no vídeo), mas ainda não está aberto ao público.</li>
+            <li>As regras agronômicas estão em revisão por agrônomos.</li>
             <li>O servidor gratuito desliga após 15 minutos sem acesso: o primeiro acesso pode levar cerca de 1 minuto.</li>
           </ul>
         </div>
@@ -189,8 +193,8 @@
       <div class="wrap">
         <span class="eyebrow">Transparência</span>
         <h2>O que já funciona e o que ainda é simulado.</h2>
-        <p class="lead">A demonstração do Hack Brasil usa dados de amostra. Preencha o status de cada peça antes de
-          publicar.</p>
+        <p class="lead">A demonstração pública manda SMS de verdade, mas calcula com dados de amostra. Veja o estado de
+          cada peça e o que vem depois.</p>
         <div style="overflow-x:auto">
           <table class="rs">
             <thead>
@@ -207,19 +211,39 @@
                 <td>Roda no navegador, sem coleta de dados pessoais.</td>
               </tr>
               <tr>
+                <td>Cadastro pelo site e mapa dos talhões</td>
+                <td><span class="pill real">Real</span></td>
+                <td>Código de 6 dígitos por SMS, sem senha. O produtor desenha um ou vários talhões.</td>
+              </tr>
+              <tr>
                 <td>Cálculo do índice e explicação</td>
-                <td><span class="pill sim">A confirmar</span></td>
-                <td>Mostrar o endpoint de explicação se estiver implementado.</td>
+                <td><span class="pill real">Real</span></td>
+                <td>Nota de 0 a 100 por fatores e pesos publicados nas regras. "Mostrar a conta" e o relatório detalhado
+                  exibem cada fator e a fonte do dado.</td>
               </tr>
               <tr>
                 <td>Dados de satélite, clima e solo</td>
-                <td><span class="pill sim">A confirmar</span></td>
-                <td>Indicar quais fontes abertas já são consultadas de verdade.</td>
+                <td><span class="pill sim">Amostra</span></td>
+                <td>A leitura real (Sentinel-2, Open-Meteo e SoilGrids) já funciona e foi testada em poucos locais. A demo
+                  pública usa amostra para responder rápido.</td>
               </tr>
               <tr>
-                <td>Envio por WhatsApp e SMS</td>
-                <td><span class="pill sim">A confirmar</span></td>
-                <td>Informar se há envio real ou apenas simulação.</td>
+                <td>Envio por SMS</td>
+                <td><span class="pill real">Real</span></td>
+                <td>Por um celular da equipe com chip e o app SMS Gateway for Android. Próximo passo: um provedor de SMS
+                  oficial, com número próprio do BALK, no lugar do celular-ponte.</td>
+              </tr>
+              <tr>
+                <td>Análise periódica</td>
+                <td><span class="pill real">Real</span></td>
+                <td>Uma análise às 5h, todo dia ou na frequência que o produtor escolhe respondendo 2 DIAS, SEMANAL ou
+                  MENSAL.</td>
+              </tr>
+              <tr>
+                <td>Envio por WhatsApp</td>
+                <td><span class="pill sim">Em teste</span></td>
+                <td>Funciona num computador da equipe com um número de teste; aqui é simulado. Próximo passo: a API
+                  oficial do WhatsApp Business, com número verificado, mapa e link do relatório.</td>
               </tr>
               <tr>
                 <td>Regras agronômicas</td>
@@ -230,7 +254,8 @@
           </table>
         </div>
         <div class="note">Aviso: o BALK é uma ferramenta de apoio à decisão. Não substitui receituário agronômico nem a
-          avaliação de um engenheiro agrônomo. Nenhum dado pessoal real é usado nesta demonstração.</div>
+          avaliação de um engenheiro agrônomo. Os produtores de exemplo são fictícios. Quem se cadastra pelo site informa o
+          próprio celular e pode apagar a conta a qualquer momento em Minha área.</div>
       </div>
     </section>
 
