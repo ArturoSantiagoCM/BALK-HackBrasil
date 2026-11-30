@@ -413,6 +413,18 @@ def test_comando_mapa_gera_link_de_uso_unico_que_so_abre_uma_vez():
     assert novo_cliente().post(f"/m/{token}", follow_redirects=False).status_code == 404  # segunda vez: gasto
 
 
+def test_pagina_do_link_do_mapa_deixa_o_navegador_mandar_a_origem():
+    """Com Referrer-Policy no-referrer o navegador manda 'Origin: null' no POST do formulário, e a checagem de origem
+    recusava o próprio site ("Origem não permitida"). A página precisa mandar a origem, sem o caminho (o token)."""
+    p = _produtor_com_talhoes(1)
+    token = re.search(r"/m/([\w-]+)", handle_message(p.phone, "MAPA").text).group(1)
+    c = novo_cliente()
+    assert c.get(f"/m/{token}").headers["referrer-policy"] == "strict-origin"
+    assert c.post(f"/m/{token}", headers={"origin": "null"}, follow_redirects=False).status_code == 403
+    r = c.post(f"/m/{token}", headers={"origin": "http://testserver"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/app/mapa.html"
+
+
 def test_link_do_mapa_expira_em_30_minutos():
     p = _produtor_com_talhoes(1)
     token = db_site.create_magic_link(p.id)
