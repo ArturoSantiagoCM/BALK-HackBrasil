@@ -145,8 +145,10 @@
               WhatsApp (cadastro, código do site, relatório e avisos). O Telegram é só o canal desta demonstração; o
               produto é pensado para o WhatsApp. Como abrir o bot: veja a <a href="/app/cadastro.html">página de
               cadastro</a>.</li>
-            <li>O SMS real depende de um celular com chip ligado e não está disponível ao público.</li>
-            <li>Os dados reais foram testados em poucos locais e datas, e as regras agronômicas estão em revisão.</li>
+            <li>O SMS, para quem não tem internet, é o próximo passo e não está disponível ao público.</li>
+            <li>Nesta demonstração, as análises (inclusive as que chegam pelo Telegram) usam dados de amostra. A leitura
+              dos dados reais já funciona, mas foi testada em poucos locais e datas, e as regras agronômicas estão em
+              revisão.</li>
             <li>O servidor gratuito desliga após 15 minutos sem acesso: o primeiro acesso pode levar cerca de 1 minuto.</li>
           </ul>
         </div>
@@ -193,8 +195,8 @@
       <div class="wrap">
         <span class="eyebrow">Transparência</span>
         <h2>O que já funciona e o que ainda é simulado.</h2>
-        <p class="lead">A demonstração do Hack Brasil usa dados de amostra. Preencha o status de cada peça antes de
-          publicar.</p>
+        <p class="lead">A demonstração pública manda mensagens de verdade pelo Telegram, mas calcula com dados de
+          amostra. Veja o estado de cada peça e o que vem depois.</p>
         <div style="overflow-x:auto">
           <table class="rs">
             <thead>
@@ -211,19 +213,45 @@
                 <td>Roda no navegador, sem coleta de dados pessoais.</td>
               </tr>
               <tr>
+                <td>Cadastro pelo site e mapa dos talhões</td>
+                <td><span class="pill real">Real</span></td>
+                <td>Código de 6 dígitos pelo bot do Telegram, sem senha. O produtor desenha um ou vários talhões.</td>
+              </tr>
+              <tr>
                 <td>Cálculo do índice e explicação</td>
-                <td><span class="pill sim">A confirmar</span></td>
-                <td>Mostrar o endpoint de explicação se estiver implementado.</td>
+                <td><span class="pill real">Real</span></td>
+                <td>Nota de 0 a 100 por fatores e pesos publicados nas regras. "Mostrar a conta" e o relatório detalhado
+                  exibem cada fator e a fonte do dado.</td>
               </tr>
               <tr>
                 <td>Dados de satélite, clima e solo</td>
-                <td><span class="pill sim">A confirmar</span></td>
-                <td>Indicar quais fontes abertas já são consultadas de verdade.</td>
+                <td><span class="pill sim">Amostra</span></td>
+                <td>A leitura real (Sentinel-2, Open-Meteo e SoilGrids) já funciona e foi testada em poucos locais. A demo
+                  pública usa amostra para responder rápido.</td>
               </tr>
               <tr>
-                <td>Envio por WhatsApp e SMS</td>
-                <td><span class="pill sim">A confirmar</span></td>
-                <td>Informar se há envio real ou apenas simulação.</td>
+                <td>Envio pelo Telegram</td>
+                <td><span class="pill real">Real</span></td>
+                <td>Bot oficial do Telegram: cadastro pela conversa, código do site, relatório com mapa, análise diária e
+                  avisos. É o canal da demonstração, no lugar do WhatsApp.</td>
+              </tr>
+              <tr>
+                <td>Análise periódica</td>
+                <td><span class="pill real">Real</span></td>
+                <td>Uma análise às 5h, todo dia ou na frequência que o produtor escolhe respondendo 2 DIAS, SEMANAL ou
+                  MENSAL.</td>
+              </tr>
+              <tr>
+                <td>Envio por WhatsApp</td>
+                <td><span class="pill sim">Próximo passo</span></td>
+                <td>Funcionou num computador da equipe com um número de teste (aparece no vídeo); aqui é simulado. Próximo
+                  passo: a API oficial do WhatsApp Business, com número verificado.</td>
+              </tr>
+              <tr>
+                <td>Envio por SMS</td>
+                <td><span class="pill sim">Próximo passo</span></td>
+                <td>Mensagem de até 160 caracteres para quem não tem internet. O código está pronto e testado com respostas
+                  simuladas; falta um provedor de SMS oficial, com número próprio do BALK.</td>
               </tr>
               <tr>
                 <td>Regras agronômicas</td>
@@ -234,7 +262,8 @@
           </table>
         </div>
         <div class="note">Aviso: o BALK é uma ferramenta de apoio à decisão. Não substitui receituário agronômico nem a
-          avaliação de um engenheiro agrônomo. Nenhum dado pessoal real é usado nesta demonstração.</div>
+          avaliação de um engenheiro agrônomo. Os produtores de exemplo são fictícios. Quem se cadastra pelo site informa o
+          próprio celular e pode apagar a conta a qualquer momento em Minha área.</div>
       </div>
     </section>
 
@@ -308,7 +337,7 @@
         <h2>Vídeo, código e demonstração.</h2>
         <div class="deliv">
           <a href="#" id="l-video"><b>Vídeo de 3 minutos</b><span>Substituir pelo link público (sem login).</span></a>
-          <a href="#" id="l-repo"><b>Repositório</b><span>Substituir pelo link do GitHub (público até 15/12).</span></a>
+          <a href="https://github.com/ArturoSantiagoCM/BALK-HackBrasil" id="l-repo" target="_blank" rel="noopener"><b>Repositório</b><span>Código aberto no GitHub, licença MIT.</span></a>
           <a href="/demo/index.html"><b>Simulador completo</b><span>WhatsApp e SMS simulados, com os relatórios e a conta de cada alerta.</span></a>
         </div>
       </div>

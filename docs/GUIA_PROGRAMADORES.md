@@ -14,6 +14,11 @@ O BALK baixa os dados do lugar (satélite, relevo, solo, clima), calcula, e devo
 - **relações entre as camadas**: onde a lavoura está fraca, zonas de manejo, risco de erosão, baixadas que seguram geada, umidade da vegetação contra a chuva prevista;
 - **4 alertas** (pulverização, geada, estresse, colheita), no máximo 2 por semana, e a **melhor hora de saída** da colheita.
 
+**Canais.** O produto é pensado para o WhatsApp, com SMS para quem não tem internet. Na entrega do Hack Brasil, o canal
+real da demonstração é um **bot do Telegram**, que ocupa o lugar do WhatsApp com as mesmas mensagens; o WhatsApp oficial
+(Meta) e o SMS por provedor oficial são os próximos passos. Onde este guia diz "WhatsApp", vale também para o bot
+(`app/channels.py`, `TelegramChannel`; passo a passo em `docs/CANAIS_REAIS.md`).
+
 **Não faz:** receita de produto ou dose (o sistema orienta, não prescreve); previsão em tempo real de satélite (o Sentinel-2 passa a cada poucos dias); nada é "validado por agrônomo". Todo limiar está em `rules.yaml`/`crops.yaml` com a fonte.
 
 ## 2. Rodar na sua máquina

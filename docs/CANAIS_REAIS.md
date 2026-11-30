@@ -1,18 +1,27 @@
-# Guia passo a passo: BALK com WhatsApp e SMS de verdade
+# Guia passo a passo: BALK com mensagens de verdade (Telegram, WhatsApp e SMS)
 
-Para rodar o BALK em outro computador com as mensagens chegando num celular de verdade: o nosso no vídeo e o dos
-avaliadores. Um Android com um chip dedicado faz os dois canais com o mesmo número, como no projeto.
+**Na entrega do Hack Brasil, o canal real da demonstração pública é o bot do Telegram** (seção
+[Bot do Telegram](#bot-do-telegram-canal-da-entrega), no fim deste guia): o avaliador testa no próprio celular, sem chip
+e sem custo. O WhatsApp e o SMS são os próximos passos do produto. Este guia também mostra como a equipe testou os dois
+com ferramentas de demonstração: o WhatsApp pelo OpenWA, que funcionou num computador da equipe com um número de
+teste, e o SMS por um celular-ponte, que não está na demo pública. Em produção, o caminho é o oficial: a WhatsApp Cloud
+API da Meta e um provedor de SMS com número próprio (`docs/OPERACAO.md`).
+
+Para rodar o BALK em outro computador com as mensagens chegando num celular de verdade, um Android com um chip
+dedicado faz os dois canais de teste com o mesmo número.
 
 | Canal | Ferramenta | Licença | No BALK |
 |---|---|---|---|
+| Telegram (canal da entrega) | Bot oficial, criado no @BotFather | Termos do Telegram | `TELEGRAM_*` no `.env`. Recebe em `POST /webhooks/telegram` |
 | WhatsApp | [OpenWA](https://github.com/rmyndharis/OpenWA), um gateway pareado pelo QR, como o WhatsApp Web | MIT | `OPENWA_*` no `.env`. Recebe em `POST /webhooks/openwa` |
 | SMS | [SMS Gateway for Android](https://github.com/capcom6/android-sms-gateway), um app no celular do chip | Apache-2.0 | `SMSGATE_*` no `.env`. Recebe em `POST /webhooks/smsgate` |
 
 Nenhum código dessas ferramentas entra no repositório. O BALK só conversa com a API delas.
 
 **Status.** O envio, a leitura dos webhooks, as assinaturas e uma conversa inteira foram testados contra o formato
-documentado de cada ferramenta (`tests/test_canais_reais.py`, sem internet). Os gateways rodando de verdade, com o chip
-pareado, ainda **não** foram testados. A primeira vez é o passo 9 deste guia.
+documentado de cada ferramenta (`tests/test_canais_reais.py`, `tests/test_telegram.py`, sem internet). O bot do
+Telegram está no ar na demo pública. O OpenWA funcionou de verdade num computador da equipe em 27/11 (ver "Problemas
+encontrados no primeiro teste real"). O celular-ponte de SMS foi testado só com respostas simuladas.
 
 Os comandos estão em PowerShell, para Windows. No Linux, os equivalentes estão indicados.
 
@@ -345,7 +354,7 @@ Rodando o OpenWA com `npm run dev` numa máquina Linux, o WhatsApp só funcionou
    `--protocol http2`, troque de rede ou use o ngrok com o domínio fixo do plano gratuito.
 
 
-## Bot do Telegram (branch demo-telegram)
+## Bot do Telegram (canal da entrega)
 
 Canal da demonstração para o avaliador testar no próprio celular sem chip, sem celular ligado e sem custo. O bot ocupa
 o lugar do WhatsApp: as mensagens são as mesmas. O produto continua pensado para o WhatsApp.

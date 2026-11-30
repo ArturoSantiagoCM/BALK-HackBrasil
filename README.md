@@ -1,20 +1,102 @@
 # BALK
 
-Orientação agronômica curta por **WhatsApp e SMS** para o pequeno produtor, sem app e sem hardware.
-O produtor entra por WhatsApp, SMS ou CSV de uma cooperativa; o sistema recorta satélite, relevo, solo e clima do local,
-roda a análise espacial e devolve nota de viabilidade (com mapa), orientação em frase simples e alertas de clima e logística.
+**Satélite, clima e solo transformados em orientação agronômica curta, no celular do pequeno e médio produtor.**
+Sem aplicativo e sem hardware na fazenda. O produtor se cadastra, desenha o talhão no mapa uma vez e passa a receber
+uma análise diária e os avisos que exigem decisão: geada, hora boa de pulverizar, lavoura com sinal de estresse,
+colheita e melhor hora de saída da carga.
 
-**Problema em 3 linhas:** só 19,9% dos estabelecimentos rurais brasileiros recebem assistência técnica e cerca de 72% não têm
-internet na propriedade (Censo Agropecuário 2017). O produtor decide plantio, pulverização e colheita sem dado do próprio terreno.
-O BALK leva essa decisão ao canal que ele já usa, só quando há algo a decidir. Trilha: **Logística e automação** (módulo M7:
-colheita, melhor hora de saída e previsão de recebimento da cooperativa).
+> O sistema **orienta e não prescreve**: sem produto e sem dose. Todo relatório traz o aviso *"Estimativa orientativa
+> a partir de dados de satélite e clima. Não substitui um engenheiro agrônomo."*
 
-> O sistema **orienta e não prescreve**: sem produto, sem dose. Todo relatório traz o aviso
-> *"Estimativa orientativa a partir de dados de satélite e clima. Não substitui um engenheiro agrônomo."*
+## Entrega no Hack Brasil 2026
 
-## Rodar em 5 comandos (Python 3.12)
+| | |
+|---|---|
+| **Trilha** | Logística & automação (o BALK automatiza o fluxo de informação do campo: dados abertos → análise → mensagem → resposta do produtor → equipe e cooperativa) |
+| **Demo (sem instalar nada)** | <https://balk-demo.onrender.com> |
+| **Vídeo (até 3 min)** | [link do vídeo] |
+| **Repositório** | <https://github.com/ArturoSantiagoCM/BALK-HackBrasil> (branch `main`) |
 
-Windows PowerShell:
+**Como o júri testa, em 5 minutos:**
+1. **No navegador:** abra a demo. Na página inicial, a seção *Demonstração* mostra o que o produtor recebe e a conta
+   de cada recomendação. O **simulador completo** (`/demo/index.html`) tem dois celulares na tela e os painéis da
+   equipe e da cooperativa. Nada é enviado de verdade.
+2. **No seu celular, pelo Telegram:** em *Criar conta*, abra o bot do BALK no Telegram, toque em **Iniciar** e em
+   **Compartilhar meu número**. Volte ao site, peça o código (chega no bot), desenhe um talhão e conclua. O relatório
+   do talhão chega no bot, com o mapa e o link do relatório completo. Responda **SEMANAL** e depois **DIARIO** para
+   ver a troca de frequência.
+3. **Pela conversa:** mande **Oi** para o bot e faça o cadastro respondendo às perguntas (pin de localização,
+   cultura, data do plantio).
+
+O servidor gratuito dorme depois de 15 minutos sem acesso: o primeiro acesso pode levar cerca de 1 minuto.
+
+### Canais de mensagem: o que está na entrega e o que vem depois
+
+| Canal | Estado | Detalhe |
+|---|---|---|
+| **Telegram** (bot oficial) | **Funcionando na demo pública** | Faz tudo o que o WhatsApp faria: cadastro pela conversa, código do site, relatório com mapa, análise diária, avisos e respostas 1/2. É o canal da demonstração porque o júri consegue testar no próprio celular, sem chip e sem custo |
+| **WhatsApp** | **Próximo passo** | O produto é pensado para o WhatsApp. O código fala com a API oficial da Meta (WhatsApp Cloud API, com templates aprovados) e com o OpenWA, um gateway para testes. Com o OpenWA, funcionou num computador da equipe com um número de teste (aparece no vídeo). Falta uma conta da Meta com número verificado e templates aprovados |
+| **SMS** | **Próximo passo** | Pensado para quem não tem internet: mensagem de até 160 caracteres, sem acento. O código tem a Twilio e um celular-ponte (um Android com chip e o app SMS Gateway for Android), testados com respostas simuladas. Não está na demo pública. Em produção, o caminho é um provedor de SMS nacional com número próprio |
+
+Os três canais usam a mesma conversa e as mesmas mensagens: trocar de canal não muda a lógica.
+
+### O que é real e o que é simulado na demo pública
+
+| Peça | Na demo |
+|---|---|
+| Site, cadastro com código, mapa dos talhões, minha área, histórico | Real |
+| Bot do Telegram (código, relatório, avisos, respostas, frequência da análise) | Real |
+| Análise às 5h e alertas às 6h05 (agendador interno, `BALK_SCHEDULER=1`) | Real |
+| Cálculo da nota, alertas, silêncio, mensagens, relatório com a conta | Real |
+| Dados de satélite, relevo, solo e clima | **Amostra** (`DATA_MODE=simulado`), para responder rápido e sem falha externa. A leitura real (Sentinel-2, Copernicus DEM, SoilGrids e Open-Meteo) foi rodada em 27/11/2026, num talhão de 39 ha em Sorriso (MT), com 63 a 79 s por talhão. Ver [`docs/CERTIFICACAO_MVP.md`](docs/CERTIFICACAO_MVP.md), seção 5 |
+| Produtores da cooperativa de exemplo | Fictícios (DDD 00, que não existe). Nunca saem por canal real |
+| Regras agronômicas | De referências públicas, **em revisão** por agrônomos ([`docs/VALIDACAO_REGRAS.md`](docs/VALIDACAO_REGRAS.md)) |
+
+## O problema
+
+Só 19,9% dos estabelecimentos rurais brasileiros recebem assistência técnica, e cerca de 72% não têm internet na
+propriedade (IBGE, Censo Agropecuário 2017). O produtor decide plantio, pulverização e colheita sem dado do próprio
+terreno. O BALK leva essa informação ao canal de mensagem que ele já usa, e só quando há algo a decidir.
+
+## Como funciona
+
+```
+cadastro (mensagem, site ou CSV da cooperativa) ──> talhão (pin, município ou desenho no mapa)
+  ──> dados abertos do local: Sentinel-2, Copernicus DEM, SoilGrids, Open-Meteo
+  ──> motor espacial (relevo, NDVI/NDMI/NDRE, zonas, área fraca, erosão, baixada x geada)
+  ──> nota de viabilidade (0 a 100, fator limitante) e alertas (pulverização, geada, estresse, colheita)
+  ──> silêncio (no máximo 2 avisos por semana, horário quieto) ──> mensagem curta + relatório detalhado com a conta
+  ──> resposta do produtor (1 = vou fazer, 2 = falar com agrônomo) ──> equipe, métricas e previsão da cooperativa
+```
+
+- **Análise periódica:** uma análise por talhão às 5h (horário de Brasília). O produtor escolhe a frequência
+  respondendo **DIARIO**, **2 DIAS**, **SEMANAL**, **MENSAL** ou **PAUSAR**. Os avisos importantes continuam.
+- **Ao cadastrar um talhão,** a análise dele sai na hora.
+- **Logística (M7):** melhor hora de saída da carga, rota, frete estimado e previsão de recebimento da cooperativa.
+
+### Arquitetura
+
+FastAPI decide, o motor espacial calcula, os canais só entregam. Toda a lógica é testável sem rede.
+
+| Pasta | Módulo |
+|---|---|
+| `app/ingest/` | M1: cadastro pela conversa (máquina de estados), SMS em uma linha, CSV da cooperativa |
+| `app/data/` | M2: clima (Open-Meteo), histórico de 5 anos, recortes Sentinel-2, DEM e SoilGrids, dados de amostra |
+| `app/geo/`, `app/engine/` | M3: motor espacial próprio (relevo de Horn, TPI, índices, zonas, área fraca) e mapa PNG |
+| `app/viability/` | M4: nota trapezoidal por fator, ranking de 3 culturas, fator limitante, confiança |
+| `app/alerts/` | M5: pulverização (Delta T), geada, estresse (z-score do NDVI), colheita; silêncio |
+| `app/message/` | M6: textos fixos em pt/es/en, SMS de até 160 caracteres, validador, IA de redação opcional |
+| `app/logistics/` | M7: rota (OSRM), melhor hora de saída, frete, previsão da cooperativa |
+| `app/schedule.py` | Análise periódica, comandos de frequência e agendador interno |
+| `app/channels.py`, `app/delivery.py`, `app/webhooks.py` | Canais (Telegram, WhatsApp da Meta, OpenWA, Twilio, celular-ponte, console), entrega com repetição e reserva, webhooks assinados |
+| `app/auth.py`, `app/site_api.py`, `web/` | Site: código de 6 dígitos (sem senha), mapa para desenhar talhões, minha área, histórico por safra |
+| `app/report/` | Relatório detalhado do link: dados, mapas, a conta da nota e o porquê de cada aviso |
+| `demo/` | Simulador web e a cooperativa de exemplo (`coop.csv`, 5 produtores fictícios) |
+| `n8n/` | Fluxos opcionais (gerados por script, não importados num n8n real) |
+
+Limiares só em `rules.yaml` e `crops.yaml`, sempre com a fonte. Contratos em `app/models.py`.
+
+## Rodar na sua máquina (Python 3.12)
 
 ```powershell
 python -m venv .venv
@@ -26,103 +108,68 @@ uvicorn app.main:app --reload
 
 Linux ou macOS: `python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && DATA_MODE=simulado uvicorn app.main:app --reload`
 
-Abra <http://localhost:8000> (o site), <http://localhost:8000/demo/index.html> (simulador, sem login) e <http://localhost:8000/docs> (API).
-O simulador tem um celular com WhatsApp e um celular simples com SMS que recebem tudo o que o BALK envia (conversa, código do site, relatórios e alertas do dia),
-mais o painel da operação, da equipe (pedidos de agrônomo e métricas) e da cooperativa. Roteiro de certificação: [`docs/CERTIFICACAO_MVP.md`](docs/CERTIFICACAO_MVP.md).
-**Isto é o modo de desenvolvimento** (padrão sem `BALK_ENV`): liga o simulador, `/outbox` (mostra os códigos de verificação) e uma rota que apaga o banco. **Em servidor use sempre `BALK_ENV=production`.**
-No simulador: **Importar CSV** (cooperativa fictícia, 5 produtores) → **Rodar alertas do dia** → responda **1** ou **2** no
-celular de SMS → escolha um produtor e um destino em **Melhor hora de saída**. **Clique no link no fim de cada mensagem de WhatsApp**
-para abrir o relatório detalhado (dados, mapas, a conta da nota e o porquê). Na demo ele avisa em vermelho que os dados são simulados.
-Testes: `python -m pytest -q` (cerca de 11 minutos: gera as imagens dos relatórios; 3 testes são ignorados sem QGIS).
-Imagem Docker padrão: Python enxuto (sem QGIS). QGIS e n8n são **opcionais** (`Dockerfile.qgis`, perfil `n8n` do compose); a rotina diária é `POST /jobs/daily` por cron.
-Conferir as APIs externas: `python check_apis.py`.
+Abra <http://localhost:8000> (site), <http://localhost:8000/demo/index.html> (simulador) e <http://localhost:8000/docs> (API).
+Sem `BALK_ENV`, o servidor roda em modo de desenvolvimento: liga o simulador e rotas de teste. Em servidor, use
+`BALK_ENV=demo` (demonstração pública) ou `BALK_ENV=production`; nos dois, o BALK se recusa a subir sem chave, segredo e https.
 
-Modos de dados (`DATA_MODE`): `simulado` (tudo fixo, funciona offline, é o da demo), `real` (Open-Meteo, Earth Search, OSRM)
-e `auto` (tenta real, cai para cache e depois simulado). Copie `.env.example` para `.env` para chaves; nunca versione o `.env`.
+- **Testes:** `python -m pytest -q` (mais de 360 testes, cerca de 3 minutos, dados simulados e banco temporário).
+- **Modos de dados (`DATA_MODE`):** `simulado` (offline), `real` (APIs abertas) e `auto` (tenta real e cai para cache).
+- **Variáveis:** copie `.env.example` para `.env`. Nunca versione o `.env`.
 
-## Arquitetura
+## Documentação
 
-O n8n orquestra, o FastAPI decide, o motor espacial calcula. Toda a lógica está no FastAPI (testável); o n8n só chama endpoints e envia mensagens.
-
-```
-WhatsApp / SMS / CSV ──> n8n (4 fluxos) ──> FastAPI ──> M1 cadastro · M2 dados do local · M3 motor espacial
-                                                         M4 viabilidade · M5 alertas+silêncio · M6 mensagem · M7 logística
-                                                         └─ SQLite · work/{id}/ (rasters) · rules.yaml · crops.yaml
-```
-
-| Pasta | Módulo |
+| Documento | Para quê |
 |---|---|
-| `app/ingest/` | M1: máquina de estados (INICIO → PEDE_LOCAL → PEDE_CULTURA → PEDE_PLANTIO → ATIVO), SMS único, CSV |
-| `app/data/` | M2: clima (Open-Meteo), histórico de 5 anos, recortes Sentinel-2/DEM/SoilGrids, dados simulados |
-| `app/geo/` | M3: **motor geo do BALK**: relevo (Horn, TPI), NDVI/NDMI/NDRE, zonas de manejo, área fraca, erosão, baixada x geada |
-| `app/engine/` | M3: escolhe o motor (Python ou QGIS opcional, `qgis_engine.py` + `run_chain.py`) e desenha o mapa PNG de 6 painéis |
-| `app/viability/` | M4: nota trapezoidal por fator, ranking de 3 culturas, fator limitante, orientação, confiança |
-| `app/alerts/` | M5: pulverização (Delta T de Stull), geada, estresse (z-score do NDVI), colheita; silêncio |
-| `app/message/` | M6: modelos fixos pt/es/en, SMS de até 160 caracteres sem acento, validador e IA de redação opcional |
-| `app/logistics/` | M7: rota (OSRM), melhor hora de saída, frete estimado, previsão de recebimento da cooperativa |
-| `n8n/` | WF1 entrada, WF2 diário, WF3 novo produtor, WF4 escoamento (gerados por `build_flows.py`) |
-| `app/auth.py`, `app/site_api.py`, `app/db_site.py` | **O site**: cadastro com código pelo WhatsApp, sessão, talhões, safras e histórico (`/api/*`) |
-| `web/` | Páginas do site (sem build): landing, cadastro, mapa para desenhar talhões (MapLibre + Terra Draw + Turf em `web/vendor/`), minha área, histórico |
-| `demo/` | simulador web (`/demo/index.html`, só fora de produção), `coop.csv` (5 produtores sintéticos), `destinos.json` |
+| [`docs/GUIA_PROGRAMADORES.md`](docs/GUIA_PROGRAMADORES.md) | Como cada parte funciona, como testar e adaptar, a decisão sobre o QGIS |
+| [`docs/CANAIS_REAIS.md`](docs/CANAIS_REAIS.md) | Ligar os canais de verdade: o bot do Telegram (o da entrega), o OpenWA e o celular-ponte |
+| [`docs/OPERACAO.md`](docs/OPERACAO.md) | Colocar em produção (Meta, provedor de SMS, servidor, rotinas), com checklist |
+| [`docs/CERTIFICACAO_MVP.md`](docs/CERTIFICACAO_MVP.md) | O que foi conferido de ponta a ponta, inclusive a rodada com dados reais |
+| [`docs/VALIDACAO_REGRAS.md`](docs/VALIDACAO_REGRAS.md) | O que a pesquisa confirmou de cada regra agronômica |
+| [`docs/BACKTEST.md`](docs/BACKTEST.md) | Geada e chuva contra o histórico real |
 
-**Documentação:** [`docs/GUIA_PROGRAMADORES.md`](docs/GUIA_PROGRAMADORES.md) (como funciona cada parte, testar, adaptar, QGIS e licença) ·
-[`docs/OPERACAO.md`](docs/OPERACAO.md) (**colocar para rodar de verdade**, com checklist) ·
-[`docs/VALIDACAO_REGRAS.md`](docs/VALIDACAO_REGRAS.md) (o que a web confirmou de cada regra) ·
-[`docs/BACKTEST.md`](docs/BACKTEST.md) (geada e chuva contra histórico real) ·
-[`docs/COMPARACAO_SPEC_AMIGO.md`](docs/COMPARACAO_SPEC_AMIGO.md) (o que veio da SPEC de um colega e o que ficou de fora).
+## Limites assumidos
 
-**Para uso real:** `BALK_ENV=production`, `BALK_API_KEY`, `PUBLIC_BASE_URL` https, webhooks da Meta e da Twilio. Confira com `python -m app.cli check`.
+- **Não é tempo real de satélite.** O Sentinel-2 passa a cada poucos dias; o clima é horário.
+- **Regras em revisão.** Foram conferidas na web (Embrapa, MAPA/ZARC, FAO, ADAPAR, ANTT) e o que não achou fonte está
+  marcado como premissa. Isso não é validação por agrônomo.
+- **Resolução de 10 m:** talhões pequenos têm margem de erro maior, e a confiança cai.
+- **Cadastro só por município** dá o centro da cidade: só avisos de clima, até o produtor desenhar o talhão.
+- Frete, velocidade, caminhão e produtividade por cultura são premissas em `rules.yaml` e `crops.yaml`.
+- Open-Meteo gratuito e OSRM público servem ao hackathon, não à venda.
+- Um processo e SQLite. No Render gratuito o banco não é persistente: reiniciar o servidor apaga os cadastros (os
+  produtores de exemplo são recarregados).
 
-Contratos compartilhados em `app/models.py`. Limiares em `rules.yaml` e `crops.yaml`, com coluna de fonte.
-
-## Fontes de dados
-
-Sentinel-2 L2A e Copernicus DEM GLO-30 (Earth Search STAC, sem chave) · SoilGrids (ISRIC) · Open-Meteo (previsão, histórico, geocodificação) ·
-OSRM (servidor de demonstração) · FAO EcoCrop e Embrapa como referência inicial dos limiares.
-
-## Limites assumidos (dizer no pitch)
-
-- **Não é tempo real de satélite.** O Sentinel-2 passa a cada poucos dias; o clima é horário. É análise sob demanda.
-- **Regras iniciais vêm de referências públicas e estão em revisão** com agrônomos. Em 26/11/2026 foram **conferidas na web** (Embrapa, MAPA/ZARC, FAO, bulas da ADAPAR, ANTT):
-  várias bateram, 11 faixas foram ajustadas e o que não achou fonte está marcado como **premissa** (`docs/VALIDACAO_REGRAS.md`; status também na página de relatório).
-  Isso **não é validação por agrônomo**. Não dizer "validado".
-- **Resolução de 10 m:** o círculo de 150 m tem ~7 ha; talhões pequenos têm margem de erro maior (reduzir a confiança).
-- Cadastro só por município dá o centro da cidade, não a lavoura: só alertas de clima (sem NDVI nem viabilidade).
-- Frete (R$ 6/km), velocidade (60 km/h), caminhão (30 t) e produtividade por cultura são **premissas** em `rules.yaml`/`crops.yaml`.
-- Open-Meteo gratuito e OSRM público servem ao hackathon, não à venda. n8n é fair-code: reler os termos antes de oferecer como serviço.
-- API interna protegida por **chave** (`BALK_API_KEY`) e webhooks por **assinatura**; em `BALK_ENV=production` o servidor recusa subir sem isso. LGPD: consentimento registrado, `SAIR` desativa, `python -m app.cli delete-producer` apaga tudo.
-- Um processo e SQLite: para muitos produtores, trocar por Postgres e proxy com limite de requisições.
-
-## Estado de cada parte (honesto)
+## Estado de cada parte
 
 | Parte | Estado |
 |---|---|
-| M1–M7, API, simulador, SMS, validador, silêncio | Implementados e cobertos por testes automáticos (`tests/`, mais de 250 testes, dados simulados) |
-| **Relatório detalhado com link** (`app/report/`) | Cada mensagem de WhatsApp termina com um link para uma página com os dados coletados, mapas estilo SIG, a conta da nota e o porquê de cada alerta, com fonte e status de cada regra. Testado, inclusive no navegador |
-| Governança de dados e entrega (`consent.yaml`, `app/delivery.py`, tabelas `consents`, `messages`, `contacts`, `plots`) | Consentimento versionado, opt-in de cooperativa em produção, sucessor somente leitura e histórico, log de mensagens com reserva por SMS, limite diário, exclusão completa (LGPD), talhões desenhados com validação de geometria. Testado |
-| **Site** (`web/`, `app/auth.py`, `app/site_api.py`) | Cadastro com **código de 6 dígitos pelo WhatsApp** (aceites separados e versionados, código só como HMAC, 10 min, 5 tentativas, limites por telefone e IP, sessão opaca em cookie HttpOnly, link de uso único `MAPA`), **mapa para desenhar vários talhões** (validado no navegador e de novo no servidor), minha área (exportar, sair, apagar) e histórico por safra. Backend testado (`tests/test_site.py`); telas **conferidas no navegador com dados simulados** (cadastro, desenho, salvar, erro de sobreposição, concluir, relatório, histórico). **Não** testado: código por template real da Meta, mapa em celular real, edição de vértices por toque |
-| **Vários talhões** (`service._analyze_unit`) | Uma análise, um relatório e uma mensagem **por talhão** (o nome só aparece com 2 ou mais); silêncio de 72 h por talhão, cota diária e semanal somando todos; talhões a menos de 5 km dividem o clima e a pulverização sai uma vez |
-| **Histórico por safra** (`seasons`, `observations`) | Safra abre com cultura e data de plantio; cada cena de satélite vira uma observação (idempotente); o alerta de vigor compara com safras anteriores do mesmo talhão e cultura (confiança média) ou, sem histórico, com a série recente (baixa). Produtividade por `PRODUTIVIDADE 3,4` no WhatsApp ou na página de histórico |
-| Backtest de geada e chuva (`app/backtest.py`) | **Executado** com histórico real do Open-Meteo (1.530 noites em 5 pontos): geada com 67% de precisão e 80% de recall contra reanálise, **não contra estação**; ponto fraco em Guarapuava (`docs/BACKTEST.md`) |
-| Segurança (`app/security.py`, `app/webhooks.py`): chave de API, modo production, assinatura Meta e Twilio, idempotência, LGPD | Testado com cargas de exemplo; a assinatura da Twilio bate com o exemplo publicado por ela. **Não** exercitado contra as plataformas reais |
-| Open-Meteo, geocodificação, OSRM (modo `real`) | Exercitados contra as APIs reais |
-| Motor geo (`app/geo/`): relevo, índices, zonas, área fraca | Implementado e coberto por testes com valores conhecidos. As relações marcadas **[H]** (erosão, baixada x geada, umidade x clima) são hipóteses sem validação agronômica |
-| Código do QGIS | **Não** está neste repositório (GPL; o regulamento proíbe fork). Os métodos publicados foram reimplementados; ver o guia, seção 6.6 |
-| Sentinel-2 / DEM / SoilGrids reais, incl. SWIR, borda do vermelho (B8A) e pH (`app/data/sentinel.py`) | Lógica de recorte, escala/deslocamento e unidades testada com STAC falso (`tests/test_dados_reais.py`) e **rodada com dados reais em 27/11/2026** (talhão de 39 ha em Sorriso, MT: Open-Meteo, Sentinel-2 do Earth Search, Copernicus DEM e SoilGrids; 63 a 79 s por talhão). O teste real achou e corrigiu três falhas: deslocamento de reflectância aplicado duas vezes (NDVI acima de 1), cena escolhida nublada sobre o talhão e argila que não vinha do SoilGrids. Ver `docs/CERTIFICACAO_MVP.md` |
-| Motor QGIS (`run_chain.py`), `Dockerfile`, `docker-compose.yml` | **Não testados** (sem Docker/QGIS). Confirmar IDs com `qgis_process list`/`help`; rodar `tests/test_equivalencia.py` |
-| Fluxos do n8n | Gerados por script, **não importados** num n8n real; criar credenciais (inclusive "BALK API key") pela interface |
-| WhatsApp Cloud API e Twilio (`app/channels.py`) | **Não testados** com contas reais; a demo usa o simulador. Passo a passo em `docs/OPERACAO.md` |
-| IA de redação (`app/message/polish.py`) | Opcional; sem `ANTHROPIC_API_KEY` usa o texto fixo. Chamada real não testada |
+| Cadastro, dados, motor espacial, nota, alertas, silêncio, mensagens, relatório, logística | Implementados e cobertos por testes automáticos (dados simulados) |
+| Site (código, mapa, vários talhões, minha área, histórico por safra) | Testado e conferido no navegador |
+| Bot do Telegram | Testado e em uso na demo pública |
+| Análise periódica e comandos de frequência | Testados |
+| Dados reais de satélite, relevo, solo e clima | Rodados em 27/11/2026; o teste achou e corrigiu três falhas (`docs/CERTIFICACAO_MVP.md`) |
+| WhatsApp pelo OpenWA | Funcionou num computador da equipe com um número de teste |
+| WhatsApp da Meta e SMS pela Twilio | Código e assinaturas testados com cargas de exemplo; **nunca** usados com contas reais |
+| SMS pelo celular-ponte | Testado com respostas simuladas do app; não está na demo pública |
+| Backtest de geada e chuva | 1.530 noites em 5 pontos: geada com 67% de precisão e 80% de recall contra reanálise, não contra estação |
+| Motor QGIS opcional, Docker, n8n | Não testados. Nenhum código do QGIS está no repositório (GPL): os métodos foram reimplementados |
+| IA de redação | Opcional; sem chave, usa o texto fixo |
 
-## Desvios do guia (e por quê)
+## Regulamento do Hack Brasil 2026
 
-- Motores em `python_engine.py` / `qgis_engine.py` (não `python.py` / `qgis.py`) para não sombrear o módulo `qgis` ao rodar scripts soltos.
-- O cron diário do WF2 roda às **06:05**: o guia pede 05:00, mas o horário quieto vai até 6h e cortaria todos os alertas (exceto geada).
-- Campos opcionais acrescentados ao contrato: `Producer.location_precision/state/active` e `SpatialStats.ndvi_ref_mean/std`.
-- Dado ausente (ex.: argila) sai da nota e baixa a confiança, em vez de virar nota zero.
-- O alerta de pulverização sempre devolve 1 item (pulverizar, adiar ou evitar), para o produtor saber também quando *não* fazer.
-- A previsão de recebimento da cooperativa usa a janela de colheita das próximas 72 h e a área do círculo de análise (7 ha por produtor, premissa).
+- **Repositório:** público, criado em 25/11/2026, depois da abertura (item 6.1), sem fork e sem histórico importado.
+  Fica público pelo menos até 15/12/2026 (6.7).
+- **Congelamento:** de 30/11/2026, 23h59, até a final, nenhum commit neste repositório (8.4).
+- **Código de terceiros:** só bibliotecas de navegador com licenças permissivas, listadas em
+  [`web/vendor/LICENSES.md`](web/vendor/LICENSES.md) (6.5). Gateways e o QGIS são usados como ferramentas externas,
+  sem código no repositório.
+- **IA:** a equipe usou assistentes de IA para programar e escrever (permitido pelo item 6.4). O guia de como foi feito
+  está em `docs/GUIA_PROGRAMADORES.md`, seção 9, e em `CLAUDE.md`.
+- **Dados pessoais (6.9):** a demo não expõe dados de terceiros. Os produtores de exemplo são fictícios; quem se
+  cadastra informa o próprio número e pode apagar a conta em *Minha área*. Consentimentos versionados em `consent.yaml`.
+- **Demo sem instalação (7.4)** e **no ar durante a avaliação (7.3):** site no Render, mantido acordado por um ping a
+  cada 10 minutos.
 
 ## Licença
 
-MIT. Dados de demonstração sintéticos; nenhum dado pessoal real.
+MIT ([`LICENSE`](LICENSE)). As bibliotecas em `web/vendor/` mantêm as próprias licenças.
