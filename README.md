@@ -14,7 +14,7 @@ colheita e melhor hora de saída da carga.
 |---|---|
 | **Trilha** | Logística & automação (o BALK automatiza o fluxo de informação do campo: dados abertos → análise → mensagem → resposta do produtor → equipe e cooperativa) |
 | **Demo (sem instalar nada)** | <https://balk-demo.onrender.com> |
-| **Vídeo (até 3 min)** | [link do vídeo] |
+| **Vídeo (até 3 min)** | [[link do vídeo]](https://youtu.be/SZi8SZr_2pE?si=-n8xbw4Tr7GxSYKJ) |
 | **Repositório** | <https://github.com/ArturoSantiagoCM/BALK-HackBrasil> (branch `main`) |
 
 **Como o júri testa, em 5 minutos:**
