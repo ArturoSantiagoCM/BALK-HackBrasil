@@ -543,9 +543,23 @@ def jobs_purge():
 
 
 # ------------------------------------------------------------------ demonstração (fora de produção)
+def _pessoa_real(phone: Optional[str]) -> bool:
+    """Número de uma pessoa de verdade na demo pública: quem ligou o Telegram ou se cadastrou pelo site.
+    As rotas do simulador são abertas na demo, então elas não listam, não mostram e não falam em nome dessas pessoas
+    (Regulamento do Hack Brasil, item 6.9, e LGPD). Os produtores fictícios e os números do simulador seguem visíveis."""
+    if not phone:
+        return False
+    if db.telegram_chat(phone):
+        return True
+    p = db.get_producer_by_phone(db.norm_phone(phone))
+    return p is not None and p.source == "site"
+
+
 @demo.post("/simulate")
 def simulate(body: ConversationIn):
     """Igual a /conversation, para o simulador web (sem canal real)."""
+    if config.is_demo() and _pessoa_real(body.phone):
+        raise HTTPException(403, "Este número é de uma pessoa cadastrada de verdade. Use o bot do Telegram.")
     return _conversation(body)
 
 
@@ -553,7 +567,10 @@ def simulate(body: ConversationIn):
 def simulate_daily(hora: Optional[int] = 10):
     """Roda o que o WF2 faz às 06:05, mas na hora pedida (padrão 10h, fora do horário quieto)."""
     now = datetime.now().replace(hour=hora, minute=0, second=0, microsecond=0)
-    return {"enviados": run_daily(now)}
+    enviados = run_daily(now)
+    if config.is_demo():
+        enviados = [e for e in enviados if not _pessoa_real(e.get("phone"))]
+    return {"enviados": enviados}
 
 
 # a rota que apaga o banco continua exigindo a chave
@@ -615,24 +632,36 @@ def outbox(para: Optional[str] = None, depois: int = 0, limite: int = 50):
     número (`para`) e pelo que já mostraram (`depois` = último `seq` visto): código do site, relatórios, alertas e convites."""
     alvo = db.norm_phone(para) if para else None
     itens = [m for m in OUTBOX if m.get("seq", 0) > depois and (alvo is None or m["to"] == alvo)]
+    if config.is_demo():
+        itens = [m for m in itens if not _pessoa_real(m.get("to"))]
     return itens[-max(1, min(limite, 500)):]
 
 
 @demo.get("/demo/estado")
 def demo_estado():
-    """Painel do simulador: produtores (sem expor nada fora da demo), talhões e o que foi enviado hoje."""
+    """Painel do simulador: produtores (sem expor nada fora da demo), talhões e o que foi enviado hoje.
+    Na demo pública, quem se cadastrou de verdade (site ou Telegram) não aparece aqui."""
     out = []
     for p in db.list_all():
+        if config.is_demo() and _pessoa_real(p.phone):
+            continue
         plots = db.list_plots(p.id)
         out.append({"id": p.id, "phone": p.phone, "name": p.name, "channel": p.channel, "state": p.state, "crop": p.crop,
                     "source": p.source, "precision": p.location_precision, "talhoes": [{"nome": x["name"], "area_ha": x["area_ha"], "crop": x["crop"]} for x in plots],
                     "contatos": [c["phone"] for c in db.list_contacts(p.id) if c["state"] == "ATIVO"]})
+    pedidos = db.list_escalations(20)
+    if config.is_demo():
+        pedidos = [e for e in pedidos if not _pessoa_real(e.get("phone"))]
     return {"produtores": out, "data_mode": config.data_mode(), "engine": config.engine_name(),
-            "pedidos_agronomo": db.list_escalations(20), "metricas": db.metrics(7)}
+            "pedidos_agronomo": pedidos, "metricas": db.metrics(7)}
 
 
 @demo.get("/maps/{pid}.png")
 def maps(pid: int):
+    if config.is_demo():
+        p = db.get_producer(pid)
+        if p is not None and _pessoa_real(p.phone):
+            raise HTTPException(404, "mapa ainda não gerado")
     f = config.work_root() / str(pid) / "mapa.png"
     if not f.exists():
         raise HTTPException(404, "mapa ainda não gerado")
@@ -651,7 +680,7 @@ def pontos_demo():
 
 @demo.get("/producers")
 def demo_producers():
-    return [p.model_dump() for p in db.list_all()]
+    return [p.model_dump() for p in db.list_all() if not (config.is_demo() and _pessoa_real(p.phone))]
 
 
 @demo.get("/cooperative/{coop_id}/forecast")
@@ -661,6 +690,10 @@ def demo_forecast(coop_id: str, now: Optional[str] = None):
 
 @demo.post("/logistics/plan")
 def demo_logistics(body: LogisticsIn):
+    if config.is_demo():
+        p = db.get_producer(body.producer_id)
+        if p is not None and _pessoa_real(p.phone):
+            raise HTTPException(404, "produtor não encontrado")
     return logistics_plan(body)
 
 
