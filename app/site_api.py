@@ -236,6 +236,16 @@ def plots_post(body: PlotBody, tasks: BackgroundTasks, s: dict = Session):
     plot = db.create_plot(pid, chk["name"], chk["geometry"], chk["area_ha"], chk["crop"], chk["planting_date"])
     out = _plot_out(plot)
     p = db.get_producer(pid)
+    if (p and p.state == "AGUARDA_TALHAO" and p.active and db.has_consent(p.phone, "mensagens")
+            and db.has_consent(p.phone, "dados_localizacao") and report_limiter_site.check(f"p{pid}")):
+        # primeiro talhão confirmado no site: ativa como o /finish faz e a análise sai na hora, sem esperar o "Concluir"
+        # nem um "Oi" no bot. Depois, o "Concluir" só guarda fazenda e ponto de entrega (não repete o relatório).
+        plots = db.list_plots(pid)
+        c = __import__("shapely.geometry", fromlist=["shape"]).shape(plots[0]["geojson"]).centroid
+        db.update_producer(pid, lat=c.y, lon=c.x, location_precision="ponto", state="ATIVO", active=True, consent=True,
+                           crop=plots[0]["crop"] or p.crop, planting_date=plots[0]["planting_date"] or p.planting_date)
+        tasks.add_task(_first_reports, pid)
+        return {**out, "relatorio_a_caminho": True}
     send = bool(p and p.state == "ATIVO" and p.active and report_limiter_site.check(f"p{pid}"))
     if send:
         tasks.add_task(_plot_report, pid, plot["id"])

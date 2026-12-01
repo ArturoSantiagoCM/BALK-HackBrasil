@@ -300,13 +300,15 @@ def test_concluir_ativa_fixa_o_ponto_no_maior_talhao_e_manda_um_relatorio_por_ta
     c = entrar()
     c.post("/api/plots", json={"name": "Pequeno", "geometry": quadrado(LAT, LON, 150), "crop": "milho", "planting_date": "2026-10-25"})
     c.post("/api/plots", json={"name": "Grande", "geometry": quadrado(LAT, LON + 0.05, 400), "crop": "soja", "planting_date": "2026-10-20"})
+    # cada talhão recebe a análise ao ser salvo (o 1º já ativa a conta); o "Concluir" não repete os relatórios
+    textos = [m["text"] for m in OUTBOX if "/100" in m["text"]]
+    assert len(textos) == 2 and any("Grande" in t for t in textos) and any("Milho" in t for t in textos)  # Pequeno é milho
     OUTBOX.clear()
     r = c.post("/api/finish", json={})
     assert r.status_code == 200 and r.json()["talhoes"] == 2
     p = db.get_producer_by_phone(TEL_N)
     assert p.state == "ATIVO" and abs(p.lon - (LON + 0.05 + 0.002)) < 0.01  # centro do MAIOR talhão
-    textos = [m["text"] for m in OUTBOX if "/100" in m["text"]]
-    assert len(textos) == 2 and any("Grande" in t for t in textos) and any("Pequeno" in t for t in textos)
+    assert not [m for m in OUTBOX if "/100" in m["text"]]
     assert all("/r/" in t for t in textos)  # cada um com o link do seu relatório
     assert len({re.search(r"/r/(\S+)", t).group(1) for t in textos}) == 2
 
@@ -557,7 +559,7 @@ def test_relatorio_pelo_site_tem_limite_diario():
     c = entrar()
     c.post("/api/plots", json={"name": "A", "geometry": quadrado(LAT, LON)})
     codigos = [c.post("/api/finish", json={"enviar_relatorio": True}).status_code for _ in range(4)]
-    assert codigos == [200, 200, 200, 429]
+    assert codigos == [200, 200, 429, 429]  # o 1º dos 3 envios do dia saiu ao salvar o talhão
 
 
 def test_geometria_gravada_e_a_validada_sem_chaves_extras_e_com_limite_de_vertices():

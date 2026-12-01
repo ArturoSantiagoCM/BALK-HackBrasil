@@ -86,11 +86,13 @@ def test_rodape_so_na_ultima_mensagem_e_sms_respeita_160():
 # ---------------------------------------------------------------- ao cadastrar
 def test_primeiro_cadastro_pelo_site_manda_analise_com_aviso_da_proxima():
     c = entrar()
-    c.post("/api/plots", json={"name": "A", "geometry": quadrado(LAT, LON, 300), "crop": "soja", "planting_date": "2026-10-20"})
-    OUTBOX.clear()
-    c.post("/api/finish", json={})
+    r = c.post("/api/plots", json={"name": "A", "geometry": quadrado(LAT, LON, 300), "crop": "soja", "planting_date": "2026-10-20"})
+    assert r.json()["relatorio_a_caminho"] is True  # confirmou o local: a análise sai na hora, sem "Concluir" nem "Oi"
     textos = [m["text"] for m in _relatorios(TEL_N)]
     assert len(textos) == 1 and "Próxima análise: amanhã" in textos[0]
+    OUTBOX.clear()
+    c.post("/api/finish", json={})
+    assert _relatorios(TEL_N) == []  # o "Concluir" não repete o relatório
     p = db.get_producer_by_phone(TEL_N)
     assert db.report_last_sent(p.id) == schedule.now_brt().date().isoformat()  # a de hoje já foi
 
@@ -99,7 +101,7 @@ def test_talhao_novo_de_quem_ja_esta_ativo_recebe_analise_so_desse_talhao():
     c = entrar()
     c.post("/api/plots", json={"name": "Velho", "geometry": quadrado(LAT, LON, 300), "crop": "soja", "planting_date": "2026-10-20"})
     r = c.post("/api/plots", json={"name": "Novo", "geometry": quadrado(LAT, LON + 0.05, 300)})
-    assert r.json()["relatorio_a_caminho"] is False  # antes do /finish quem envia é o /finish
+    assert r.json()["relatorio_a_caminho"] is True  # o 1º talhão já ativou a conta: o novo recebe a análise dele
     c.post("/api/finish", json={})
     OUTBOX.clear()
     r = c.post("/api/plots", json={"name": "Terceiro", "geometry": quadrado(LAT, LON + 0.1, 300), "crop": "milho"})

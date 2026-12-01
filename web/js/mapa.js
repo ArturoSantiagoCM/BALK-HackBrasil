@@ -481,8 +481,12 @@ async function salvar(ev) {
   const sid = porFeature.get(atual);
   $("btnSalvar").disabled = true;
   try {
-    await api(sid ? `/plots/${sid}` : "/plots", { method: sid ? "PUT" : "POST", body });
+    const r = await api(sid ? `/plots/${sid}` : "/plots", { method: sid ? "PUT" : "POST", body });
     await carregarTalhoes(false);
+    if (r && r.relatorio_a_caminho) {  // o servidor já disparou a análise deste talhão
+      $("okFim").textContent = "Talhão salvo. A análise dele já está a caminho no seu celular.";
+      $("okFim").classList.remove("escondido");
+    }
   } catch (e) {
     mostrarErro($("erroForm"), e);  // o servidor também confere: sobreposição, limites, cultura e data
   } finally {
