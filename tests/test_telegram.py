@@ -60,7 +60,7 @@ def test_o_openwa_tem_prioridade(tg, monkeypatch):
 def test_sem_numero_vinculado_o_bot_pede_o_contato(tg):
     webhooks.process_telegram(_upd(1, text="/start site"))
     assert tg[-1]["method"] == "sendMessage"
-    botao = tg[-1]["json"]["reply_markup"]["keyboard"][0][0]
+    botao = tg[-1]["json"]["reply_markup"]["keyboard"][1][0]
     assert botao["request_contact"] is True and tg[-1]["json"]["chat_id"] == str(CHAT)
 
 
@@ -163,7 +163,8 @@ def test_demo_recusa_bot_sem_segredo(tg, monkeypatch):
 
 def test_config_do_site_mostra_o_bot(tg, monkeypatch):
     cfg = _client(monkeypatch).get("/api/config").json()
-    assert cfg["telegram"] == {"bot": "@BALK_demo_bot", "link": "https://t.me/BALK_demo_bot?start=site"}
+    assert cfg["telegram"] == {"bot": "@BALK_demo_bot", "link": "https://t.me/BALK_demo_bot?start=site",
+                               "link_teste": "https://t.me/BALK_demo_bot?start=teste"}
 
 
 def test_sem_o_usuario_do_bot_a_pagina_nao_mostra_as_instrucoes(tg, monkeypatch):

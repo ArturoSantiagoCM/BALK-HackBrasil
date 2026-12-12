@@ -35,7 +35,7 @@ def _geometry(obj: dict) -> dict:
 
 
 def polygon_hash(geojson: dict) -> str:
-    return hashlib.sha1(json.dumps(geojson, sort_keys=True).encode()).hexdigest()[:12]
+    return hashlib.sha1(json.dumps(geojson, sort_keys=True).encode(), usedforsecurity=False).hexdigest()[:12]
 
 
 def check_plot_input(geometry: dict, name: str, crop: Optional[str], planting_date: Optional[str],

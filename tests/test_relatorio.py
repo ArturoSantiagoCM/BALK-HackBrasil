@@ -37,7 +37,7 @@ def test_toda_mensagem_do_whatsapp_termina_com_o_link_do_relatorio():
     assert len(res["messages"]) >= 2  # relatório + ao menos um alerta
     for m in res["messages"]:
         assert m["text"].rstrip().endswith(res["report_url"])
-        assert "Detalhes, mapas e o porquê:" in m["text"]
+        assert "Caso queira ver a análise aprofundada entre nesse link abaixo:\n" + res["report_url"] in m["text"]
     rel = [m for m in res["messages"] if m["kind"] == "report"][0]
     assert rel["media_url"] == res["report_url"] + "/img/mapa.png"
 

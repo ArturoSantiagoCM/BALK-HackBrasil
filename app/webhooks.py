@@ -10,9 +10,10 @@ from dataclasses import dataclass
 from typing import Optional
 from xml.sax.saxutils import escape
 
-from app import db, schedule
+from app import db, schedule, teste
 from app.delivery import deliver
-from app.ingest.conversation import handle_message
+from app.ingest.conversation import TEST_CONSENT, handle_message, norm
+from app.message import simples
 from app.security import mask_phone
 from app.service import analyze_producer
 
@@ -67,9 +68,13 @@ def process_whatsapp(msg: Incoming) -> list[dict]:
             res = analyze_producer(reply.producer_id, full=True)
             reports = [{"text": m["text"], "media_url": m.get("media_url"), "kind": "report", "token": m.get("report_token") or res["report_token"],
                         "sms_text": m.get("sms_text")} for m in res["messages"] if m["kind"] == "report" and not m.get("so_clima")]
-            reports = schedule.add_footer(reports, db.get_report_every(reply.producer_id))
-            if reports:
-                schedule.mark_first_report(reply.producer_id)
+            p = db.get_producer(reply.producer_id)
+            if p is None or p.consent:
+                reports = schedule.add_footer(reports, db.get_report_every(reply.producer_id))
+                if reports:
+                    schedule.mark_first_report(reply.producer_id)
+            else:  # demonstração antes do aceite: nada periódico; logo depois vem o pedido de aceite
+                reports.append({"text": TEST_CONSENT, "media_url": None, "kind": "reply", "token": None})
         except Exception:  # noqa: BLE001  (clima fora do ar etc.: o cadastro vale; o relatório vem no próximo ciclo)
             log.exception("primeira análise falhou para %s", mask_phone(msg.phone))
             reports = [{"text": "Tive um problema para buscar os dados agora. Seu cadastro está feito e eu aviso assim que conseguir.",
@@ -132,7 +137,8 @@ def parse_openwa(payload: dict) -> tuple[list[Incoming], list[tuple[str, str, Op
 
 
 TG_ASK = ("Olá! Eu sou o BALK: avisos curtos de clima, satélite e colheita para a sua lavoura.\n\n"
-          "Para começar, toque em \"Compartilhar meu número\" aqui embaixo. É o seu número que identifica a sua conta "
+          "Só quer experimentar? Toque em \"Testar sem número\" (ou escreva TESTE): não peço telefone nem senha.\n\n"
+          "Para criar a sua conta, toque em \"Compartilhar meu número\". É o seu número que identifica a conta "
           "(é o mesmo do cadastro pelo site).")
 TG_OWN = "Por segurança, compartilhe o SEU número pelo botão \"Compartilhar meu número\"."
 TG_LINKED = ("Número confirmado.\n\nSe você está se cadastrando pelo site, volte lá e peça o código: ele chega aqui.\n"
@@ -162,19 +168,47 @@ def process_telegram(update: dict) -> list[dict]:
         tg.confirm_contact(chat_id, TG_LINKED)
         return []
     phone = db.telegram_phone(chat_id)
+    nome = simples.nome_limpo(str((msg.get("from") or {}).get("first_name") or ""))
+    text = str(msg.get("text") or "").strip()
+    payload = text.split(maxsplit=1)[1].strip() if text.startswith("/start ") else ""
+    if norm(text) == "criar conta" and (not phone or db.is_test_phone(phone)):
+        tg.ask_contact(chat_id, TG_ASK)
+        return []
+    # chat novo que escreve qualquer coisa já entra no teste e recebe a análise; quem vem do cadastro do site ("site")
+    # precisa compartilhar o número; quem já tem conta de verdade neste chat continua nela
+    wants_test = payload == "teste" or payload.startswith("t_") or (not phone and bool(text) and payload != "site")
+    if wants_test and (not phone or db.is_test_phone(phone)):
+        return _telegram_test(update, chat_id, phone, payload, nome)
     if not phone:
         tg.ask_contact(chat_id, TG_ASK)
         return []
+    if nome and (p := db.get_producer_by_phone(phone)) and not p.name:  # sem nome no cadastro: o do perfil do Telegram
+        db.update_producer(p.id, name=nome)
     mid = f"tg-{update['update_id']}"
     loc = msg.get("location")
     if loc and "latitude" in loc and "longitude" in loc:
         return process_whatsapp(Incoming(mid, phone, "", (float(loc["latitude"]), float(loc["longitude"]))))
-    text = str(msg.get("text") or "").strip()
     if not text:
         return []
     if text.startswith("/start"):  # o botão Iniciar (ou o link t.me/...?start=...) vale como um "Oi"
         text = "Oi"
     return process_whatsapp(Incoming(mid, phone, text))
+
+
+def _telegram_test(update: dict, chat_id: str, phone: Optional[str], payload: str, nome: str) -> list[dict]:
+    """Abre (ou retoma) a conta de teste neste chat e responde como a um "Oi": a análise sai na primeira interação.
+    Com o link do site, o aceite já foi dado lá; sem ele, sai a área de exemplo e o aceite é pedido em seguida."""
+    p = teste.por_payload(payload) or (db.get_producer_by_phone(phone) if phone else None)
+    if p is None:
+        if db.seen_message(f"tg-novo-{update['update_id']}"):  # reenvio do Telegram: não abre uma segunda conta
+            return []
+        p = teste.criar(consentiu=False, nome=nome)
+    elif nome and not p.name:
+        db.update_producer(p.id, name=nome)
+    db.link_telegram(p.phone, chat_id)
+    if p.state not in ("INICIO", "ATIVO"):  # parou no meio (ou tinha saído): recomeça
+        db.update_producer(p.id, state="PEDE_LOCAL" if p.consent else "INICIO", active=True)
+    return process_whatsapp(Incoming(f"tg-{update['update_id']}", p.phone, "Oi"))
 
 
 def parse_smsgate(payload: dict) -> list[Incoming]:

@@ -1,0 +1,2463 @@
+{
+ "versao": 2,
+ "gerado_em": "2026-12-12T12:55:48",
+ "lang": "pt",
+ "conclusoes": [
+  "Cena Sentinel-2 de 2026-11-12 (30 dias); 100% dos pixels sem nuvem; área analisada de 16.32 ha.",
+  "Soja (cultura informada): 87/100, confiança média. Fator que mais limita: Chuva do ciclo (nota do fator 0.62). A chuva histórica da época fica fora do ideal. Avalie irrigação suplementar, drenagem ou outra cultura.",
+  "Café (melhor nota): 96/100, confiança média. Fator que mais limita: Irregularidade do NDVI na área (desvio) (nota do fator 0.67). A lavoura está irregular na área analisada. Vale uma volta no talhão para conferir.",
+  "Relevo: declividade média de 6.2%, encosta voltada para sul. Risco de erosão: médio.",
+  "A área tem 3 zonas de manejo. A mais fraca ocupa 42.8% e é por onde vale começar a olhar.",
+  "Umidade da vegetação: baixa. Chuva menos evaporação previstas em 72 h: 11.9 mm.",
+  "Baixada: no ponto mais frio a geada pode ser 0.5°C mais forte.",
+  "Vigor: sem histórico do talhão, a referência é a vizinhança da cena (média 0.31, desvio 0.21): z = -0.39, confiança baixa.",
+  "Alerta de pulverização: Evite pulverizar nas próximas 72 horas. (confiança média)."
+ ],
+ "estatisticas": {
+  "ndvi_mean": 0.2284,
+  "ndvi_std": 0.1368,
+  "slope_mean_pct": 6.1929,
+  "slope_max_pct": 11.0391,
+  "clay_pct": 41.1,
+  "elevation_m": 576.3337,
+  "area_ha": 16.32,
+  "scene_date": "2026-11-12",
+  "engine": "python",
+  "ndvi_ref_mean": 0.3121,
+  "ndvi_ref_std": 0.2128,
+  "ph": 5.3,
+  "ndvi_median": 0.1459,
+  "ndvi_p10": 0.1225,
+  "ndvi_p90": 0.4666,
+  "valid_fraction": 1.0,
+  "ndmi_mean": -0.1141,
+  "ndre_mean": 0.1589,
+  "moisture_class": "baixa",
+  "aspect_deg": 166.8,
+  "aspect_label": "S",
+  "tpi_min": -2.6028,
+  "roughness_mean": 1.5245,
+  "frost_relief_offset_c": -0.5,
+  "erosion_index": 0.265,
+  "erosion_class": "medio",
+  "weak_area_pct": 0.2,
+  "weak_area_dir": null,
+  "zones": [
+   {
+    "id": 1,
+    "share_pct": 42.8,
+    "area_ha": 6.99,
+    "label": "fraca",
+    "ndvi_mean": 0.137,
+    "slope_mean": 5.511,
+    "tpi_mean": 1.569,
+    "ndmi_mean": -0.168
+   },
+   {
+    "id": 2,
+    "share_pct": 26.1,
+    "area_ha": 4.26,
+    "label": "media",
+    "ndvi_mean": 0.149,
+    "slope_mean": 4.793,
+    "tpi_mean": -0.499,
+    "ndmi_mean": -0.156
+   },
+   {
+    "id": 3,
+    "share_pct": 31.1,
+    "area_ha": 5.07,
+    "label": "forte",
+    "ndvi_mean": 0.422,
+    "slope_mean": 8.309,
+    "tpi_mean": -0.327,
+    "ndmi_mean": -0.004
+   }
+  ]
+ },
+ "ranking": [
+  {
+   "crop": "soja",
+   "score": 87,
+   "factors": {
+    "temp_media_c": 1.0,
+    "chuva_mm": 0.625,
+    "declive_pct": 1.0,
+    "argila_pct": 1.0,
+    "ph": 0.8,
+    "geadas_ciclo": 1.0,
+    "ndvi_regular": 0.666
+   },
+   "limiting_factor": "chuva_mm",
+   "orientation": "A chuva histórica da época fica fora do ideal. Avalie irrigação suplementar, drenagem ou outra cultura.",
+   "confidence": "media"
+  },
+  {
+   "crop": "cafe",
+   "score": 96,
+   "factors": {
+    "temp_media_c": 1.0,
+    "chuva_mm": 1.0,
+    "declive_pct": 1.0,
+    "argila_pct": 1.0,
+    "ph": 0.8,
+    "geadas_ciclo": 1.0,
+    "ndvi_regular": 0.666
+   },
+   "limiting_factor": "ndvi_regular",
+   "orientation": "A lavoura está irregular na área analisada. Vale uma volta no talhão para conferir.",
+   "confidence": "media"
+  },
+  {
+   "crop": "feijao",
+   "score": 96,
+   "factors": {
+    "temp_media_c": 1.0,
+    "chuva_mm": 1.0,
+    "declive_pct": 1.0,
+    "argila_pct": 1.0,
+    "ph": 0.8,
+    "geadas_ciclo": 1.0,
+    "ndvi_regular": 0.666
+   },
+   "limiting_factor": "ndvi_regular",
+   "orientation": "A lavoura está irregular na área analisada. Vale uma volta no talhão para conferir.",
+   "confidence": "media"
+  }
+ ],
+ "clima_horas": [
+  {
+   "hora": "2026-12-12T12:00",
+   "temp_c": 27.0,
+   "ur_pct": 76,
+   "chuva_prob_pct": 80,
+   "chuva_mm": 0.1,
+   "vento_kmh": 17.7,
+   "et0_mm": 0.51,
+   "delta_t": 3.3,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-12T13:00",
+   "temp_c": 27.5,
+   "ur_pct": 74,
+   "chuva_prob_pct": 78,
+   "chuva_mm": 0.3,
+   "vento_kmh": 18.3,
+   "et0_mm": 0.45,
+   "delta_t": 3.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-12T14:00",
+   "temp_c": 29.0,
+   "ur_pct": 68,
+   "chuva_prob_pct": 75,
+   "chuva_mm": 0.2,
+   "vento_kmh": 17.7,
+   "et0_mm": 0.62,
+   "delta_t": 4.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-12T15:00",
+   "temp_c": 28.9,
+   "ur_pct": 68,
+   "chuva_prob_pct": 71,
+   "chuva_mm": 0.1,
+   "vento_kmh": 17.4,
+   "et0_mm": 0.52,
+   "delta_t": 4.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-12T16:00",
+   "temp_c": 28.5,
+   "ur_pct": 71,
+   "chuva_prob_pct": 67,
+   "chuva_mm": 0.3,
+   "vento_kmh": 17.8,
+   "et0_mm": 0.43,
+   "delta_t": 4.2,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-12T17:00",
+   "temp_c": 27.9,
+   "ur_pct": 74,
+   "chuva_prob_pct": 61,
+   "chuva_mm": 0.2,
+   "vento_kmh": 14.3,
+   "et0_mm": 0.32,
+   "delta_t": 3.7,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-12T18:00",
+   "temp_c": 27.3,
+   "ur_pct": 81,
+   "chuva_prob_pct": 55,
+   "chuva_mm": 0.0,
+   "vento_kmh": 8.6,
+   "et0_mm": 0.18,
+   "delta_t": 2.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-12T19:00",
+   "temp_c": 25.8,
+   "ur_pct": 88,
+   "chuva_prob_pct": 46,
+   "chuva_mm": 0.0,
+   "vento_kmh": 4.6,
+   "et0_mm": 0.04,
+   "delta_t": 1.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-12T20:00",
+   "temp_c": 24.6,
+   "ur_pct": 91,
+   "chuva_prob_pct": 36,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.0,
+   "et0_mm": 0.02,
+   "delta_t": 1.2,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-12T21:00",
+   "temp_c": 21.6,
+   "ur_pct": 98,
+   "chuva_prob_pct": 29,
+   "chuva_mm": 0.4,
+   "vento_kmh": 20.0,
+   "et0_mm": 0.0,
+   "delta_t": 0.2,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-12T22:00",
+   "temp_c": 21.7,
+   "ur_pct": 97,
+   "chuva_prob_pct": 28,
+   "chuva_mm": 0.3,
+   "vento_kmh": 10.0,
+   "et0_mm": 0.0,
+   "delta_t": 0.4,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-12T23:00",
+   "temp_c": 21.4,
+   "ur_pct": 99,
+   "chuva_prob_pct": 30,
+   "chuva_mm": 0.0,
+   "vento_kmh": 14.4,
+   "et0_mm": 0.0,
+   "delta_t": 0.1,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T00:00",
+   "temp_c": 21.4,
+   "ur_pct": 99,
+   "chuva_prob_pct": 33,
+   "chuva_mm": 0.2,
+   "vento_kmh": 8.9,
+   "et0_mm": 0.0,
+   "delta_t": 0.1,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T01:00",
+   "temp_c": 21.3,
+   "ur_pct": 99,
+   "chuva_prob_pct": 36,
+   "chuva_mm": 0.1,
+   "vento_kmh": 10.6,
+   "et0_mm": 0.0,
+   "delta_t": 0.1,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T02:00",
+   "temp_c": 21.4,
+   "ur_pct": 99,
+   "chuva_prob_pct": 40,
+   "chuva_mm": 0.0,
+   "vento_kmh": 8.4,
+   "et0_mm": 0.0,
+   "delta_t": 0.1,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T03:00",
+   "temp_c": 21.5,
+   "ur_pct": 99,
+   "chuva_prob_pct": 41,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.7,
+   "et0_mm": 0.0,
+   "delta_t": 0.1,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T04:00",
+   "temp_c": 21.3,
+   "ur_pct": 100,
+   "chuva_prob_pct": 36,
+   "chuva_mm": 0.0,
+   "vento_kmh": 9.7,
+   "et0_mm": 0.0,
+   "delta_t": -0.0,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T05:00",
+   "temp_c": 20.7,
+   "ur_pct": 100,
+   "chuva_prob_pct": 29,
+   "chuva_mm": 1.0,
+   "vento_kmh": 9.0,
+   "et0_mm": 0.0,
+   "delta_t": -0.0,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T06:00",
+   "temp_c": 20.5,
+   "ur_pct": 99,
+   "chuva_prob_pct": 25,
+   "chuva_mm": 3.5,
+   "vento_kmh": 12.7,
+   "et0_mm": 0.01,
+   "delta_t": 0.1,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T07:00",
+   "temp_c": 20.8,
+   "ur_pct": 97,
+   "chuva_prob_pct": 26,
+   "chuva_mm": 10.9,
+   "vento_kmh": 15.6,
+   "et0_mm": 0.03,
+   "delta_t": 0.4,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T08:00",
+   "temp_c": 21.4,
+   "ur_pct": 96,
+   "chuva_prob_pct": 30,
+   "chuva_mm": 1.6,
+   "vento_kmh": 6.6,
+   "et0_mm": 0.07,
+   "delta_t": 0.5,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T09:00",
+   "temp_c": 22.1,
+   "ur_pct": 94,
+   "chuva_prob_pct": 37,
+   "chuva_mm": 1.0,
+   "vento_kmh": 7.7,
+   "et0_mm": 0.15,
+   "delta_t": 0.7,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T10:00",
+   "temp_c": 24.5,
+   "ur_pct": 86,
+   "chuva_prob_pct": 48,
+   "chuva_mm": 0.6,
+   "vento_kmh": 11.6,
+   "et0_mm": 0.41,
+   "delta_t": 1.8,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T11:00",
+   "temp_c": 26.3,
+   "ur_pct": 81,
+   "chuva_prob_pct": 61,
+   "chuva_mm": 0.1,
+   "vento_kmh": 6.9,
+   "et0_mm": 0.54,
+   "delta_t": 2.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T12:00",
+   "temp_c": 27.6,
+   "ur_pct": 76,
+   "chuva_prob_pct": 71,
+   "chuva_mm": 0.1,
+   "vento_kmh": 8.3,
+   "et0_mm": 0.51,
+   "delta_t": 3.4,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T13:00",
+   "temp_c": 28.4,
+   "ur_pct": 73,
+   "chuva_prob_pct": 74,
+   "chuva_mm": 0.1,
+   "vento_kmh": 10.6,
+   "et0_mm": 0.52,
+   "delta_t": 3.8,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T14:00",
+   "temp_c": 29.1,
+   "ur_pct": 69,
+   "chuva_prob_pct": 72,
+   "chuva_mm": 0.0,
+   "vento_kmh": 12.2,
+   "et0_mm": 0.62,
+   "delta_t": 4.5,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T15:00",
+   "temp_c": 29.2,
+   "ur_pct": 69,
+   "chuva_prob_pct": 71,
+   "chuva_mm": 0.0,
+   "vento_kmh": 10.0,
+   "et0_mm": 0.54,
+   "delta_t": 4.5,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T16:00",
+   "temp_c": 29.1,
+   "ur_pct": 70,
+   "chuva_prob_pct": 73,
+   "chuva_mm": 0.0,
+   "vento_kmh": 8.6,
+   "et0_mm": 0.44,
+   "delta_t": 4.3,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T17:00",
+   "temp_c": 28.9,
+   "ur_pct": 71,
+   "chuva_prob_pct": 75,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.7,
+   "et0_mm": 0.32,
+   "delta_t": 4.2,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T18:00",
+   "temp_c": 28.1,
+   "ur_pct": 77,
+   "chuva_prob_pct": 71,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.1,
+   "et0_mm": 0.17,
+   "delta_t": 3.2,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T19:00",
+   "temp_c": 26.3,
+   "ur_pct": 86,
+   "chuva_prob_pct": 56,
+   "chuva_mm": 0.0,
+   "vento_kmh": 5.3,
+   "et0_mm": 0.04,
+   "delta_t": 1.9,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T20:00",
+   "temp_c": 25.3,
+   "ur_pct": 90,
+   "chuva_prob_pct": 36,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.1,
+   "et0_mm": 0.02,
+   "delta_t": 1.3,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T21:00",
+   "temp_c": 24.6,
+   "ur_pct": 90,
+   "chuva_prob_pct": 20,
+   "chuva_mm": 0.0,
+   "vento_kmh": 5.0,
+   "et0_mm": 0.0,
+   "delta_t": 1.3,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T22:00",
+   "temp_c": 24.3,
+   "ur_pct": 92,
+   "chuva_prob_pct": 14,
+   "chuva_mm": 0.0,
+   "vento_kmh": 5.4,
+   "et0_mm": 0.0,
+   "delta_t": 1.0,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-13T23:00",
+   "temp_c": 24.0,
+   "ur_pct": 93,
+   "chuva_prob_pct": 12,
+   "chuva_mm": 0.0,
+   "vento_kmh": 5.7,
+   "et0_mm": 0.0,
+   "delta_t": 0.9,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T00:00",
+   "temp_c": 23.7,
+   "ur_pct": 94,
+   "chuva_prob_pct": 10,
+   "chuva_mm": 0.0,
+   "vento_kmh": 5.5,
+   "et0_mm": 0.0,
+   "delta_t": 0.8,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T01:00",
+   "temp_c": 23.6,
+   "ur_pct": 95,
+   "chuva_prob_pct": 7,
+   "chuva_mm": 0.0,
+   "vento_kmh": 7.5,
+   "et0_mm": 0.0,
+   "delta_t": 0.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T02:00",
+   "temp_c": 23.4,
+   "ur_pct": 95,
+   "chuva_prob_pct": 4,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.0,
+   "et0_mm": 0.0,
+   "delta_t": 0.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T03:00",
+   "temp_c": 22.9,
+   "ur_pct": 96,
+   "chuva_prob_pct": 2,
+   "chuva_mm": 0.0,
+   "vento_kmh": 4.6,
+   "et0_mm": 0.0,
+   "delta_t": 0.5,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T04:00",
+   "temp_c": 22.5,
+   "ur_pct": 98,
+   "chuva_prob_pct": 1,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.4,
+   "et0_mm": 0.0,
+   "delta_t": 0.2,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T05:00",
+   "temp_c": 22.5,
+   "ur_pct": 98,
+   "chuva_prob_pct": 0.0,
+   "chuva_mm": 0.0,
+   "vento_kmh": 5.7,
+   "et0_mm": 0.0,
+   "delta_t": 0.2,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T06:00",
+   "temp_c": 22.6,
+   "ur_pct": 97,
+   "chuva_prob_pct": 0.0,
+   "chuva_mm": 0.0,
+   "vento_kmh": 5.6,
+   "et0_mm": 0.0,
+   "delta_t": 0.4,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T07:00",
+   "temp_c": 24.3,
+   "ur_pct": 93,
+   "chuva_prob_pct": 0.0,
+   "chuva_mm": 0.0,
+   "vento_kmh": 5.9,
+   "et0_mm": 0.08,
+   "delta_t": 0.9,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T08:00",
+   "temp_c": 25.8,
+   "ur_pct": 87,
+   "chuva_prob_pct": 0.0,
+   "chuva_mm": 0.0,
+   "vento_kmh": 9.0,
+   "et0_mm": 0.21,
+   "delta_t": 1.7,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T09:00",
+   "temp_c": 27.2,
+   "ur_pct": 81,
+   "chuva_prob_pct": 2,
+   "chuva_mm": 0.1,
+   "vento_kmh": 12.8,
+   "et0_mm": 0.34,
+   "delta_t": 2.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T10:00",
+   "temp_c": 28.2,
+   "ur_pct": 78,
+   "chuva_prob_pct": 15,
+   "chuva_mm": 0.1,
+   "vento_kmh": 12.8,
+   "et0_mm": 0.44,
+   "delta_t": 3.1,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T11:00",
+   "temp_c": 28.3,
+   "ur_pct": 79,
+   "chuva_prob_pct": 33,
+   "chuva_mm": 0.2,
+   "vento_kmh": 11.3,
+   "et0_mm": 0.44,
+   "delta_t": 2.9,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T12:00",
+   "temp_c": 28.9,
+   "ur_pct": 80,
+   "chuva_prob_pct": 49,
+   "chuva_mm": 0.1,
+   "vento_kmh": 11.8,
+   "et0_mm": 0.55,
+   "delta_t": 2.8,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T13:00",
+   "temp_c": 29.3,
+   "ur_pct": 78,
+   "chuva_prob_pct": 61,
+   "chuva_mm": 0.2,
+   "vento_kmh": 14.9,
+   "et0_mm": 0.6,
+   "delta_t": 3.1,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T14:00",
+   "temp_c": 29.8,
+   "ur_pct": 72,
+   "chuva_prob_pct": 72,
+   "chuva_mm": 0.1,
+   "vento_kmh": 13.8,
+   "et0_mm": 0.6,
+   "delta_t": 4.1,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T15:00",
+   "temp_c": 29.3,
+   "ur_pct": 70,
+   "chuva_prob_pct": 78,
+   "chuva_mm": 0.2,
+   "vento_kmh": 14.0,
+   "et0_mm": 0.46,
+   "delta_t": 4.4,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T16:00",
+   "temp_c": 28.8,
+   "ur_pct": 74,
+   "chuva_prob_pct": 80,
+   "chuva_mm": 0.2,
+   "vento_kmh": 10.8,
+   "et0_mm": 0.32,
+   "delta_t": 3.7,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T17:00",
+   "temp_c": 28.5,
+   "ur_pct": 75,
+   "chuva_prob_pct": 79,
+   "chuva_mm": 0.0,
+   "vento_kmh": 8.3,
+   "et0_mm": 0.24,
+   "delta_t": 3.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T18:00",
+   "temp_c": 28.0,
+   "ur_pct": 81,
+   "chuva_prob_pct": 73,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.0,
+   "et0_mm": 0.15,
+   "delta_t": 2.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T19:00",
+   "temp_c": 26.5,
+   "ur_pct": 89,
+   "chuva_prob_pct": 60,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.7,
+   "et0_mm": 0.04,
+   "delta_t": 1.5,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T20:00",
+   "temp_c": 25.5,
+   "ur_pct": 93,
+   "chuva_prob_pct": 42,
+   "chuva_mm": 0.0,
+   "vento_kmh": 4.5,
+   "et0_mm": 0.01,
+   "delta_t": 0.9,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T21:00",
+   "temp_c": 25.2,
+   "ur_pct": 93,
+   "chuva_prob_pct": 29,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.8,
+   "et0_mm": 0.0,
+   "delta_t": 0.9,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T22:00",
+   "temp_c": 24.8,
+   "ur_pct": 92,
+   "chuva_prob_pct": 24,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.5,
+   "et0_mm": 0.0,
+   "delta_t": 1.0,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-14T23:00",
+   "temp_c": 24.4,
+   "ur_pct": 95,
+   "chuva_prob_pct": 24,
+   "chuva_mm": 0.0,
+   "vento_kmh": 4.4,
+   "et0_mm": 0.0,
+   "delta_t": 0.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T00:00",
+   "temp_c": 24.1,
+   "ur_pct": 97,
+   "chuva_prob_pct": 25,
+   "chuva_mm": 0.0,
+   "vento_kmh": 3.2,
+   "et0_mm": 0.0,
+   "delta_t": 0.4,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T01:00",
+   "temp_c": 24.0,
+   "ur_pct": 96,
+   "chuva_prob_pct": 25,
+   "chuva_mm": 0.1,
+   "vento_kmh": 7.1,
+   "et0_mm": 0.0,
+   "delta_t": 0.5,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T02:00",
+   "temp_c": 23.7,
+   "ur_pct": 95,
+   "chuva_prob_pct": 26,
+   "chuva_mm": 0.1,
+   "vento_kmh": 6.4,
+   "et0_mm": 0.0,
+   "delta_t": 0.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T03:00",
+   "temp_c": 23.4,
+   "ur_pct": 95,
+   "chuva_prob_pct": 27,
+   "chuva_mm": 0.0,
+   "vento_kmh": 1.8,
+   "et0_mm": 0.0,
+   "delta_t": 0.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T04:00",
+   "temp_c": 23.4,
+   "ur_pct": 96,
+   "chuva_prob_pct": 27,
+   "chuva_mm": 0.0,
+   "vento_kmh": 5.6,
+   "et0_mm": 0.0,
+   "delta_t": 0.5,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T05:00",
+   "temp_c": 23.0,
+   "ur_pct": 98,
+   "chuva_prob_pct": 27,
+   "chuva_mm": 0.0,
+   "vento_kmh": 6.1,
+   "et0_mm": 0.0,
+   "delta_t": 0.2,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T06:00",
+   "temp_c": 23.3,
+   "ur_pct": 100,
+   "chuva_prob_pct": 27,
+   "chuva_mm": 0.0,
+   "vento_kmh": 8.3,
+   "et0_mm": 0.0,
+   "delta_t": -0.0,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T07:00",
+   "temp_c": 24.4,
+   "ur_pct": 97,
+   "chuva_prob_pct": 26,
+   "chuva_mm": 0.0,
+   "vento_kmh": 9.5,
+   "et0_mm": 0.06,
+   "delta_t": 0.4,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T08:00",
+   "temp_c": 26.0,
+   "ur_pct": 90,
+   "chuva_prob_pct": 24,
+   "chuva_mm": 0.0,
+   "vento_kmh": 9.4,
+   "et0_mm": 0.15,
+   "delta_t": 1.3,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T09:00",
+   "temp_c": 27.1,
+   "ur_pct": 88,
+   "chuva_prob_pct": 29,
+   "chuva_mm": 0.2,
+   "vento_kmh": 12.1,
+   "et0_mm": 0.28,
+   "delta_t": 1.6,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T10:00",
+   "temp_c": 27.1,
+   "ur_pct": 87,
+   "chuva_prob_pct": 44,
+   "chuva_mm": 0.3,
+   "vento_kmh": 11.0,
+   "et0_mm": 0.21,
+   "delta_t": 1.8,
+   "serve_pulverizar": false,
+   "geada": false
+  },
+  {
+   "hora": "2026-12-15T11:00",
+   "temp_c": 25.2,
+   "ur_pct": 89,
+   "chuva_prob_pct": 65,
+   "chuva_mm": 1.8,
+   "vento_kmh": 17.5,
+   "et0_mm": 0.28,
+   "delta_t": 1.4,
+   "serve_pulverizar": false,
+   "geada": false
+  }
+ ],
+ "clima_mensal": {
+  "1": {
+   "temp": 24.3,
+   "rain": 197.0,
+   "frost_days": 0.0
+  },
+  "2": {
+   "temp": 24.7,
+   "rain": 183.8,
+   "frost_days": 0.0
+  },
+  "3": {
+   "temp": 24.9,
+   "rain": 144.8,
+   "frost_days": 0.0
+  },
+  "4": {
+   "temp": 22.6,
+   "rain": 109.8,
+   "frost_days": 0.0
+  },
+  "5": {
+   "temp": 19.5,
+   "rain": 78.0,
+   "frost_days": 0.0
+  },
+  "6": {
+   "temp": 18.0,
+   "rain": 100.3,
+   "frost_days": 0.0
+  },
+  "7": {
+   "temp": 18.6,
+   "rain": 38.8,
+   "frost_days": 0.0
+  },
+  "8": {
+   "temp": 20.1,
+   "rain": 59.7,
+   "frost_days": 0.0
+  },
+  "9": {
+   "temp": 22.3,
+   "rain": 119.2,
+   "frost_days": 0.0
+  },
+  "10": {
+   "temp": 22.6,
+   "rain": 192.3,
+   "frost_days": 0.0
+  },
+  "11": {
+   "temp": 23.6,
+   "rain": 155.7,
+   "frost_days": 0.0
+  },
+  "12": {
+   "temp": 24.6,
+   "rain": 158.6,
+   "frost_days": 0.0
+  }
+ },
+ "clima_mensal_fonte": "cache",
+ "historico": {
+  "referencia_vigor": null,
+  "safras": [
+   {
+    "id": 1,
+    "producer_id": 1,
+    "plot_id": 1,
+    "crop": "soja",
+    "start_date": "2026-10-15",
+    "end_date": null,
+    "yield_t_ha": null,
+    "notes": null,
+    "created_at": "2026-12-12T12:55:49",
+    "plot_name": "Área de exemplo",
+    "n_observacoes": 1,
+    "ndvi_pico": 0.23,
+    "data_pico": "2026-11-12",
+    "ndvi_medio": 0.23,
+    "serie": [
+     [
+      "2026-11-12",
+      0.228
+     ]
+    ]
+   }
+  ]
+ },
+ "metodo": [
+  {
+   "nome": "Índices de vegetação (Sentinel-2 L2A)",
+   "formula": "NDVI = (B08 − B04) / (B08 + B04); NDMI = (B8A − B11) / (B8A + B11); NDRE = (B8A − B05) / (B8A + B05)",
+   "parametros": "Pixels de nuvem, sombra e neve descartados pela classificação de cena (SCL: só classes 4 e 5 entram)."
+  },
+  {
+   "nome": "Declividade e direção da encosta",
+   "formula": "Método de Horn (janela 3×3) sobre o modelo de elevação; declividade em %",
+   "parametros": "Copernicus DEM 30 m, reamostrado para 10 m; bordas extrapoladas linearmente."
+  },
+  {
+   "nome": "Posição no relevo (TPI)",
+   "formula": "TPI = elevação − média da elevação na vizinhança",
+   "parametros": "Raio de 150 m; negativo = baixada, positivo = topo; bordas sem vizinhança ficam sem valor."
+  },
+  {
+   "nome": "Zonas de manejo",
+   "formula": "k-means sobre NDVI, declividade, TPI e NDMI padronizados (média 0, desvio 1)",
+   "parametros": "k = 3 zonas; mínimo de 30 pixels; a zona de menor NDVI é a 'mais fraca'."
+  },
+  {
+   "nome": "Área fraca e sua direção",
+   "formula": "pixel fraco: NDVI < referência − d × desvio; direção = vetor do centro da área ao centro dos pixels fracos",
+   "parametros": "d = 1.0; direção só informada com 5% ou mais da área."
+  },
+  {
+   "nome": "Índice de erosão (relativo, não é t/ha)",
+   "formula": "índice = S × (0,4·R + 0,4·C + 0,2·K), cortado em 0..1",
+   "parametros": "S = declividade / 15%; R = chuva mensal / 250 mm; C = 1 − NDVI; K = 1,15 − 0,011 × argila%. Baixo até 0.25, médio até 0.6, alto acima."
+  },
+  {
+   "nome": "Nota de viabilidade (0 a 100)",
+   "formula": "nota = 100 × Σ(peso × f(x)) ÷ Σ pesos, com f(x) trapezoidal: 0 fora de [a, d]; sobe de a até b; 1 entre b e c; desce de c até d",
+   "parametros": "Faixas a, b, c, d e pesos por cultura em crops.yaml. Se algum fator dá 0, a nota fica em no máximo 40. Fator sem dado sai da conta e a confiança cai."
+  },
+  {
+   "nome": "Pulverização",
+   "formula": "janela de 3 h em que todas as horas atendem: temperatura, vento, umidade, chuva e Delta T. Delta T = T − Tbu (Stull, 2011)",
+   "parametros": "T 10–30 °C; vento 3–10 km/h; UR ≥ 55%; chuva ≤ 30%; Delta T 2–8; entre 5h e 19h."
+  },
+  {
+   "nome": "Geada",
+   "formula": "mínima prevista + ajuste do relevo ≤ limite",
+   "parametros": "limite 3 °C na previsão a 2 m; ajuste de até −1.0 °C nas baixadas (hipótese em validação)."
+  },
+  {
+   "nome": "Estresse (vigor)",
+   "formula": "z = (NDVI atual − média da referência) ÷ desvio da referência",
+   "parametros": "alerta se z < -1.5 ou se 25% ou mais da área estiver fraca. Referência: safras anteriores (≥3 pontos, ±15 dias do ciclo) > série recente (≥4) > vizinhança."
+  },
+  {
+   "nome": "Balanço de água (72 h)",
+   "formula": "saldo = chuva prevista − evapotranspiração de referência (ET0) prevista",
+   "parametros": "atenção quando a umidade da vegetação é baixa (NDMI < 0.1) e o saldo ≤ -5 mm."
+  }
+ ],
+ "versao_regras": "em revisão (ver docs/VALIDACAO_REGRAS.md)",
+ "simulado": false,
+ "produtor": {
+  "cultura": "soja",
+  "plantio": "2026-10-15",
+  "canal": "whatsapp",
+  "lat": -23.2,
+  "lon": -51.17,
+  "precisao": "ponto"
+ },
+ "mensagens": [
+  {
+   "tipo": "relatorio",
+   "texto": "Eu olhei a lavoura de exemplo pelo satélite, junto com o clima e a terra.\nBoa notícia: esse lugar é bom para a soja.\nO que eu recomendo: nessa época costuma chover mais do que a soja gosta. Cuide para a água não ficar parada na terra.\nNa dúvida, fale com um engenheiro agrônomo."
+  },
+  {
+   "tipo": "pulverizacao",
+   "texto": "Evite pulverizar nos próximos dias.\nO vento espalha e a chuva lava o que você aplicar.\nResponda 1 se vai fazer, 2 para falar com um agrônomo."
+  }
+ ],
+ "dados": [
+  {
+   "camada": "Satélite Sentinel-2 (vermelho, infravermelho, SWIR, borda do vermelho)",
+   "fonte": "Copernicus Sentinel-2 L2A via AWS Earth Search",
+   "data": "2026-11-12",
+   "resolucao": "10 m (SWIR e borda do vermelho: 20 m)",
+   "valor": "NDVI médio 0.23; umidade (NDMI) -0.11",
+   "nota": "Cena de 30 dias atrás. Nuvem e sombra são descartadas pela classificação de cena (SCL)."
+  },
+  {
+   "camada": "Relevo (modelo digital de elevação)",
+   "fonte": "Copernicus DEM GLO-30",
+   "data": null,
+   "resolucao": "30 m, reamostrado para 10 m",
+   "valor": "declividade média 6.2% (máx 11.0%); elevação 576 m",
+   "nota": "Relevo fino (menor que 30 m) não existe neste dado."
+  },
+  {
+   "camada": "Solo (argila e pH, 0 a 5 cm)",
+   "fonte": "SoilGrids (ISRIC), estimativa modelada",
+   "data": null,
+   "resolucao": "250 m",
+   "valor": "argila 41%; pH 5.3",
+   "nota": "É uma estimativa, não um laudo. Uma análise de solo da sua lavoura vale mais que este número."
+  },
+  {
+   "camada": "Previsão do tempo (próximas 72 horas)",
+   "fonte": "Open-Meteo",
+   "data": "2026-12-12",
+   "resolucao": "horária, grade de alguns km",
+   "valor": "mínima 20°C, máxima 30°C, chuva total 25 mm",
+   "nota": "A previsão erra mais quanto mais longe: por isso cada alerta traz um nível de confiança."
+  },
+  {
+   "camada": "Histórico de clima (5 anos)",
+   "fonte": "Open-Meteo Archive (ERA5)",
+   "data": null,
+   "resolucao": "diária, agregada por mês",
+   "valor": "temperatura média anual 22.2°C; chuva média 128 mm/mês",
+   "nota": "Usado para a nota de viabilidade: temperatura, chuva e dias de geada do ciclo."
+  }
+ ],
+ "culturas": [
+  {
+   "crop": "soja",
+   "nota": 87,
+   "confianca": "media",
+   "limitante": "chuva_mm",
+   "limitante_nome": "Chuva do ciclo",
+   "orientacao": "A chuva histórica da época fica fora do ideal. Avalie irrigação suplementar, drenagem ou outra cultura.",
+   "teto_40": false,
+   "ciclo_meses": 5,
+   "fatores": [
+    {
+     "id": "temp_media_c",
+     "nome": "Temperatura média do ciclo",
+     "unidade": "°C",
+     "valor": 23.96,
+     "faixa": {
+      "a": 10,
+      "b": 20,
+      "c": 30,
+      "d": 38
+     },
+     "nota": 1.0,
+     "peso": 0.25,
+     "status": "confirmado",
+     "status_txt": "Conferido em fonte técnica",
+     "fonte_titulo": "Embrapa Soja: exigências climáticas, temperatura",
+     "fonte_url": "https://www.embrapa.br/en/web/agencia-de-informacao-tecnologica/cultivos/soja/pre-producao/caracteristicas-da-especie-e-relacoes-com-o-ambiente/exigencias-climaticas/temperatura",
+     "faltou": false
+    },
+    {
+     "id": "chuva_mm",
+     "nome": "Chuva do ciclo",
+     "unidade": "mm",
+     "valor": 887.4,
+     "faixa": {
+      "a": 300,
+      "b": 450,
+      "c": 700,
+      "d": 1200
+     },
+     "nota": 0.625,
+     "peso": 0.25,
+     "status": "ajustado",
+     "status_txt": "Ajustado para bater com a fonte",
+     "fonte_titulo": "Necessidade de água da soja, 450-700 mm (FAO 1986/2002, citado em artigo)",
+     "fonte_url": "https://www.cabidigitallibrary.org/doi/pdf/10.5555/20143319107",
+     "faltou": false
+    },
+    {
+     "id": "declive_pct",
+     "nome": "Declividade média",
+     "unidade": "%",
+     "valor": 6.19,
+     "faixa": {
+      "a": -1,
+      "b": 0,
+      "c": 8,
+      "d": 30
+     },
+     "nota": 1.0,
+     "peso": 0.15,
+     "status": "parcial",
+     "status_txt": "Confirmado em parte",
+     "fonte_titulo": "Embrapa: classes de relevo por declividade (plano 0-3, suave 3-8, ondulado 8-20, forte 20-45 %)",
+     "fonte_url": "https://www.embrapa.br/en/web/agencia-de-informacao-tecnologica/territorios/territorio-mata-sul-pernambucana/caracteristicas-do-territorio/recursos-naturais/relevo",
+     "faltou": false
+    },
+    {
+     "id": "argila_pct",
+     "nome": "Argila no solo",
+     "unidade": "%",
+     "valor": 41.1,
+     "faixa": {
+      "a": 5,
+      "b": 20,
+      "c": 60,
+      "d": 80
+     },
+     "nota": 1.0,
+     "peso": 0.1,
+     "status": "premissa",
+     "status_txt": "Premissa da equipe (sem fonte encontrada)",
+     "fonte_titulo": "Sem fonte encontrada: hipótese da equipe, em revisão",
+     "fonte_url": "",
+     "faltou": false
+    },
+    {
+     "id": "ph",
+     "nome": "pH do solo",
+     "unidade": "",
+     "valor": 5.3,
+     "faixa": {
+      "a": 4.5,
+      "b": 5.5,
+      "c": 6.5,
+      "d": 8.0
+     },
+     "nota": 0.8,
+     "peso": 0.1,
+     "status": "ajustado",
+     "status_txt": "Ajustado para bater com a fonte",
+     "fonte_titulo": "Embrapa: pH ideal 5,5-6,5 para arroz, milho e soja",
+     "fonte_url": "https://www.embrapa.br/en/web/agencia-de-informacao-tecnologica/cultivos/arroz/producao/sistema-de-cultivo/arroz-de-terras-altas/correcao-do-solo-e-adubacao/correcao-da-acidez-do-solo",
+     "faltou": false
+    },
+    {
+     "id": "geadas_ciclo",
+     "nome": "Dias de geada no ciclo (histórico)",
+     "unidade": "dias",
+     "valor": 0.0,
+     "faixa": {
+      "a": -1,
+      "b": 0,
+      "c": 0,
+      "d": 3
+     },
+     "nota": 1.0,
+     "peso": 0.1,
+     "status": "premissa",
+     "status_txt": "Premissa da equipe (sem fonte encontrada)",
+     "fonte_titulo": "Sem fonte encontrada: hipótese da equipe, em revisão",
+     "fonte_url": "",
+     "faltou": false
+    },
+    {
+     "id": "ndvi_regular",
+     "nome": "Irregularidade do NDVI na área (desvio)",
+     "unidade": "",
+     "valor": 0.14,
+     "faixa": {
+      "a": -1.0,
+      "b": 0.0,
+      "c": 0.08,
+      "d": 0.25
+     },
+     "nota": 0.666,
+     "peso": 0.05,
+     "status": "premissa",
+     "status_txt": "Premissa da equipe (sem fonte encontrada)",
+     "fonte_titulo": "Sem fonte encontrada: hipótese da equipe, em revisão",
+     "fonte_url": "",
+     "faltou": false
+    }
+   ],
+   "informada": true
+  },
+  {
+   "crop": "cafe",
+   "nota": 96,
+   "confianca": "media",
+   "limitante": "ndvi_regular",
+   "limitante_nome": "Irregularidade do NDVI na área (desvio)",
+   "orientacao": "A lavoura está irregular na área analisada. Vale uma volta no talhão para conferir.",
+   "teto_40": false,
+   "ciclo_meses": 12,
+   "fatores": [
+    {
+     "id": "temp_media_c",
+     "nome": "Temperatura média do ciclo",
+     "unidade": "°C",
+     "valor": 22.15,
+     "faixa": {
+      "a": 15,
+      "b": 18,
+      "c": 23,
+      "d": 28
+     },
+     "nota": 1.0,
+     "peso": 0.25,
+     "status": "confirmado",
+     "status_txt": "Conferido em fonte técnica",
+     "fonte_titulo": "Café arábica: temperatura média de aptidão 18-23 C",
+     "fonte_url": "https://www.cafepoint.com.br/noticias/tecnicas-de-producao/10-fatores-que-precisam-de-atencao-no-planejamento-da-implantacao-de-lavoura-de-cafe-arabica-234850/",
+     "faltou": false
+    },
+    {
+     "id": "chuva_mm",
+     "nome": "Chuva do ciclo",
+     "unidade": "mm",
+     "valor": 1538.0,
+     "faixa": {
+      "a": 1000,
+      "b": 1200,
+      "c": 1800,
+      "d": 2500
+     },
+     "nota": 1.0,
+     "peso": 0.25,
+     "status": "ajustado",
+     "status_txt": "Ajustado para bater com a fonte",
+     "fonte_titulo": "Portaria SPA/MAPA 579/2021 (ZARC café arábica): chuva ótima 1200-1800 mm",
+     "fonte_url": "https://www.gov.br/agricultura/pt-br/assuntos/riscos-seguro/programa-nacional-de-zoneamento-agricola-de-risco-climatico/portarias/safra-vigente/espirito-santo/word/PORTN579CAFARBICAES.ret.pdf",
+     "faltou": false
+    },
+    {
+     "id": "declive_pct",
+     "nome": "Declividade média",
+     "unidade": "%",
+     "valor": 6.19,
+     "faixa": {
+      "a": -1,
+      "b": 0,
+      "c": 20,
+      "d": 45
+     },
+     "nota": 1.0,
+     "peso": 0.15,
+     "status": "parcial",
+     "status_txt": "Confirmado em parte",
+     "fonte_titulo": "Embrapa: classes de relevo por declividade (plano 0-3, suave 3-8, ondulado 8-20, forte 20-45 %)",
+     "fonte_url": "https://www.embrapa.br/en/web/agencia-de-informacao-tecnologica/territorios/territorio-mata-sul-pernambucana/caracteristicas-do-territorio/recursos-naturais/relevo",
+     "faltou": false
+    },
+    {
+     "id": "argila_pct",
+     "nome": "Argila no solo",
+     "unidade": "%",
+     "valor": 41.1,
+     "faixa": {
+      "a": 10,
+      "b": 25,
+      "c": 60,
+      "d": 80
+     },
+     "nota": 1.0,
+     "peso": 0.1,
+     "status": "premissa",
+     "status_txt": "Premissa da equipe (sem fonte encontrada)",
+     "fonte_titulo": "Sem fonte encontrada: hipótese da equipe, em revisão",
+     "fonte_url": "",
+     "faltou": false
+    },
+    {
+     "id": "ph",
+     "nome": "pH do solo",
+     "unidade": "",
+     "valor": 5.3,
+     "faixa": {
+      "a": 4.5,
+      "b": 5.5,
+      "c": 6.0,
+      "d": 7.5
+     },
+     "nota": 0.8,
+     "peso": 0.1,
+     "status": "ajustado",
+     "status_txt": "Ajustado para bater com a fonte",
+     "fonte_titulo": "Incaper: pH sugerido para café 5,8-6,0",
+     "fonte_url": "https://biblioteca.incaper.es.gov.br/digital/bitstream/item/2746/1/BRT-saturacaoporbaseparaocafeeiro-guarconi.pdf",
+     "faltou": false
+    },
+    {
+     "id": "geadas_ciclo",
+     "nome": "Dias de geada no ciclo (histórico)",
+     "unidade": "dias",
+     "valor": 0.0,
+     "faixa": {
+      "a": -1,
+      "b": 0,
+      "c": 0,
+      "d": 2
+     },
+     "nota": 1.0,
+     "peso": 0.1,
+     "status": "premissa",
+     "status_txt": "Premissa da equipe (sem fonte encontrada)",
+     "fonte_titulo": "Sem fonte encontrada: hipótese da equipe, em revisão",
+     "fonte_url": "",
+     "faltou": false
+    },
+    {
+     "id": "ndvi_regular",
+     "nome": "Irregularidade do NDVI na área (desvio)",
+     "unidade": "",
+     "valor": 0.14,
+     "faixa": {
+      "a": -1.0,
+      "b": 0.0,
+      "c": 0.08,
+      "d": 0.25
+     },
+     "nota": 0.666,
+     "peso": 0.05,
+     "status": "premissa",
+     "status_txt": "Premissa da equipe (sem fonte encontrada)",
+     "fonte_titulo": "Sem fonte encontrada: hipótese da equipe, em revisão",
+     "fonte_url": "",
+     "faltou": false
+    }
+   ],
+   "informada": false
+  },
+  {
+   "crop": "feijao",
+   "nota": 96,
+   "confianca": "media",
+   "limitante": "ndvi_regular",
+   "limitante_nome": "Irregularidade do NDVI na área (desvio)",
+   "orientacao": "A lavoura está irregular na área analisada. Vale uma volta no talhão para conferir.",
+   "teto_40": false,
+   "ciclo_meses": 3,
+   "fatores": [
+    {
+     "id": "temp_media_c",
+     "nome": "Temperatura média do ciclo",
+     "unidade": "°C",
+     "valor": 22.33,
+     "faixa": {
+      "a": 12,
+      "b": 18,
+      "c": 24,
+      "d": 30
+     },
+     "nota": 1.0,
+     "peso": 0.25,
+     "status": "ajustado",
+     "status_txt": "Ajustado para bater com a fonte",
+     "fonte_titulo": "Embrapa Feijão: clima (ótima 18-24 C)",
+     "fonte_url": "https://www.atermaisdigital.cnptia.embrapa.br/web/feijao/clima",
+     "faltou": false
+    },
+    {
+     "id": "chuva_mm",
+     "nome": "Chuva do ciclo",
+     "unidade": "mm",
+     "valor": 332.6,
+     "faixa": {
+      "a": 150,
+      "b": 200,
+      "c": 450,
+      "d": 700
+     },
+     "nota": 1.0,
+     "peso": 0.25,
+     "status": "premissa",
+     "status_txt": "Premissa da equipe (sem fonte encontrada)",
+     "fonte_titulo": "Sem fonte encontrada: hipótese da equipe, em revisão",
+     "fonte_url": "",
+     "faltou": false
+    },
+    {
+     "id": "declive_pct",
+     "nome": "Declividade média",
+     "unidade": "%",
+     "valor": 6.19,
+     "faixa": {
+      "a": -1,
+      "b": 0,
+      "c": 8,
+      "d": 25
+     },
+     "nota": 1.0,
+     "peso": 0.15,
+     "status": "parcial",
+     "status_txt": "Confirmado em parte",
+     "fonte_titulo": "Embrapa: classes de relevo por declividade (plano 0-3, suave 3-8, ondulado 8-20, forte 20-45 %)",
+     "fonte_url": "https://www.embrapa.br/en/web/agencia-de-informacao-tecnologica/territorios/territorio-mata-sul-pernambucana/caracteristicas-do-territorio/recursos-naturais/relevo",
+     "faltou": false
+    },
+    {
+     "id": "argila_pct",
+     "nome": "Argila no solo",
+     "unidade": "%",
+     "valor": 41.1,
+     "faixa": {
+      "a": 5,
+      "b": 15,
+      "c": 45,
+      "d": 70
+     },
+     "nota": 1.0,
+     "peso": 0.1,
+     "status": "premissa",
+     "status_txt": "Premissa da equipe (sem fonte encontrada)",
+     "fonte_titulo": "Sem fonte encontrada: hipótese da equipe, em revisão",
+     "fonte_url": "",
+     "faltou": false
+    },
+    {
+     "id": "ph",
+     "nome": "pH do solo",
+     "unidade": "",
+     "valor": 5.3,
+     "faixa": {
+      "a": 4.5,
+      "b": 5.5,
+      "c": 6.8,
+      "d": 8.0
+     },
+     "nota": 0.8,
+     "peso": 0.1,
+     "status": "premissa",
+     "status_txt": "Premissa da equipe (sem fonte encontrada)",
+     "fonte_titulo": "Embrapa, circular técnica: pH 6,0-6,5 para a maioria das plantas",
+     "fonte_url": "https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1176428/1/COSTA-MAGNA-CIR-TEC-145.pdf",
+     "faltou": false
+    },
+    {
+     "id": "geadas_ciclo",
+     "nome": "Dias de geada no ciclo (histórico)",
+     "unidade": "dias",
+     "valor": 0.0,
+     "faixa": {
+      "a": -1,
+      "b": 0,
+      "c": 0,
+      "d": 2
+     },
+     "nota": 1.0,
+     "peso": 0.1,
+     "status": "premissa",
+     "status_txt": "Premissa da equipe (sem fonte encontrada)",
+     "fonte_titulo": "Sem fonte encontrada: hipótese da equipe, em revisão",
+     "fonte_url": "",
+     "faltou": false
+    },
+    {
+     "id": "ndvi_regular",
+     "nome": "Irregularidade do NDVI na área (desvio)",
+     "unidade": "",
+     "valor": 0.14,
+     "faixa": {
+      "a": -1.0,
+      "b": 0.0,
+      "c": 0.08,
+      "d": 0.25
+     },
+     "nota": 0.666,
+     "peso": 0.05,
+     "status": "premissa",
+     "status_txt": "Premissa da equipe (sem fonte encontrada)",
+     "fonte_titulo": "Sem fonte encontrada: hipótese da equipe, em revisão",
+     "fonte_url": "",
+     "faltou": false
+    }
+   ],
+   "informada": false
+  }
+ ],
+ "relacoes": {
+  "zonas": [
+   {
+    "id": 1,
+    "share_pct": 42.8,
+    "area_ha": 6.99,
+    "label": "fraca",
+    "ndvi_mean": 0.137,
+    "slope_mean": 5.511,
+    "tpi_mean": 1.569,
+    "ndmi_mean": -0.168
+   },
+   {
+    "id": 2,
+    "share_pct": 26.1,
+    "area_ha": 4.26,
+    "label": "media",
+    "ndvi_mean": 0.149,
+    "slope_mean": 4.793,
+    "tpi_mean": -0.499,
+    "ndmi_mean": -0.156
+   },
+   {
+    "id": 3,
+    "share_pct": 31.1,
+    "area_ha": 5.07,
+    "label": "forte",
+    "ndvi_mean": 0.422,
+    "slope_mean": 8.309,
+    "tpi_mean": -0.327,
+    "ndmi_mean": -0.004
+   }
+  ],
+  "area_fraca_pct": 0.2,
+  "area_fraca_dir": null,
+  "erosao": {
+   "indice": 0.265,
+   "classe": "medio"
+  },
+  "umidade": {
+   "ndmi": -0.1141,
+   "classe": "baixa",
+   "saldo_mm": 11.9,
+   "atencao": false
+  },
+  "geada_relevo_c": -0.5,
+  "relevo": "suave ondulado",
+  "aspecto": "S"
+ },
+ "alertas": [
+  {
+   "tipo": "pulverizacao",
+   "acao": "Evite pulverizar nas próximas 72 horas.",
+   "janela": null,
+   "confianca": "media",
+   "por_que": "Vento, chuva ou calor fora dos limites em todas as janelas de 3 horas.",
+   "criterios": [
+    {
+     "criterio": "Temperatura",
+     "limite": "10 a 30 °C",
+     "observado": "até 29.0 °C (24 h)",
+     "atende": true
+    },
+    {
+     "criterio": "Vento",
+     "limite": "3 a 10 km/h",
+     "observado": "até 20.0 km/h (24 h)",
+     "atende": false
+    },
+    {
+     "criterio": "Chance de chuva",
+     "limite": "até 30%",
+     "observado": "até 80% (24 h)",
+     "atende": false
+    }
+   ],
+   "regra_status": "confirmado",
+   "regra_status_txt": "Conferido em fonte técnica",
+   "regra_resumo": "T < 30 C, UR > 55%, vento 3-10 km/h e Delta T 2-8 aparecem em bulas (ADAPAR-PR), Embrapa e guias técnicos. Horário e chance de chuva: premissa.",
+   "regra_fontes": [
+    "https://www.adapar.pr.gov.br/sites/adapar/files/documento/2026-02/_accent.pdf",
+    "https://sprayers101.com/delta-t/"
+   ],
+   "evidencia": {
+    "modo": "evitar",
+    "vento_max": 20.0,
+    "chuva_prob_max": 80,
+    "temp_max": 29.0,
+    "horas_analisadas": 72
+   }
+  }
+ ],
+ "clima": {
+  "fonte": "open-meteo",
+  "horas": [
+   {
+    "time": "2026-12-12T12:00",
+    "temp": 27.0,
+    "rh": 76,
+    "rain_prob": 80,
+    "rain_mm": 0.1,
+    "wind_kmh": 17.7
+   },
+   {
+    "time": "2026-12-12T13:00",
+    "temp": 27.5,
+    "rh": 74,
+    "rain_prob": 78,
+    "rain_mm": 0.3,
+    "wind_kmh": 18.3
+   },
+   {
+    "time": "2026-12-12T14:00",
+    "temp": 29.0,
+    "rh": 68,
+    "rain_prob": 75,
+    "rain_mm": 0.2,
+    "wind_kmh": 17.7
+   },
+   {
+    "time": "2026-12-12T15:00",
+    "temp": 28.9,
+    "rh": 68,
+    "rain_prob": 71,
+    "rain_mm": 0.1,
+    "wind_kmh": 17.4
+   },
+   {
+    "time": "2026-12-12T16:00",
+    "temp": 28.5,
+    "rh": 71,
+    "rain_prob": 67,
+    "rain_mm": 0.3,
+    "wind_kmh": 17.8
+   },
+   {
+    "time": "2026-12-12T17:00",
+    "temp": 27.9,
+    "rh": 74,
+    "rain_prob": 61,
+    "rain_mm": 0.2,
+    "wind_kmh": 14.3
+   },
+   {
+    "time": "2026-12-12T18:00",
+    "temp": 27.3,
+    "rh": 81,
+    "rain_prob": 55,
+    "rain_mm": 0.0,
+    "wind_kmh": 8.6
+   },
+   {
+    "time": "2026-12-12T19:00",
+    "temp": 25.8,
+    "rh": 88,
+    "rain_prob": 46,
+    "rain_mm": 0.0,
+    "wind_kmh": 4.6
+   },
+   {
+    "time": "2026-12-12T20:00",
+    "temp": 24.6,
+    "rh": 91,
+    "rain_prob": 36,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.0
+   },
+   {
+    "time": "2026-12-12T21:00",
+    "temp": 21.6,
+    "rh": 98,
+    "rain_prob": 29,
+    "rain_mm": 0.4,
+    "wind_kmh": 20.0
+   },
+   {
+    "time": "2026-12-12T22:00",
+    "temp": 21.7,
+    "rh": 97,
+    "rain_prob": 28,
+    "rain_mm": 0.3,
+    "wind_kmh": 10.0
+   },
+   {
+    "time": "2026-12-12T23:00",
+    "temp": 21.4,
+    "rh": 99,
+    "rain_prob": 30,
+    "rain_mm": 0.0,
+    "wind_kmh": 14.4
+   },
+   {
+    "time": "2026-12-13T00:00",
+    "temp": 21.4,
+    "rh": 99,
+    "rain_prob": 33,
+    "rain_mm": 0.2,
+    "wind_kmh": 8.9
+   },
+   {
+    "time": "2026-12-13T01:00",
+    "temp": 21.3,
+    "rh": 99,
+    "rain_prob": 36,
+    "rain_mm": 0.1,
+    "wind_kmh": 10.6
+   },
+   {
+    "time": "2026-12-13T02:00",
+    "temp": 21.4,
+    "rh": 99,
+    "rain_prob": 40,
+    "rain_mm": 0.0,
+    "wind_kmh": 8.4
+   },
+   {
+    "time": "2026-12-13T03:00",
+    "temp": 21.5,
+    "rh": 99,
+    "rain_prob": 41,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.7
+   },
+   {
+    "time": "2026-12-13T04:00",
+    "temp": 21.3,
+    "rh": 100,
+    "rain_prob": 36,
+    "rain_mm": 0.0,
+    "wind_kmh": 9.7
+   },
+   {
+    "time": "2026-12-13T05:00",
+    "temp": 20.7,
+    "rh": 100,
+    "rain_prob": 29,
+    "rain_mm": 1.0,
+    "wind_kmh": 9.0
+   },
+   {
+    "time": "2026-12-13T06:00",
+    "temp": 20.5,
+    "rh": 99,
+    "rain_prob": 25,
+    "rain_mm": 3.5,
+    "wind_kmh": 12.7
+   },
+   {
+    "time": "2026-12-13T07:00",
+    "temp": 20.8,
+    "rh": 97,
+    "rain_prob": 26,
+    "rain_mm": 10.9,
+    "wind_kmh": 15.6
+   },
+   {
+    "time": "2026-12-13T08:00",
+    "temp": 21.4,
+    "rh": 96,
+    "rain_prob": 30,
+    "rain_mm": 1.6,
+    "wind_kmh": 6.6
+   },
+   {
+    "time": "2026-12-13T09:00",
+    "temp": 22.1,
+    "rh": 94,
+    "rain_prob": 37,
+    "rain_mm": 1.0,
+    "wind_kmh": 7.7
+   },
+   {
+    "time": "2026-12-13T10:00",
+    "temp": 24.5,
+    "rh": 86,
+    "rain_prob": 48,
+    "rain_mm": 0.6,
+    "wind_kmh": 11.6
+   },
+   {
+    "time": "2026-12-13T11:00",
+    "temp": 26.3,
+    "rh": 81,
+    "rain_prob": 61,
+    "rain_mm": 0.1,
+    "wind_kmh": 6.9
+   },
+   {
+    "time": "2026-12-13T12:00",
+    "temp": 27.6,
+    "rh": 76,
+    "rain_prob": 71,
+    "rain_mm": 0.1,
+    "wind_kmh": 8.3
+   },
+   {
+    "time": "2026-12-13T13:00",
+    "temp": 28.4,
+    "rh": 73,
+    "rain_prob": 74,
+    "rain_mm": 0.1,
+    "wind_kmh": 10.6
+   },
+   {
+    "time": "2026-12-13T14:00",
+    "temp": 29.1,
+    "rh": 69,
+    "rain_prob": 72,
+    "rain_mm": 0.0,
+    "wind_kmh": 12.2
+   },
+   {
+    "time": "2026-12-13T15:00",
+    "temp": 29.2,
+    "rh": 69,
+    "rain_prob": 71,
+    "rain_mm": 0.0,
+    "wind_kmh": 10.0
+   },
+   {
+    "time": "2026-12-13T16:00",
+    "temp": 29.1,
+    "rh": 70,
+    "rain_prob": 73,
+    "rain_mm": 0.0,
+    "wind_kmh": 8.6
+   },
+   {
+    "time": "2026-12-13T17:00",
+    "temp": 28.9,
+    "rh": 71,
+    "rain_prob": 75,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.7
+   },
+   {
+    "time": "2026-12-13T18:00",
+    "temp": 28.1,
+    "rh": 77,
+    "rain_prob": 71,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.1
+   },
+   {
+    "time": "2026-12-13T19:00",
+    "temp": 26.3,
+    "rh": 86,
+    "rain_prob": 56,
+    "rain_mm": 0.0,
+    "wind_kmh": 5.3
+   },
+   {
+    "time": "2026-12-13T20:00",
+    "temp": 25.3,
+    "rh": 90,
+    "rain_prob": 36,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.1
+   },
+   {
+    "time": "2026-12-13T21:00",
+    "temp": 24.6,
+    "rh": 90,
+    "rain_prob": 20,
+    "rain_mm": 0.0,
+    "wind_kmh": 5.0
+   },
+   {
+    "time": "2026-12-13T22:00",
+    "temp": 24.3,
+    "rh": 92,
+    "rain_prob": 14,
+    "rain_mm": 0.0,
+    "wind_kmh": 5.4
+   },
+   {
+    "time": "2026-12-13T23:00",
+    "temp": 24.0,
+    "rh": 93,
+    "rain_prob": 12,
+    "rain_mm": 0.0,
+    "wind_kmh": 5.7
+   },
+   {
+    "time": "2026-12-14T00:00",
+    "temp": 23.7,
+    "rh": 94,
+    "rain_prob": 10,
+    "rain_mm": 0.0,
+    "wind_kmh": 5.5
+   },
+   {
+    "time": "2026-12-14T01:00",
+    "temp": 23.6,
+    "rh": 95,
+    "rain_prob": 7,
+    "rain_mm": 0.0,
+    "wind_kmh": 7.5
+   },
+   {
+    "time": "2026-12-14T02:00",
+    "temp": 23.4,
+    "rh": 95,
+    "rain_prob": 4,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.0
+   },
+   {
+    "time": "2026-12-14T03:00",
+    "temp": 22.9,
+    "rh": 96,
+    "rain_prob": 2,
+    "rain_mm": 0.0,
+    "wind_kmh": 4.6
+   },
+   {
+    "time": "2026-12-14T04:00",
+    "temp": 22.5,
+    "rh": 98,
+    "rain_prob": 1,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.4
+   },
+   {
+    "time": "2026-12-14T05:00",
+    "temp": 22.5,
+    "rh": 98,
+    "rain_prob": 0.0,
+    "rain_mm": 0.0,
+    "wind_kmh": 5.7
+   },
+   {
+    "time": "2026-12-14T06:00",
+    "temp": 22.6,
+    "rh": 97,
+    "rain_prob": 0.0,
+    "rain_mm": 0.0,
+    "wind_kmh": 5.6
+   },
+   {
+    "time": "2026-12-14T07:00",
+    "temp": 24.3,
+    "rh": 93,
+    "rain_prob": 0.0,
+    "rain_mm": 0.0,
+    "wind_kmh": 5.9
+   },
+   {
+    "time": "2026-12-14T08:00",
+    "temp": 25.8,
+    "rh": 87,
+    "rain_prob": 0.0,
+    "rain_mm": 0.0,
+    "wind_kmh": 9.0
+   },
+   {
+    "time": "2026-12-14T09:00",
+    "temp": 27.2,
+    "rh": 81,
+    "rain_prob": 2,
+    "rain_mm": 0.1,
+    "wind_kmh": 12.8
+   },
+   {
+    "time": "2026-12-14T10:00",
+    "temp": 28.2,
+    "rh": 78,
+    "rain_prob": 15,
+    "rain_mm": 0.1,
+    "wind_kmh": 12.8
+   },
+   {
+    "time": "2026-12-14T11:00",
+    "temp": 28.3,
+    "rh": 79,
+    "rain_prob": 33,
+    "rain_mm": 0.2,
+    "wind_kmh": 11.3
+   },
+   {
+    "time": "2026-12-14T12:00",
+    "temp": 28.9,
+    "rh": 80,
+    "rain_prob": 49,
+    "rain_mm": 0.1,
+    "wind_kmh": 11.8
+   },
+   {
+    "time": "2026-12-14T13:00",
+    "temp": 29.3,
+    "rh": 78,
+    "rain_prob": 61,
+    "rain_mm": 0.2,
+    "wind_kmh": 14.9
+   },
+   {
+    "time": "2026-12-14T14:00",
+    "temp": 29.8,
+    "rh": 72,
+    "rain_prob": 72,
+    "rain_mm": 0.1,
+    "wind_kmh": 13.8
+   },
+   {
+    "time": "2026-12-14T15:00",
+    "temp": 29.3,
+    "rh": 70,
+    "rain_prob": 78,
+    "rain_mm": 0.2,
+    "wind_kmh": 14.0
+   },
+   {
+    "time": "2026-12-14T16:00",
+    "temp": 28.8,
+    "rh": 74,
+    "rain_prob": 80,
+    "rain_mm": 0.2,
+    "wind_kmh": 10.8
+   },
+   {
+    "time": "2026-12-14T17:00",
+    "temp": 28.5,
+    "rh": 75,
+    "rain_prob": 79,
+    "rain_mm": 0.0,
+    "wind_kmh": 8.3
+   },
+   {
+    "time": "2026-12-14T18:00",
+    "temp": 28.0,
+    "rh": 81,
+    "rain_prob": 73,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.0
+   },
+   {
+    "time": "2026-12-14T19:00",
+    "temp": 26.5,
+    "rh": 89,
+    "rain_prob": 60,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.7
+   },
+   {
+    "time": "2026-12-14T20:00",
+    "temp": 25.5,
+    "rh": 93,
+    "rain_prob": 42,
+    "rain_mm": 0.0,
+    "wind_kmh": 4.5
+   },
+   {
+    "time": "2026-12-14T21:00",
+    "temp": 25.2,
+    "rh": 93,
+    "rain_prob": 29,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.8
+   },
+   {
+    "time": "2026-12-14T22:00",
+    "temp": 24.8,
+    "rh": 92,
+    "rain_prob": 24,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.5
+   },
+   {
+    "time": "2026-12-14T23:00",
+    "temp": 24.4,
+    "rh": 95,
+    "rain_prob": 24,
+    "rain_mm": 0.0,
+    "wind_kmh": 4.4
+   },
+   {
+    "time": "2026-12-15T00:00",
+    "temp": 24.1,
+    "rh": 97,
+    "rain_prob": 25,
+    "rain_mm": 0.0,
+    "wind_kmh": 3.2
+   },
+   {
+    "time": "2026-12-15T01:00",
+    "temp": 24.0,
+    "rh": 96,
+    "rain_prob": 25,
+    "rain_mm": 0.1,
+    "wind_kmh": 7.1
+   },
+   {
+    "time": "2026-12-15T02:00",
+    "temp": 23.7,
+    "rh": 95,
+    "rain_prob": 26,
+    "rain_mm": 0.1,
+    "wind_kmh": 6.4
+   },
+   {
+    "time": "2026-12-15T03:00",
+    "temp": 23.4,
+    "rh": 95,
+    "rain_prob": 27,
+    "rain_mm": 0.0,
+    "wind_kmh": 1.8
+   },
+   {
+    "time": "2026-12-15T04:00",
+    "temp": 23.4,
+    "rh": 96,
+    "rain_prob": 27,
+    "rain_mm": 0.0,
+    "wind_kmh": 5.6
+   },
+   {
+    "time": "2026-12-15T05:00",
+    "temp": 23.0,
+    "rh": 98,
+    "rain_prob": 27,
+    "rain_mm": 0.0,
+    "wind_kmh": 6.1
+   },
+   {
+    "time": "2026-12-15T06:00",
+    "temp": 23.3,
+    "rh": 100,
+    "rain_prob": 27,
+    "rain_mm": 0.0,
+    "wind_kmh": 8.3
+   },
+   {
+    "time": "2026-12-15T07:00",
+    "temp": 24.4,
+    "rh": 97,
+    "rain_prob": 26,
+    "rain_mm": 0.0,
+    "wind_kmh": 9.5
+   },
+   {
+    "time": "2026-12-15T08:00",
+    "temp": 26.0,
+    "rh": 90,
+    "rain_prob": 24,
+    "rain_mm": 0.0,
+    "wind_kmh": 9.4
+   },
+   {
+    "time": "2026-12-15T09:00",
+    "temp": 27.1,
+    "rh": 88,
+    "rain_prob": 29,
+    "rain_mm": 0.2,
+    "wind_kmh": 12.1
+   },
+   {
+    "time": "2026-12-15T10:00",
+    "temp": 27.1,
+    "rh": 87,
+    "rain_prob": 44,
+    "rain_mm": 0.3,
+    "wind_kmh": 11.0
+   },
+   {
+    "time": "2026-12-15T11:00",
+    "temp": 25.2,
+    "rh": 89,
+    "rain_prob": 65,
+    "rain_mm": 1.8,
+    "wind_kmh": 17.5
+   }
+  ]
+ },
+ "legendas": {
+  "ndvi": [
+   "Vigor da vegetação (NDVI)",
+   "Verde escuro: vegetação vigorosa. Amarelo e vermelho: vegetação fraca ou solo exposto. Branco: nuvem ou sombra, descartadas. O contorno tracejado é a área analisada (o seu talhão, se você o desenhou; senão um círculo de cerca de 7 ha).",
+   "NDVI médio de 0.23 e irregularidade (desvio) de 0.14."
+  ],
+  "ndmi": [
+   "Umidade da vegetação (NDMI)",
+   "Azul e verde-azulado: a vegetação tem mais água. Marrom: mais seca. Muda com a cultura e a fase, então vale comparar com o histórico da própria lavoura.",
+   "NDMI médio de -0.11: umidade da vegetação baixa (cortes em rules.yaml, premissa da equipe)."
+  ],
+  "slope": [
+   "Declividade e direção da encosta",
+   "As cores mostram o declive em %. As setas mostram para onde a água escorre. Quanto mais escuro, mais inclinado.",
+   "Declividade média de 6.2% (máxima 11.0%), com a encosta voltada para sul. Pela classificação da Embrapa o relevo é suave ondulado."
+  ],
+  "tpi": [
+   "Posição no relevo: baixadas e topos",
+   "Azul: baixada, onde o ar frio e a água se acumulam. Vermelho: topo. As bordas da imagem ficam em branco porque o cálculo precisa de vizinhança.",
+   "A baixada mais funda da área está 2.6 m abaixo da vizinhança. Isso pode deixar o ponto mais baixo até 0.5 °C mais frio que a previsão do ponto (hipótese em validação)."
+  ],
+  "zonas": [
+   "Zonas de manejo",
+   "Cada cor é uma parte da área com comportamento parecido (vigor, declive, posição no relevo e umidade). Vermelho é a zona mais fraca. Serve para saber onde olhar primeiro.",
+   "Zona 1 (fraca): 43% da área, NDVI 0.14. Zona 2 (media): 26% da área, NDVI 0.15. Zona 3 (forte): 31% da área, NDVI 0.42."
+  ],
+  "anomalia": [
+   "Onde a lavoura está mais fraca que o resto",
+   "Cada pixel mostra quantos desvios ele está do NDVI médio da cena. Vermelho: bem abaixo. O contorno preto marca o que contamos como área fraca (mais de 1 desvio abaixo).",
+   "0% da área está abaixo do limite."
+  ],
+  "erosao": [
+   "Risco relativo de erosão",
+   "Combina declividade, chuva, cobertura da vegetação e tipo de solo. É um índice relativo de 0 a 1, não é perda de solo em toneladas por hectare.",
+   "Índice médio de 0.27: risco medio. Em terreno plano o índice é perto de zero mesmo com solo exposto."
+  ]
+ },
+ "imagens": [
+  {
+   "arquivo": "ndvi.png",
+   "titulo": "Vigor da vegetação (NDVI)",
+   "como_ler": "Verde escuro: vegetação vigorosa. Amarelo e vermelho: vegetação fraca ou solo exposto. Branco: nuvem ou sombra, descartadas. O contorno tracejado é a área analisada (o seu talhão, se você o desenhou; senão um círculo de cerca de 7 ha).",
+   "conclusao": "NDVI médio de 0.23 e irregularidade (desvio) de 0.14."
+  },
+  {
+   "arquivo": "ndmi.png",
+   "titulo": "Umidade da vegetação (NDMI)",
+   "como_ler": "Azul e verde-azulado: a vegetação tem mais água. Marrom: mais seca. Muda com a cultura e a fase, então vale comparar com o histórico da própria lavoura.",
+   "conclusao": "NDMI médio de -0.11: umidade da vegetação baixa (cortes em rules.yaml, premissa da equipe)."
+  },
+  {
+   "arquivo": "slope.png",
+   "titulo": "Declividade e direção da encosta",
+   "como_ler": "As cores mostram o declive em %. As setas mostram para onde a água escorre. Quanto mais escuro, mais inclinado.",
+   "conclusao": "Declividade média de 6.2% (máxima 11.0%), com a encosta voltada para sul. Pela classificação da Embrapa o relevo é suave ondulado."
+  },
+  {
+   "arquivo": "tpi.png",
+   "titulo": "Posição no relevo: baixadas e topos",
+   "como_ler": "Azul: baixada, onde o ar frio e a água se acumulam. Vermelho: topo. As bordas da imagem ficam em branco porque o cálculo precisa de vizinhança.",
+   "conclusao": "A baixada mais funda da área está 2.6 m abaixo da vizinhança. Isso pode deixar o ponto mais baixo até 0.5 °C mais frio que a previsão do ponto (hipótese em validação)."
+  },
+  {
+   "arquivo": "zonas.png",
+   "titulo": "Zonas de manejo",
+   "como_ler": "Cada cor é uma parte da área com comportamento parecido (vigor, declive, posição no relevo e umidade). Vermelho é a zona mais fraca. Serve para saber onde olhar primeiro.",
+   "conclusao": "Zona 1 (fraca): 43% da área, NDVI 0.14. Zona 2 (media): 26% da área, NDVI 0.15. Zona 3 (forte): 31% da área, NDVI 0.42."
+  },
+  {
+   "arquivo": "anomalia.png",
+   "titulo": "Onde a lavoura está mais fraca que o resto",
+   "como_ler": "Cada pixel mostra quantos desvios ele está do NDVI médio da cena. Vermelho: bem abaixo. O contorno preto marca o que contamos como área fraca (mais de 1 desvio abaixo).",
+   "conclusao": "0% da área está abaixo do limite."
+  },
+  {
+   "arquivo": "erosao.png",
+   "titulo": "Risco relativo de erosão",
+   "como_ler": "Combina declividade, chuva, cobertura da vegetação e tipo de solo. É um índice relativo de 0 a 1, não é perda de solo em toneladas por hectare.",
+   "conclusao": "Índice médio de 0.27: risco medio. Em terreno plano o índice é perto de zero mesmo com solo exposto."
+  },
+  {
+   "arquivo": "fatores.png",
+   "titulo": "Por que esta nota",
+   "como_ler": "Cada linha é um fator. A barra cinza é a faixa tolerada pela cultura, a verde é a faixa ideal e o triângulo é o valor da sua área. Quanto mais longe do verde, menor a nota do fator.",
+   "conclusao": "A nota final é a média ponderada das notas dos fatores. Se algum fator zera, a nota máxima é 40."
+  },
+  {
+   "arquivo": "clima.png",
+   "titulo": "Clima das próximas 72 horas",
+   "como_ler": "As faixas coloridas mostram as janelas que o BALK escolheu. A linha azul tracejada é o limite de geada. A faixa verde no vento é o intervalo bom para pulverizar.",
+   "conclusao": "As janelas só aparecem onde temperatura, vento, umidade e chuva ficam dentro dos limites ao mesmo tempo."
+  },
+  {
+   "arquivo": "modelo.png",
+   "titulo": "Como o BALK chegou a esta conclusão",
+   "como_ler": "Leia da esquerda para a direita: dados, camadas, relações e regras.",
+   "conclusao": "As regras são do arquivo rules.yaml e crops.yaml, com a fonte de cada número. O modelo de linguagem não decide nada."
+  }
+ ],
+ "limites": [
+  "Esta é uma estimativa orientativa a partir de dados de satélite e clima. Não substitui um engenheiro agrônomo e não receita produto nem dose.",
+  "A resolução do satélite é de 10 m: lavouras pequenas misturam áreas vizinhas, e a área analisada (círculo de cerca de 7 ha) pode ser maior que a sua.",
+  "O satélite não é em tempo real: passa a cada poucos dias e nuvem esconde a lavoura. A data da cena está na tabela de dados.",
+  "Argila e pH vêm de um mapa de 250 m (estimativa). Uma análise de solo da sua lavoura é melhor.",
+  "As regras partem de referências públicas (Embrapa, MAPA, FAO) e estão em revisão por agrônomos. Onde a tabela diz 'premissa da equipe', não encontramos fonte.",
+  "A previsão do tempo erra mais quanto mais distante. Cada alerta traz um nível de confiança."
+ ],
+ "atribuicoes": [
+  "Dados meteorológicos: Open-Meteo.com (CC BY 4.0). O plano gratuito é só para uso não comercial; uso comercial exige assinatura.",
+  "Imagens: contém dados modificados do Copernicus Sentinel-2 (ESA), via AWS Earth Search (Element 84).",
+  "Relevo: Copernicus DEM GLO-30 (ESA).",
+  "Solo: SoilGrids (ISRIC, CC BY 4.0), estimativa modelada de 250 m, não é laudo.",
+  "Rotas: OSRM / OpenStreetMap contributors (servidor de demonstração)."
+ ],
+ "area_ha": 16.32,
+ "chuva_mes_mm": 128.16666666666666,
+ "poligono": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     -51.1761,
+     -23.1983
+    ],
+    [
+     -51.1711,
+     -23.1983
+    ],
+    [
+     -51.1711,
+     -23.2012
+    ],
+    [
+     -51.1761,
+     -23.2012
+    ],
+    [
+     -51.1761,
+     -23.1983
+    ]
+   ]
+  ]
+ },
+ "talhao": {
+  "nome": "Área de exemplo",
+  "area_ha": 16.44
+ }
+}

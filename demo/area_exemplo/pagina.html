@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Exemplo do BALK: análise real de uma área de soja</title>
+  <meta name="description" content="Análise pronta de um campo experimental em Londrina (PR): satélite, solo, chuva, desnível, nota da soja e a mensagem enviada.">
+  <link rel="stylesheet" href="/app/css/site.css">
+  <link rel="shortcut icon" href="/app/assets/favicon.png" type="image/x-icon">
+</head>
+
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topo">
+    <div class="wrap">
+      <a class="logo" href="/" aria-label="BALK, voltar ao início"><svg width="134" height="58" viewBox="0 0 134 58" role="img" aria-label="BALK"><text x="8" y="36" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="40" font-weight="400" letter-spacing="3" class="logo-t">BALK</text> <rect x="2" y="41" width="3" height="12" fill="#FFDF00" /> <rect x="8" y="44" width="50" height="3" fill="#009C3B" /> <circle cx="66" cy="45.5" r="4.5" fill="#FFDF00" stroke="#009C3B" stroke-width="2" /> <rect x="74" y="44" width="50" height="3" fill="#FFDF00" /> <rect x="127" y="41" width="3" height="12" fill="#009C3B" /> </svg></a>
+      <nav aria-label="Páginas"><a href="/">Início</a> <a href="/app/exemplo.html" aria-current="page">Exemplo</a> <a href="/app/teste.html">Começar o teste</a> <a href="/app/tutorial.html">Tutorial</a> <a href="/app/meus.html">Minha área</a></nav>
+    </div>
+  </header>
+  <main class="wrap" id="conteudo">
+    <p class="eyebrow">Exemplo pronto</p>
+    <h1>Uma análise real do BALK, do satélite à mensagem</h1>
+    <p>Veja o que o BALK responde para um talhão de @@AREA@@ hectares no @@LUGAR@@. Não é preciso entrar nem escolher um lugar no
+      mapa.</p>
+
+    <h2>A mensagem que chega no Telegram</h2>
+    <p>Ela vem em palavras simples, sem números. "Maria" é um nome inventado.</p>
+    <div class="msg">@@MENSAGEM@@</div>
+    <p class="barra"><a class="btn" href="/app/teste.html">Testar com esta área</a>
+      <a class="btn sec" href="/app/exemplo/relatorio.html">Abrir a análise aprofundada</a></p>
+
+    <h2>A análise aprofundada</h2>
+    <p>Quem quer saber mais encontra aqui os números que o BALK usou.</p>
+    <div class="rolagem">
+      <table class="empilha">
+        <thead><tr><th>O que o BALK olhou</th><th>O que encontrou</th><th>Fonte</th></tr></thead>
+        <tbody>
+@@LINHAS@@
+        </tbody>
+      </table>
+    </div>
+    <p class="suave">Análise feita em @@GERADO@@. São dados reais, guardados no site para abrir na hora. No teste, a previsão do tempo é
+      buscada de novo.</p>
+
+    <h2>Por que a nota da soja foi @@NOTA@@</h2>
+    <p>Cada fator recebe uma nota de 0 a 1 e tem um peso. O que mais limitou aqui foi: @@LIMITANTE@@.</p>
+    <div class="rolagem">
+      <table class="empilha">
+        <thead><tr><th>Fator</th><th>Valor na área</th><th>Faixa ideal</th><th>Nota do fator</th><th>Peso</th></tr></thead>
+        <tbody>
+@@FATORES@@
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Mapas da área</h2>
+    <div class="grid mapas">
+      <figure><img src="/app/exemplo/img/ndvi.png" width="900" height="700" loading="lazy" alt="Mapa de vigor da vegetação na área de exemplo">
+        <figcaption>Vigor da vegetação, visto pelo satélite em @@CENA@@.</figcaption></figure>
+      <figure><img src="/app/exemplo/img/slope.png" width="900" height="700" loading="lazy" alt="Mapa de declividade na área de exemplo">
+        <figcaption>Desnível do terreno: @@DECLIVE@@ em média.</figcaption></figure>
+    </div>
+
+    <h2>Sobre a área de exemplo</h2>
+    <ul>
+      <li><strong>Lugar:</strong> @@LUGAR@@.</li>
+      <li><strong>Latitude e longitude:</strong> @@LAT@@, @@LON@@.</li>
+      <li><strong>Por que ela:</strong> @@PORQUE@@</li>
+      <li><strong>Atenção:</strong> @@AVISO@@</li>
+    </ul>
+    <p><a class="btn" href="/app/teste.html">Testar com esta área</a></p>
+    <p class="aviso">O BALK orienta, não prescreve: não indica produto nem dose e não substitui um engenheiro agrônomo.</p>
+  </main>
+
+  <footer class="rodape">BALK · Hack Brasil 2026 · protótipo de demonstração ·
+    <a href="/app/termos.html">Termos de uso</a> · <a href="/app/privacidade.html">Privacidade</a></footer>
+</body>
+
+</html>

@@ -134,7 +134,7 @@ def require_session(request: Request) -> dict:
     token = request.cookies.get(COOKIE, "")
     s = db_site.get_session(token)
     if s is None:
-        raise HTTPException(401, "Entre de novo pelo seu número de WhatsApp.")
+        raise HTTPException(401, "Sua sessão terminou. Entre de novo ou comece um teste.")
     if request.method not in ("GET", "HEAD", "OPTIONS") and not same_origin(request):
         raise HTTPException(403, "Origem não permitida.")
     if db.get_producer(s["producer_id"]) is None:

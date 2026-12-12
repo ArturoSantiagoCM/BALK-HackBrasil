@@ -56,7 +56,7 @@ def test_satelite_fora_do_ar_vira_sem_imagem_e_so_ha_clima(monkeypatch):
     res = analyze_producer(p.id, full=True, now=NOW)
     assert res["sem_imagem"] is True and res["stats"] is None and res["ranking"] == []
     rel = next(m for m in res["messages"] if m["kind"] == "report")
-    assert "imagem de satélite recente e boa" in rel["text"] and "Mapa" not in rel["text"] and rel["media_url"] is None
+    assert "não consegui uma foto boa" in rel["text"] and "Mapa" not in rel["text"] and rel["media_url"] is None
     assert all(a["type"] != "estresse" for a in res["alerts"])  # sem satélite, nada de alerta de vigor
 
 
@@ -71,7 +71,7 @@ def test_imagem_muito_velha_e_descartada_e_a_velhinha_ganha_aviso(monkeypatch):
     monkeypatch.setattr("app.service.analyze", lambda *a, **k: stats2)
     res = analyze_producer(p.id, full=True, now=NOW)
     assert res["sem_imagem"] is False
-    assert "40 dias atrás" in next(m for m in res["messages"] if m["kind"] == "report")["text"]
+    assert "não é recente" in next(m for m in res["messages"] if m["kind"] == "report")["text"]
 
 
 def test_ciclo_diario_pula_quem_falha_e_nao_gera_alerta_sem_dado(monkeypatch):

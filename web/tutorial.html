@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tutorial do BALK: primeiro teste e uso no Telegram</title>
+  <meta name="description" content="Passo a passo para usar o BALK no Telegram: área de exemplo, latitude e longitude ou desenho no mapa.">
+  <link rel="stylesheet" href="/app/css/site.css">
+  <link rel="shortcut icon" href="/app/assets/favicon.png" type="image/x-icon">
+</head>
+
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topo">
+    <div class="wrap">
+      <a class="logo" href="/" aria-label="BALK, voltar ao início"><svg width="134" height="58" viewBox="0 0 134 58" role="img" aria-label="BALK"><text x="8" y="36" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="40" font-weight="400" letter-spacing="3" class="logo-t">BALK</text> <rect x="2" y="41" width="3" height="12" fill="#FFDF00" /> <rect x="8" y="44" width="50" height="3" fill="#009C3B" /> <circle cx="66" cy="45.5" r="4.5" fill="#FFDF00" stroke="#009C3B" stroke-width="2" /> <rect x="74" y="44" width="50" height="3" fill="#FFDF00" /> <rect x="127" y="41" width="3" height="12" fill="#009C3B" /> </svg></a>
+      <nav aria-label="Páginas"><a href="/">Início</a> <a href="/app/exemplo.html">Exemplo</a> <a href="/app/teste.html">Começar o teste</a> <a href="/app/tutorial.html" aria-current="page">Tutorial</a> <a href="/app/meus.html">Minha área</a></nav>
+    </div>
+  </header>
+  <main class="wrap" id="conteudo">
+    <p class="eyebrow">Passo 2 de 3</p>
+    <h1>Tutorial: use o BALK em 5 minutos</h1>
+    <p>Primeiro você faz um teste aqui no site, com uma área pronta. Depois continua no Telegram, que é onde o BALK funciona
+      hoje.</p>
+
+    <section class="card destaque" id="primeiro-teste" aria-labelledby="pt-t">
+      <h2 id="pt-t">1. Faça o primeiro teste aqui</h2>
+      <p>A área de exemplo é um campo experimental da Embrapa Soja, em Londrina (PR), com 16,4 hectares. O BALK já tem os
+        dados de satélite, solo, chuva e desnível dela.</p>
+      <div id="semSessao">
+        <p>Falta entrar no teste. É um clique, sem telefone e sem senha.</p>
+        <form method="post" action="/teste/entrar">
+          <button class="btn" type="submit">Começar o teste grátis</button>
+        </form>
+      </div>
+      <div id="comSessao" class="escondido">
+        <p><button class="btn" id="btnExemplo" type="button">Analisar a área de exemplo</button></p>
+        <p class="suave">A resposta aparece em <a href="#conversa">Conversa com o BALK</a>, nesta página.</p>
+      </div>
+      <div id="contaReal" class="escondido aviso">Você entrou com a sua conta de produtor. A conversa dela é no Telegram, e os seus
+        talhões estão em <a href="/app/meus.html">Minha área</a>.</div>
+      <p class="suave">Quer só ler? <a href="/app/exemplo.html">Veja o resultado pronto desta área</a>.</p>
+    </section>
+
+    <section class="card destaque" id="telegram" aria-labelledby="tg-t">
+      <h2 id="tg-t">2. Abra o Telegram e mande "Oi"</h2>
+      <p><a class="btn" id="linkTelegram" href="https://t.me/BALK_demo_bot?start=teste" rel="noopener">Abrir o BALK no Telegram</a></p>
+      <ol>
+        <li>O bot se chama <strong id="nomeBot">@BALK_demo_bot</strong>. Toque em <strong>Iniciar</strong> (ou <strong>Start</strong>).
+          A primeira análise já chega sozinha.</li>
+        <li>Mande a mensagem <kbd>Oi</kbd>. O BALK olha os dados de novo, na hora, e responde com a recomendação.</li>
+        <li id="dicaSim">Se o BALK perguntar se pode olhar o seu local, responda <kbd>SIM</kbd>.</li>
+      </ol>
+      <p class="suave">Não tem Telegram neste aparelho? Mande <kbd>Oi</kbd> na <a href="#conversa">conversa desta página</a>. O robô e
+        a análise são os mesmos.</p>
+    </section>
+
+    <section class="card" id="local" aria-labelledby="lo-t">
+      <h2 id="lo-t">3. Escolha a sua lavoura</h2>
+      <p>Depois da primeira análise, mande uma destas mensagens para olhar outro lugar.</p>
+      <div class="rolagem">
+        <table class="empilha">
+          <thead>
+            <tr><th>Jeito</th><th>O que escrever</th><th>O que acontece</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-r="Jeito"><strong>Área de exemplo</strong></td><td data-r="O que escrever"><kbd>EXEMPLO</kbd></td>
+              <td data-r="O que acontece">A análise começa na hora, sem mais perguntas.</td></tr>
+            <tr><td data-r="Jeito"><strong>Latitude e longitude</strong></td><td data-r="O que escrever"><kbd>-23.1998, -51.1736</kbd></td>
+              <td data-r="O que acontece">O BALK analisa 7 hectares em volta do ponto. Use ponto nos decimais e o sinal de menos.</td></tr>
+            <tr><td data-r="Jeito"><strong>Desenho no mapa</strong></td><td data-r="O que escrever"><kbd>MAPA</kbd></td>
+              <td data-r="O que acontece">O BALK manda um link. Nele você desenha o talhão e salva. O link abre uma vez e vale 30 minutos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="suave">No celular, você também pode mandar a localização pelo clipe de anexos do Telegram.</p>
+    </section>
+
+    <section class="card" id="perguntas" aria-labelledby="pe-t">
+      <h2 id="pe-t">4. Responda a cultura e a data do plantio</h2>
+      <p>O BALK só pergunta isso na primeira vez que você informa latitude e longitude. Com a área de exemplo, pule este passo.</p>
+      <ul>
+        <li>Cultura: <kbd>soja</kbd>, <kbd>milho</kbd>, <kbd>café</kbd>, <kbd>feijão</kbd>, <kbd>hortaliça</kbd> ou <kbd>não sei</kbd>.</li>
+        <li>Data do plantio: <kbd>15/10</kbd> ou <kbd>não sei</kbd>.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="resultado" aria-labelledby="re-t">
+      <h2 id="re-t">5. Leia a resposta</h2>
+      <p>A mensagem chama você pelo nome e diz, em palavras simples, como está a lavoura e o que fazer. Ela é parecida com esta:</p>
+      <div class="msg">Olá, Maria!
+Eu olhei a lavoura de exemplo pelo satélite, junto com o clima e a terra.
+Boa notícia: esse lugar é bom para a soja.
+O que eu recomendo: nessa época costuma chover mais do que a soja gosta. Cuide para a água não ficar parada na terra.
+Na dúvida, fale com um engenheiro agrônomo.
+
+Caso queira ver a análise aprofundada entre nesse link abaixo:
+(link)</div>
+      <p>O link abre a análise aprofundada, com os mapas, os números e as fontes. A área de exemplo responde em até 1 minuto. Outros
+        locais levam de 1 a 2 minutos, porque o BALK busca as fotos do satélite na hora.</p>
+      <p>Escreva <kbd>AJUDA</kbd> para ver tudo que o BALK entende, <kbd>SEMANAL</kbd> para receber menos mensagens ou
+        <kbd>SAIR</kbd> para parar.</p>
+    </section>
+
+    <section class="card" id="conversa" aria-labelledby="co-t">
+      <h2 id="co-t">Conversa com o BALK</h2>
+      <p id="conversaVazia">Entre no teste, no passo 1, para conversar por aqui.</p>
+      <div id="conversaAtiva" class="escondido">
+        <p class="suave">É a mesma conversa do Telegram. Escreva <kbd>Oi</kbd> ou use os botões.</p>
+        <div id="mensagens" class="conversa" role="log" aria-live="polite" aria-label="Mensagens"></div>
+        <p id="situacao" class="suave" role="status"></p>
+        <div id="respostas" class="barra" role="group" aria-label="Respostas prontas"></div>
+        <form id="formMsg">
+          <label for="texto">Mensagem para o BALK</label>
+          <div class="busca">
+            <input id="texto" type="text" maxlength="300" autocomplete="off" placeholder="Ex.: Oi">
+            <button class="btn" id="btnEnviar" type="submit">Enviar</button>
+          </div>
+        </form>
+        <p id="erroMsg" class="erro escondido" role="alert"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">BALK · Hack Brasil 2026 · protótipo de demonstração ·
+    <a href="/app/termos.html">Termos de uso</a> · <a href="/app/privacidade.html">Privacidade</a></footer>
+  <script type="module" src="/app/js/tutorial.js"></script>
+</body>
+
+</html>

@@ -9,8 +9,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Optional
 
-from app import config, db, schedule
+from app import config, db, schedule, security
 from app.data.geocode import geocode
+from app.message import simples
 from app.models import Producer
 
 CONSENT = config.consent()["texto_pt"]  # textos e versão em consent.yaml (v0 provisório)
@@ -20,8 +21,30 @@ SUCCESSOR_ONLY_READS = "Só o produtor altera dados. Você pode pedir HISTORICO 
 SUCCESSOR_OK = "Pronto, você vai receber os avisos desta propriedade. Responda HISTORICO para ver o que já foi enviado."
 SUCCESSOR_ASKED = "Enviei o convite. Quando a pessoa responder SIM, ela passa a receber os avisos."
 SUCCESSOR_BAD = "Não entendi o número. Escreva assim: SUCESSOR 5565999990000 (com DDD)."
-ASK_LOCAL = "Obrigado! Envie o pin de localização da sua lavoura (ou escreva lat,lon, ou o nome do município)."
-ASK_LOCAL_AGAIN = "Não consegui entender o local. Envie o pin de localização, lat,lon (ex.: -12.54,-55.72) ou o município."
+ASK_LOCAL = ("Onde fica a lavoura? Escolha um jeito:\n"
+             "• EXEMPLO: usa uma área pronta, boa para o primeiro teste.\n"
+             "• Latitude e longitude: escreva assim: -23.1998, -51.1736\n"
+             "• MAPA: mando um link para desenhar o talhão no mapa.\n"
+             "Também vale enviar o pin de localização ou o nome do município.")
+ASK_LOCAL_AGAIN = ("Não consegui entender o local. Responda EXEMPLO para usar a área pronta, MAPA para desenhar, "
+                   "ou escreva latitude e longitude (ex.: -12.54, -55.72). Também vale o pin ou o município.")
+TEST_HELLO = "Olá! Mande Oi e eu olho agora uma lavoura de exemplo para você."
+EXAMPLE_OK = "Vou olhar agora uma lavoura de exemplo: {cultura}, no {lugar}. Já mando a resposta."
+HELLO_FIRST = "Eu sou o BALK e ajudo a cuidar da lavoura. " + EXAMPLE_OK
+HELLO_AGAIN = "Que bom falar com você. Vou olhar a sua lavoura agora e já mando a resposta."
+NEW_ACCOUNT = "Para receber avisos da sua lavoura todo dia, crie a sua conta aqui: {url}"
+EXAMPLE_HAS_PLOTS = "Você já tem talhões cadastrados, então não misturei a área de exemplo com eles. Responda MAPA para ver ou ajustar os seus."
+TEST_HELP = ("O que você pode escrever nesta conversa:\n"
+             "• EXEMPLO: analisa a área pronta.\n"
+             "• Latitude e longitude (ex.: -23.1998, -51.1736): analisa esse ponto.\n"
+             "• MAPA: manda o link para desenhar um talhão.\n"
+             "• HISTORICO: lista os avisos já enviados.\n"
+             "• DIARIO, SEMANAL, MENSAL ou PAUSAR: muda a frequência das análises.\n"
+             "• SAIR: para tudo.")
+TEST_CONSENT = ("Quer que eu olhe outro lugar, como a sua lavoura? Esta é uma conta de teste: não peço telefone nem senha. Uso só o seu "
+                "primeiro nome e o local que você escolher, e apago tudo em 7 dias. Responda SIM para aceitar ou SAIR para parar.")
+TEST_NO_INVITE = "Na conta de teste não dá para convidar outra pessoa. Para isso, crie a sua conta no site."
+NEW_POINT = "Recebi o local. Vou olhar essa área agora. Pode demorar um ou dois minutos, porque eu busco as fotos do satélite."
 ASK_CROP = "Qual cultura você planta? Responda: soja, milho, café, feijão, hortaliça ou 'não sei'."
 ASK_CROP_AGAIN = "Não reconheci a cultura. Responda: soja, milho, café, feijão, hortaliça ou 'não sei'."
 ASK_DATE = "Quando plantou? Envie a data (dd/mm ou AAAA-MM-DD) ou 'não sei'."
@@ -168,6 +191,12 @@ def _active_reply(p: Producer, t: str, raw: str = "") -> Reply:
         return Reply(HELP_ESCALATE, producer_id=p.id)
     if t.startswith("historico"):
         return Reply(f"{HIST_LABEL}: {_history_link(p.id)}", producer_id=p.id)
+    if db.is_test_phone(p.phone) and t.startswith("sucessor"):
+        return Reply(TEST_NO_INVITE, producer_id=p.id)
+    if t in OI:
+        return _hello(p)
+    if db.is_test_phone(p.phone) and t in ("ajuda", "menu", "ajuda?"):
+        return Reply(TEST_HELP, producer_id=p.id)
     if t.startswith("sucessor"):  # "SUCESSOR 5565999990000": convida o segundo contato (ele precisa aceitar por conta própria)
         digits = "".join(c for c in raw if c.isdigit())
         phone = db.typed_phone(digits)  # número digitado: ganha o 55 se veio só com DDD
@@ -182,7 +211,48 @@ def _active_reply(p: Producer, t: str, raw: str = "") -> Reply:
         return Reply(map_reply(p), producer_id=p.id)
     if t.startswith("produtividade"):
         return _yield_reply(p, raw)
-    return Reply(IDLE, producer_id=p.id)
+    return Reply(TEST_HELP if db.is_test_phone(p.phone) else IDLE, producer_id=p.id)
+
+
+OI = {"oi", "oi!", "ola", "ola!", "oie", "oi balk", "ola balk", "bom dia", "boa tarde", "boa noite"}
+_hello_limiter = security.RateLimiter(12, 86400)  # por pessoa: cada "Oi" refaz a análise, que consulta fontes externas
+
+
+def _hello(p: Producer) -> Reply:
+    """"Oi" de quem já tem lavoura cadastrada: a análise sai na hora."""
+    if not _hello_limiter.check(p.phone):
+        return Reply(TEST_HELP if db.is_test_phone(p.phone) else IDLE, producer_id=p.id)
+    return Reply(simples.saudar(HELLO_AGAIN, p.name), became_active=True, producer_id=p.id)
+
+
+def _first_example(p: Producer) -> Reply:
+    """Primeira interação do teste pelo Telegram: a análise da área de exemplo já sai, antes de qualquer pergunta. A área é
+    pública e nada da pessoa é usado, por isso vem antes do aceite; o aceite é pedido logo depois (webhooks)."""
+    from app import exemplo
+    if not _hello_limiter.check(p.phone):
+        return Reply(TEST_CONSENT, producer_id=p.id)
+    exemplo.aplicar(p.id, aceitou=False)
+    a = exemplo.area()
+    return Reply(simples.saudar(HELLO_FIRST.format(cultura=a["cultura"], lugar=a["lugar"]), p.name), became_active=True, producer_id=p.id)
+
+
+def _use_example(p: Producer) -> Reply:
+    """EXEMPLO: cadastra a área pronta e já pede a análise. Quem tem talhões de verdade não os mistura com o exemplo."""
+    from app import exemplo
+    if db.is_test_phone(p.phone):
+        _clear_plots(p)
+    elif any(x["geojson"] != exemplo.area()["geometry"] for x in db.list_plots(p.id)):
+        return Reply(EXAMPLE_HAS_PLOTS, producer_id=p.id)
+    exemplo.aplicar(p.id)
+    a = exemplo.area()
+    return Reply(simples.saudar(EXAMPLE_OK.format(cultura=a["cultura"], lugar=a["lugar"]), p.name),
+                 became_active=True, producer_id=p.id)
+
+
+def _clear_plots(p: Producer) -> None:
+    """Só na conta de teste: escolher outro local troca o talhão anterior (um local por vez, uma análise por vez)."""
+    for x in db.list_plots(p.id):
+        db.delete_plot(x["id"], p.id)
 
 
 MAP_LABEL = "Abra o mapa para desenhar ou ajustar seus talhões (o link vale por 30 minutos e só abre uma vez)"
@@ -260,7 +330,16 @@ def handle_message(phone: str, text: str, channel: str = "whatsapp", location: O
         return Reply(BYE, producer_id=p.id if p else None)
     if p is None or p.state == "SAIU":
         p = _start(phone, channel, source)
-        return Reply(CONSENT, producer_id=p.id)
+        return Reply(_consent_text(phone), producer_id=p.id)
+
+    if db.is_test_phone(phone) and t == "criar conta":
+        return Reply(NEW_ACCOUNT.format(url=f"{config.public_base_url()}/app/cadastro.html"), producer_id=p.id)
+
+    from app import exemplo
+    if p.consent and p.state in ("AGUARDA_TALHAO", "PEDE_LOCAL", "ATIVO") and exemplo.eh_pedido(t):
+        return _use_example(p)
+    if p.state == "AGUARDA_TALHAO" and (location or _parse_latlon(text)):  # preferiu dizer o ponto em vez de desenhar
+        p = db.update_producer(p.id, state="PEDE_LOCAL")
 
     if p.state == "AGUARDA_TALHAO":  # verificou o número no site e ainda não desenhou a lavoura
         return Reply(map_reply(p, waiting=True), producer_id=p.id)
@@ -276,10 +355,18 @@ def handle_message(phone: str, text: str, channel: str = "whatsapp", location: O
         if t == "sim":
             db.update_producer(p.id, consent=True, state="PEDE_LOCAL")
             grant(phone, p.id, channel)
-            return Reply(ASK_LOCAL, producer_id=p.id)
-        return Reply(CONSENT, producer_id=p.id)
+            return Reply("Obrigado! " + ASK_LOCAL, producer_id=p.id)
+        if db.is_test_phone(phone) and (t in OI or exemplo.eh_pedido(t)):
+            return _first_example(p)
+        return Reply(_consent_text(phone), producer_id=p.id)
 
     if p.state == "PEDE_LOCAL":
+        if t in OI and db.is_test_phone(phone):  # primeira interação do teste: já sai com a análise, sem perguntas
+            return _use_example(p)
+        if t.startswith("mapa"):  # ao salvar o primeiro talhão no mapa, o site conclui o cadastro
+            return Reply(map_reply(p, waiting=True), producer_id=p.id)
+        if t in ("oi", "ola", "ajuda", "menu"):
+            return Reply(ASK_LOCAL, producer_id=p.id)
         pos, precision = location or _parse_latlon(text), "ponto"
         if pos is None and text.strip():
             pos, precision = geocode(text.strip()), "municipio"
@@ -309,6 +396,15 @@ def handle_message(phone: str, text: str, channel: str = "whatsapp", location: O
         db.update_producer(p.id, planting_date=planting, state="ATIVO")
         return Reply(DONE_MUNI if p.location_precision == "municipio" else DONE, became_active=True, producer_id=p.id)
 
+    if p.state == "ATIVO" and not location and (db.is_test_phone(p.phone) or not db.list_plots(p.id)):
+        location = _parse_latlon(text)  # latitude e longitude escritas valem como o pin
+        if location and not valid_coords(*location):
+            return Reply(ASK_LOCAL_AGAIN, producer_id=p.id)
+    if p.state == "ATIVO" and location and valid_coords(*location) and db.is_test_phone(p.phone):
+        _clear_plots(p)
+        db.update_producer(p.id, lat=location[0], lon=location[1], location_precision="ponto")
+        return Reply(NEW_POINT, became_active=True, producer_id=p.id)
+
     if p.state == "ATIVO" and location and valid_coords(*location):
         # quem se cadastrou pelo município (ou mudou de área) manda o pin depois: passa a ter a análise da lavoura,
         # que sai na hora como a primeira (became_active)
@@ -316,6 +412,25 @@ def handle_message(phone: str, text: str, channel: str = "whatsapp", location: O
         return Reply(PIN_OK, became_active=True, producer_id=p.id)
 
     return _active_reply(p, t, text)
+
+
+def _consent_text(phone: str) -> str:
+    return TEST_CONSENT if db.is_test_phone(phone) else CONSENT
+
+
+def quick_replies(p: Producer) -> list[list[str]]:
+    """Botões de resposta que fazem sentido agora. Cada botão só escreve o próprio texto: digitar dá no mesmo."""
+    if p.state == "INICIO":
+        return [["OI"], ["SIM", "SAIR"], ["CRIAR CONTA"]] if db.is_test_phone(p.phone) else [["SIM", "SAIR"]]
+    if p.state in ("PEDE_LOCAL", "AGUARDA_TALHAO"):
+        return [["OI"], ["EXEMPLO", "MAPA"]] if db.is_test_phone(p.phone) else [["EXEMPLO", "MAPA"]]
+    if p.state == "PEDE_CULTURA":
+        return [["Soja", "Milho", "Café"], ["Feijão", "Hortaliça", "Não sei"]]
+    if p.state == "PEDE_PLANTIO":
+        return [["Não sei"]]
+    if p.state == "ATIVO" and db.is_test_phone(p.phone):
+        return [["OI"], ["EXEMPLO", "MAPA"], ["AJUDA", "CRIAR CONTA"]]
+    return []
 
 
 def optin_text(origin: str, sms: bool = False) -> str:

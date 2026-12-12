@@ -1,0 +1,104 @@
+{
+ "nome": "Área de exemplo",
+ "lugar": "campo experimental da Embrapa Soja, em Londrina (PR)",
+ "lat": -23.19975,
+ "lon": -51.1736,
+ "cultura": "soja",
+ "plantio": "2026-10-15",
+ "area_ha": 16.44,
+ "porque": "A Embrapa é uma empresa pública federal. O BALK usa só dados abertos de satélite, clima, solo e relevo: ninguém entra no campo e não há dado pessoal nem produtor envolvido.",
+ "aviso": "A cultura e a data de plantio são hipóteses do exemplo. A Embrapa não participa do BALK nem endossa o projeto.",
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     -51.1761,
+     -23.1983
+    ],
+    [
+     -51.1711,
+     -23.1983
+    ],
+    [
+     -51.1711,
+     -23.2012
+    ],
+    [
+     -51.1761,
+     -23.2012
+    ],
+    [
+     -51.1761,
+     -23.1983
+    ]
+   ]
+  ]
+ },
+ "clima_mensal": {
+  "monthly": {
+   "1": {
+    "temp": 24.3,
+    "rain": 197.0,
+    "frost_days": 0.0
+   },
+   "2": {
+    "temp": 24.7,
+    "rain": 183.8,
+    "frost_days": 0.0
+   },
+   "3": {
+    "temp": 24.9,
+    "rain": 144.8,
+    "frost_days": 0.0
+   },
+   "4": {
+    "temp": 22.6,
+    "rain": 109.8,
+    "frost_days": 0.0
+   },
+   "5": {
+    "temp": 19.5,
+    "rain": 78.0,
+    "frost_days": 0.0
+   },
+   "6": {
+    "temp": 18.0,
+    "rain": 100.3,
+    "frost_days": 0.0
+   },
+   "7": {
+    "temp": 18.6,
+    "rain": 38.8,
+    "frost_days": 0.0
+   },
+   "8": {
+    "temp": 20.1,
+    "rain": 59.7,
+    "frost_days": 0.0
+   },
+   "9": {
+    "temp": 22.3,
+    "rain": 119.2,
+    "frost_days": 0.0
+   },
+   "10": {
+    "temp": 22.6,
+    "rain": 192.3,
+    "frost_days": 0.0
+   },
+   "11": {
+    "temp": 23.6,
+    "rain": 155.7,
+    "frost_days": 0.0
+   },
+   "12": {
+    "temp": 24.6,
+    "rain": 158.6,
+    "frost_days": 0.0
+   }
+  },
+  "years": 5,
+  "source": "open-meteo-archive"
+ }
+}

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>BALK: desenhe seus talhões</title>
 <link rel="icon" href="/app/assets/favicon.png" type="image/png">
@@ -15,12 +15,30 @@
 <body class="mapa-pg">
 <header class="topo"><div class="wrap">
   <a class="logo" href="/" title="Voltar ao início"><svg width="134" height="58" viewBox="0 0 134 58" role="img" aria-label="BALK"><text x="8" y="36" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="40" font-weight="400" letter-spacing="3" class="logo-t">BALK</text><rect x="2" y="41" width="3" height="12" fill="#FFDF00"/><rect x="8" y="44" width="50" height="3" fill="#009C3B"/><circle cx="66" cy="45.5" r="4.5" fill="#FFDF00" stroke="#009C3B" stroke-width="2"/><rect x="74" y="44" width="50" height="3" fill="#FFDF00"/><rect x="127" y="41" width="3" height="12" fill="#009C3B"/></svg></a>
-  <nav><a href="/app/meus.html">Minha área</a> <a href="/app/historico.html">Histórico</a></nav>
+  <nav aria-label="Páginas"><a href="/app/tutorial.html">Tutorial</a> <a href="/app/meus.html">Minha área</a> <a href="/app/historico.html">Histórico</a></nav>
 </div></header>
 
 <div class="mapa-corpo">
   <aside class="painel" aria-label="Seus talhões">
-    <h2>Seus talhões</h2>
+    <h1 class="painel-t">Escolha o local</h1>
+    <section class="card atalhos" aria-labelledby="at-t">
+      <h2 id="at-t">Sem desenhar</h2>
+      <p><button class="btn" id="btnAreaExemplo" type="button">Usar a área de exemplo</button></p>
+      <p class="suave">Campo público de pesquisa em Londrina (PR), com 16,4 hectares de soja.</p>
+      <form id="formCoord" novalidate>
+        <p><strong>Ou informe latitude e longitude</strong></p>
+        <div class="campos">
+          <div><label for="coordLat">Latitude</label><input id="coordLat" type="text" inputmode="text" autocomplete="off" placeholder="-23.1998"></div>
+          <div><label for="coordLon">Longitude</label><input id="coordLon" type="text" inputmode="text" autocomplete="off" placeholder="-51.1736"></div>
+          <div><label for="coordHa">Hectares</label><input id="coordHa" type="text" inputmode="decimal" autocomplete="off" value="7"></div>
+          <div><label for="coordCultura">Cultura</label><select id="coordCultura"><option value="">Não sei</option><option value="soja">Soja</option><option value="milho">Milho</option><option value="cafe">Café</option><option value="feijao">Feijão</option><option value="hortalica">Hortaliça</option></select></div>
+        </div>
+        <button class="btn sec" id="btnCoord" type="submit">Analisar este local</button>
+      </form>
+      <p id="erroAtalho" class="erro escondido" role="alert"></p>
+      <div id="okAtalho" class="ok escondido" role="status"><p id="okAtalhoTxt"></p><p id="okAtalhoLink"><a href="/app/tutorial.html#conversa">Ver a resposta na conversa</a></p></div>
+    </section>
+    <h2>Desenhar no mapa</h2>
     <p class="suave">1. Ache a sua lavoura (busca ou GPS). 2. Escolha <strong>como desenhar</strong> na barra de cima do mapa. 3. Ajuste o desenho se precisar e salve.</p>
 
     <div class="busca">
@@ -33,6 +51,7 @@
     </div>
     <p id="erroGeral" class="erro escondido" role="alert"></p>
 
+    <h3>Seus talhões</h3>
     <ul class="limpa" id="lista"></ul>
 
     <form id="form" class="card escondido" novalidate>
@@ -113,6 +132,7 @@
     <p class="dica" id="dica" role="status"></p>
   </div>
 </div>
+<script type="module" src="/app/js/mapa-atalhos.js"></script>
 <script type="module" src="/app/js/mapa.js"></script>
 </body>
 </html>

@@ -52,7 +52,10 @@ def test_mensagem_de_geada_por_relevo_nos_3_idiomas_e_no_sms():
     for lang in ("pt", "es", "en"):
         sep = "." if lang == "en" else ","  # número com vírgula em português e espanhol
         wa = render(a, "whatsapp", lang)
-        assert f"3{sep}8" in wa and f"2{sep}8" in wa and "None" not in wa
+        if lang == "pt":  # linguagem simples: sem números
+            assert "parte baixa do terreno" in wa and "Pode gear" in wa
+        else:
+            assert f"3{sep}8" in wa and f"2{sep}8" in wa and "None" not in wa
         sms = render(a, "sms", lang)
         assert len(sms) <= 160 and sms.isascii() and f"2{sep}8" in sms
 

@@ -171,8 +171,15 @@ class TelegramChannel:
         chat = db.telegram_chat(phone)
         if not chat:
             raise TelegramNotLinked("o número ainda não abriu o bot do BALK no Telegram")
-        res = self._api("sendMessage", {"chat_id": chat, "text": telegram_html(text[:3500]), "parse_mode": "HTML",
-                                         "link_preview_options": {"is_disabled": True}})
+        body = {"chat_id": chat, "text": telegram_html(text[:3500]), "parse_mode": "HTML",
+                "link_preview_options": {"is_disabled": True}}
+        from app.ingest.conversation import quick_replies
+        p = db.get_producer_by_phone(phone)
+        rows = quick_replies(p) if p else []
+        if rows:  # botões com as respostas possíveis: quem testa não precisa adivinhar o que escrever
+            body["reply_markup"] = {"keyboard": [[{"text": b} for b in row] for row in rows], "resize_keyboard": True,
+                                    "one_time_keyboard": True}
+        res = self._api("sendMessage", body)
         if media_url and media_url.startswith("https://"):  # o Telegram busca a imagem: precisa ser um endereço público
             try:
                 self._api("sendPhoto", {"chat_id": chat, "photo": media_url})
@@ -183,7 +190,7 @@ class TelegramChannel:
     def ask_contact(self, chat_id: str, text: str) -> None:
         """Botão "Compartilhar meu número": o Telegram não mostra o telefone ao bot sem isso."""
         self._api("sendMessage", {"chat_id": chat_id, "text": text, "reply_markup": {
-            "keyboard": [[{"text": "Compartilhar meu número", "request_contact": True}]],
+            "keyboard": [[{"text": "Testar sem número"}], [{"text": "Compartilhar meu número", "request_contact": True}]],
             "resize_keyboard": True, "one_time_keyboard": True}})
 
     def confirm_contact(self, chat_id: str, text: str) -> None:

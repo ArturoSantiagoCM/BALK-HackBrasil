@@ -15,13 +15,14 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 from app import db
+from app.message import simples
 
 log = logging.getLogger("balk.schedule")
 
 BRT = timezone(timedelta(hours=-3))  # o Brasil não tem horário de verão desde 2019
 FREQS = (1, 2, 7, 30)
 FREQ_NAME = {1: "todo dia", 2: "a cada 2 dias", 7: "uma vez por semana", 30: "uma vez por mês", 0: "pausada"}
-NEXT_IN = {1: "amanhã", 2: "em 2 dias", 7: "daqui a uma semana", 30: "daqui a um mês"}
+NEXT_IN = {1: "amanhã", 2: "depois de amanhã", 7: "daqui a uma semana", 30: "daqui a um mês"}
 NEXT_IN_SMS = {1: "amanha", 2: "em 2 dias", 7: "em 1 semana", 30: "em 1 mes"}
 SMS_MAX = 160
 
@@ -75,11 +76,10 @@ def freq_reply(every: int) -> str:
 
 
 def footer(every: int) -> str:
-    h = report_hour()
     if every == 1:
-        return (f"\n\nPróxima análise: amanhã, às {h}h. Prefere receber menos? Responda 2 DIAS, SEMANAL ou MENSAL "
-                "(ou PAUSAR para parar as análises).")
-    return f"\n\nPróxima análise: {NEXT_IN.get(every, f'em {every} dias')}, às {h}h. Para voltar a receber todo dia, responda DIARIO."
+        return ("Amanhã cedo eu mando notícias de novo. Se quiser receber menos, responda SEMANAL ou MENSAL. "
+                "Para parar, responda PAUSAR.")
+    return f"Eu mando notícias de novo {NEXT_IN.get(every, 'em alguns dias')}. Para receber todo dia, responda DIARIO."
 
 
 def sms_footer(every: int) -> str:
@@ -93,7 +93,9 @@ def add_footer(messages: list[dict], every: int) -> list[dict]:
     if not messages or every not in FREQS:
         return messages
     last = dict(messages[-1])
-    last["text"] = last["text"] + footer(every)
+    # antes do convite para o link, que fecha a mensagem
+    corpo, sep, link = last["text"].partition(f"\n\n{simples.LINK}")
+    last["text"] = f"{corpo}\n\n{footer(every)}{sep}{link}"
     if last.get("sms_text") and len(last["sms_text"]) + len(sms_footer(every)) <= SMS_MAX:
         last["sms_text"] = last["sms_text"] + sms_footer(every)
     return messages[:-1] + [last]
@@ -121,6 +123,8 @@ def run_periodic_reports(now: Optional[datetime] = None, errors: Optional[list] 
     today = now.date()
     sent = []
     for p in db.list_active():
+        if db.is_test_phone(p.phone) and not db.telegram_chat(p.phone):
+            continue  # conta de teste que ficou só no site: não há para onde enviar
         if not is_due(p.id, today):
             continue
         try:

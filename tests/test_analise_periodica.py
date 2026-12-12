@@ -30,7 +30,7 @@ def _ativo(phone="+5565999990700", channel="whatsapp", plots=1):
 
 def _relatorios(phone):
     alvo = db.norm_phone(phone)
-    return [m for m in OUTBOX if m["to"] == alvo and "/100" in m["text"]]
+    return [m for m in OUTBOX if m["to"] == alvo and "Eu olhei" in m["text"]]
 
 
 # ---------------------------------------------------------------- comandos por texto
@@ -68,8 +68,8 @@ def test_resposta_padrao_ensina_os_comandos():
 # ---------------------------------------------------------------- aviso da próxima análise
 def test_rodape_diario_oferece_outros_periodos_e_os_outros_oferecem_voltar_ao_diario():
     d = schedule.footer(1)
-    assert "amanhã" in d and "5h" in d and "2 DIAS" in d and "SEMANAL" in d and "MENSAL" in d
-    for every, quando in [(2, "em 2 dias"), (7, "semana"), (30, "mês")]:
+    assert "Amanhã cedo" in d and "SEMANAL" in d and "MENSAL" in d and "PAUSAR" in d
+    for every, quando in [(2, "depois de amanhã"), (7, "semana"), (30, "mês")]:
         f = schedule.footer(every)
         assert quando in f and "DIARIO" in f
 
@@ -77,7 +77,7 @@ def test_rodape_diario_oferece_outros_periodos_e_os_outros_oferecem_voltar_ao_di
 def test_rodape_so_na_ultima_mensagem_e_sms_respeita_160():
     msgs = [{"text": "a", "sms_text": "x" * 100}, {"text": "b", "sms_text": "y" * 150}]
     out = schedule.add_footer(msgs, 1)
-    assert out[0]["text"] == "a" and "Próxima análise" in out[1]["text"]
+    assert out[0]["text"] == "a" and "Amanhã cedo" in out[1]["text"]
     assert out[1]["sms_text"] == "y" * 150  # não cabe: fica como estava
     curto = schedule.add_footer([{"text": "c", "sms_text": "z" * 50}], 7)
     assert len(curto[0]["sms_text"]) <= 160 and "DIARIO" in curto[0]["sms_text"]
@@ -89,7 +89,7 @@ def test_primeiro_cadastro_pelo_site_manda_analise_com_aviso_da_proxima():
     r = c.post("/api/plots", json={"name": "A", "geometry": quadrado(LAT, LON, 300), "crop": "soja", "planting_date": "2026-10-20"})
     assert r.json()["relatorio_a_caminho"] is True  # confirmou o local: a análise sai na hora, sem "Concluir" nem "Oi"
     textos = [m["text"] for m in _relatorios(TEL_N)]
-    assert len(textos) == 1 and "Próxima análise: amanhã" in textos[0]
+    assert len(textos) == 1 and "Amanhã cedo" in textos[0]
     OUTBOX.clear()
     c.post("/api/finish", json={})
     assert _relatorios(TEL_N) == []  # o "Concluir" não repete o relatório
@@ -107,7 +107,7 @@ def test_talhao_novo_de_quem_ja_esta_ativo_recebe_analise_so_desse_talhao():
     r = c.post("/api/plots", json={"name": "Terceiro", "geometry": quadrado(LAT, LON + 0.1, 300), "crop": "milho"})
     assert r.status_code == 200 and r.json()["relatorio_a_caminho"] is True
     textos = [m["text"] for m in _relatorios(TEL_N)]
-    assert len(textos) == 1 and "Terceiro" in textos[0] and "Próxima análise" in textos[0]
+    assert len(textos) == 1 and "Terceiro" in textos[0] and "Amanhã cedo" in textos[0]
 
 
 def test_talhao_novo_respeita_o_limite_diario_de_relatorios():
@@ -130,7 +130,7 @@ def test_cadastro_pelo_whatsapp_manda_a_primeira_analise_com_o_aviso(monkeypatch
     webhooks.process_whatsapp(webhooks.Incoming("m-crop", tel, "soja"))
     out = webhooks.process_whatsapp(webhooks.Incoming("m-date", tel, "20/10"))
     reports = [m for m in out if m["kind"] == "report"]
-    assert reports and "Próxima análise: amanhã" in reports[-1]["text"]
+    assert reports and "Amanhã cedo" in reports[-1]["text"]
     assert db.report_last_sent(db.get_producer_by_phone(tel).id)
 
 
@@ -142,7 +142,7 @@ def test_analise_periodica_respeita_a_frequencia_de_cada_um():
     dia1 = datetime(2026, 11, 27, 5, 0, tzinfo=BRT)
     feitos = {e["producer_id"] for e in schedule.run_periodic_reports(dia1)}
     assert feitos == {diario.id, semanal.id}  # nunca recebeu: o semanal também recebe a primeira
-    assert "Próxima análise: amanhã" in _relatorios(diario.phone)[-1]["text"]
+    assert "Amanhã cedo" in _relatorios(diario.phone)[-1]["text"]
     assert "daqui a uma semana" in _relatorios(semanal.phone)[-1]["text"] and "DIARIO" in _relatorios(semanal.phone)[-1]["text"]
     assert _relatorios(pausado.phone) == []
     assert schedule.run_periodic_reports(dia1) == []  # rodar de novo no mesmo dia não duplica
@@ -156,7 +156,7 @@ def test_varios_talhoes_aviso_so_no_ultimo():
     p = _ativo("+5565999990720", plots=2)
     schedule.run_periodic_reports(datetime(2026, 11, 27, 5, 0, tzinfo=BRT))
     textos = [m["text"] for m in _relatorios(p.phone)]
-    assert len(textos) == 2 and "Próxima análise" not in textos[0] and "Próxima análise" in textos[1]
+    assert len(textos) == 2 and "Amanhã cedo" not in textos[0] and "Amanhã cedo" in textos[1]
 
 
 def test_quem_saiu_nao_recebe():

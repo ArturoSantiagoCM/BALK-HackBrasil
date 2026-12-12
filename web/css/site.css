@@ -125,3 +125,63 @@ th { font-size: .75rem; font-weight: 500; text-transform: uppercase; letter-spac
 
 /* instruções do canal da demonstração (bot do Telegram) na página de cadastro */
 .aviso-canal { border-color: var(--sol); }
+
+/* ---------- teste, tutorial e exemplo ---------- */
+.pular { position: absolute; left: -999px; top: 0; z-index: 50; background: var(--verde); color: var(--verde-ink); padding: .6rem 1rem; }
+.pular:focus { left: 0; }
+.topo nav a { padding: .35rem 0; }
+.topo nav a[aria-current="page"] { color: var(--texto); box-shadow: inset 0 -2px 0 var(--verde); }
+.card.destaque { border: 2px solid var(--verde); }
+.card { scroll-margin-top: 1rem; }
+.btn.grande { font-size: 1.15rem; padding: 1rem 1.6rem; }
+kbd { font: 600 .95em ui-monospace, Menlo, Consolas, monospace; background: var(--msg); border: 1px solid var(--borda); border-radius: 4px; padding: .05rem .35rem; white-space: nowrap; }
+.rolagem { overflow-x: auto; margin-bottom: 1rem; }
+figure { margin: 0; }
+figure img { width: 100%; height: auto; border: 1px solid var(--borda); border-radius: 8px; background: #fff; }
+figcaption { color: var(--suave); font-size: .9rem; }
+.grid.mapas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.conversa { display: flex; flex-direction: column; gap: .7rem; max-height: 60vh; overflow-y: auto; padding: .8rem; background: var(--claro); border: 1px solid var(--borda); border-radius: 8px; }
+.balao { max-width: min(90%, 34rem); align-self: flex-start; background: var(--superficie); border: 1px solid var(--borda); border-radius: 4px 14px 14px 14px; padding: .6rem .85rem; }
+.balao.meu { align-self: flex-end; background: var(--verde); color: var(--verde-ink); border-color: transparent; border-radius: 14px 4px 14px 14px; }
+.balao .quem { display: block; font-size: .78rem; opacity: .8; }
+.balao .fala { white-space: pre-wrap; overflow-wrap: anywhere; }
+.busca .btn { flex: none; }
+.busca input { min-width: 0; }
+.painel-t { font-size: 1.5rem; }
+.atalhos { margin-top: .4rem; }
+.atalhos label { margin: .3rem 0 .15rem; font-size: .92rem; }
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem .7rem; margin-bottom: .8rem; }
+
+/* ---------- tamanhos de tela: monitor, notebook, tablet, celular grande e celular pequeno ---------- */
+@media (min-width: 1600px) { .wrap { max-width: 1000px; } .painel { width: 440px; } }
+@media (max-width: 1024px) { .painel { width: 330px; } }
+@media (max-width: 760px) {
+  .topo nav { width: 100%; gap: .2rem 1rem; }
+  .topo nav a { padding: .55rem 0; }
+  .hero .wrap { padding-block: 1.8rem; }
+  .btn.peq { min-height: 44px; }
+  /* no celular a página do mapa rola: primeiro os atalhos, depois o mapa em tamanho bom para o dedo */
+  .mapa-pg { height: auto; min-height: 100dvh; }
+  .mapa-corpo { flex-direction: column; }
+  .painel { width: 100%; min-width: 0; max-height: none; overflow: visible; border-top: 0; }
+  .mapa-wrap { flex: none; height: 78vh; height: 78dvh; order: 2; }
+}
+@media (max-width: 600px) {
+  .card { padding: 1rem; }
+  .barra .btn:not(.peq), form > .btn { width: 100%; text-align: center; }
+  /* tabelas viram blocos com o nome da coluna em cada linha: nada de rolar para o lado */
+  .empilha thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .empilha, .empilha tbody, .empilha tr, .empilha td { display: block; width: 100%; }
+  .empilha tr { border-bottom: 1px solid var(--borda); padding: .6rem 0; }
+  .empilha td { border: 0; padding: .15rem 0; }
+  .empilha td::before { content: attr(data-r) ": "; color: var(--suave); font-size: .85rem; }
+}
+@media (max-width: 380px) {
+  .codigo { letter-spacing: .25rem; }
+  .logo svg { width: 96px; }
+}
+@media (max-height: 480px) and (orientation: landscape) and (max-width: 960px) { .mapa-wrap { min-height: 340px; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+form > .btn { margin-top: .9rem; }
+form + .suave { margin-top: .8rem; }

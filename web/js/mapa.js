@@ -11,6 +11,7 @@ const MAX_PONTOS = 400;           // o servidor aceita até 500
 const SATELITES = ["satelite", "satelite_maptiler", "sentinel"];
 
 let cfg, map, draw;
+let contaTeste = false;           // conta de teste: a resposta também aparece no tutorial
 let culturaCadastro = "";        // cultura informada na conversa, sugerida para o talhão novo
 let talhoes = [];                 // do servidor: {id, name, area_ha, crop, planting_date, geometry}
 const porFeature = new Map();     // id do Terra Draw -> id do talhão no servidor (ou null se ainda não salvo)
@@ -484,7 +485,7 @@ async function salvar(ev) {
     const r = await api(sid ? `/plots/${sid}` : "/plots", { method: sid ? "PUT" : "POST", body });
     await carregarTalhoes(false);
     if (r && r.relatorio_a_caminho) {  // o servidor já disparou a análise deste talhão
-      $("okFim").textContent = "Talhão salvo. A análise dele já está a caminho no seu celular.";
+      $("okFim").textContent = contaTeste ? "Talhão salvo. A análise aparece no Telegram, se você já abriu o bot, e na conversa do tutorial." : "Talhão salvo. A análise dele já está a caminho no seu Telegram.";
       $("okFim").classList.remove("escondido");
     }
   } catch (e) {
@@ -554,7 +555,7 @@ async function concluir() {
     await api("/me", { method: "PUT", body: me });
     const r = await api("/finish", { method: "POST", body: { enviar_relatorio: false } });
     $("okFim").textContent = r.relatorio_a_caminho
-      ? `Pronto! ${r.talhoes} talhão(ões) cadastrado(s). Em instantes chega um relatório de cada um no seu WhatsApp.`
+      ? `Pronto! ${r.talhoes} talhão(ões) cadastrado(s). Em instantes chega um relatório de cada um no seu Telegram.`
       : `Salvo. ${r.talhoes} talhão(ões) no cadastro.`;
     $("okFim").classList.remove("escondido");
   } catch (e) { mostrarErro($("erroFim"), e); } finally { $("btnConcluir").disabled = false; }
@@ -563,12 +564,13 @@ async function concluir() {
 async function iniciar() {
   try {
     const me = await api("/me");
+    contaTeste = me.teste;
     culturaCadastro = me.crop || "";
     $("fazenda").value = (me.farm && me.farm.name) || "";
     if (me.farm && me.farm.delivery_lat != null) { entrega = { lat: me.farm.delivery_lat, lon: me.farm.delivery_lon }; }
     cfg = await api("/config");
   } catch (e) {
-    if (e instanceof ApiError && e.status === 401) { location.href = "/app/cadastro.html"; return; }
+    if (e instanceof ApiError && e.status === 401) { location.href = "/app/teste.html"; return; }
     mostrarErro($("erroGeral"), e);
     return;
   }
@@ -579,6 +581,7 @@ async function iniciar() {
   if (["localhost", "127.0.0.1"].includes(location.hostname)) window.__balk = { map, draw, porFeature, novoTalhao, setFerramenta, importar, lerKml, lerGeoJson };  // só para teste local
   if (entrega) marcarEntrega(entrega.lat, entrega.lon);
   await carregarTalhoes(true);
+  document.addEventListener("balk:talhao-novo", () => carregarTalhoes(true));
 
   document.querySelectorAll(".ferr-btn[data-ferr]").forEach((b) => b.addEventListener("click", () => setFerramenta(ferramenta === b.dataset.ferr ? null : b.dataset.ferr)));
   $("arquivo").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) importar(f); });
@@ -611,5 +614,5 @@ async function iniciar() {
 
 iniciar().catch((e) => {
   console.error("mapa:", e);
-  aviso("Não consegui abrir o mapa. Recarregue a página.");
+  aviso("O mapa não abriu neste navegador. Use a área de exemplo ou a latitude e longitude, em Sem desenhar.");
 });

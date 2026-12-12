@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Exemplo do BALK: análise real de uma área de soja</title>
+  <meta name="description" content="Análise pronta de um campo experimental em Londrina (PR): satélite, solo, chuva, desnível, nota da soja e a mensagem enviada.">
+  <link rel="stylesheet" href="/app/css/site.css">
+  <link rel="shortcut icon" href="/app/assets/favicon.png" type="image/x-icon">
+</head>
+
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topo">
+    <div class="wrap">
+      <a class="logo" href="/" aria-label="BALK, voltar ao início"><svg width="134" height="58" viewBox="0 0 134 58" role="img" aria-label="BALK"><text x="8" y="36" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="40" font-weight="400" letter-spacing="3" class="logo-t">BALK</text> <rect x="2" y="41" width="3" height="12" fill="#FFDF00" /> <rect x="8" y="44" width="50" height="3" fill="#009C3B" /> <circle cx="66" cy="45.5" r="4.5" fill="#FFDF00" stroke="#009C3B" stroke-width="2" /> <rect x="74" y="44" width="50" height="3" fill="#FFDF00" /> <rect x="127" y="41" width="3" height="12" fill="#009C3B" /> </svg></a>
+      <nav aria-label="Páginas"><a href="/">Início</a> <a href="/app/exemplo.html" aria-current="page">Exemplo</a> <a href="/app/teste.html">Começar o teste</a> <a href="/app/tutorial.html">Tutorial</a> <a href="/app/meus.html">Minha área</a></nav>
+    </div>
+  </header>
+  <main class="wrap" id="conteudo">
+    <p class="eyebrow">Exemplo pronto</p>
+    <h1>Uma análise real do BALK, do satélite à mensagem</h1>
+    <p>Veja o que o BALK responde para um talhão de 16,4 hectares no campo experimental da Embrapa Soja, em Londrina (PR). Não é preciso entrar nem escolher um lugar no
+      mapa.</p>
+
+    <h2>A mensagem que chega no Telegram</h2>
+    <p>Ela vem em palavras simples, sem números. "Maria" é um nome inventado.</p>
+    <div class="msg">Olá, Maria!
+Eu olhei a lavoura de exemplo pelo satélite, junto com o clima e a terra.
+Boa notícia: esse lugar é bom para a soja.
+O que eu recomendo: nessa época costuma chover mais do que a soja gosta. Cuide para a água não ficar parada na terra.
+Na dúvida, fale com um engenheiro agrônomo.
+
+Caso queira ver a análise aprofundada entre nesse link abaixo:
+(link)</div>
+    <p class="barra"><a class="btn" href="/app/teste.html">Testar com esta área</a>
+      <a class="btn sec" href="/app/exemplo/relatorio.html">Abrir a análise aprofundada</a></p>
+
+    <h2>A análise aprofundada</h2>
+    <p>Quem quer saber mais encontra aqui os números que o BALK usou.</p>
+    <div class="rolagem">
+      <table class="empilha">
+        <thead><tr><th>O que o BALK olhou</th><th>O que encontrou</th><th>Fonte</th></tr></thead>
+        <tbody>
+          <tr><td data-r="O que o BALK olhou">Vigor da vegetação (NDVI)</td><td data-r="O que encontrou">0,23 em média, de 0 a 1; imagem de 12/11/2026</td><td data-r="Fonte">Satélite Sentinel-2, 10 m</td></tr>
+          <tr><td data-r="O que o BALK olhou">Umidade da vegetação (NDMI)</td><td data-r="O que encontrou">-0,11: baixa</td><td data-r="Fonte">Satélite Sentinel-2, 20 m</td></tr>
+          <tr><td data-r="O que o BALK olhou">Solo</td><td data-r="O que encontrou">41% de argila e pH 5,3</td><td data-r="Fonte">SoilGrids, estimativa de 250 m</td></tr>
+          <tr><td data-r="O que o BALK olhou">Desnível do terreno</td><td data-r="O que encontrou">6,2% em média e 11,0% no máximo</td><td data-r="Fonte">Copernicus DEM, 30 m</td></tr>
+          <tr><td data-r="O que o BALK olhou">Altitude</td><td data-r="O que encontrou">576 metros</td><td data-r="Fonte">Copernicus DEM, 30 m</td></tr>
+          <tr><td data-r="O que o BALK olhou">Risco de erosão</td><td data-r="O que encontrou">médio</td><td data-r="Fonte">Cálculo do BALK com relevo, chuva, solo e vegetação</td></tr>
+          <tr><td data-r="O que o BALK olhou">Chuva histórica</td><td data-r="O que encontrou">1538 mm por ano, média de 5 anos</td><td data-r="Fonte">Open-Meteo (ERA5)</td></tr>
+          <tr><td data-r="O que o BALK olhou">Previsão para 72 horas</td><td data-r="O que encontrou">20 a 30 °C, 24,8 mm de chuva e vento de até 20 km/h</td><td data-r="Fonte">Open-Meteo</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="suave">Análise feita em 12/12/2026. São dados reais, guardados no site para abrir na hora. No teste, a previsão do tempo é
+      buscada de novo.</p>
+
+    <h2>Por que a nota da soja foi 87 de 100</h2>
+    <p>Cada fator recebe uma nota de 0 a 1 e tem um peso. O que mais limitou aqui foi: chuva do ciclo.</p>
+    <div class="rolagem">
+      <table class="empilha">
+        <thead><tr><th>Fator</th><th>Valor na área</th><th>Faixa ideal</th><th>Nota do fator</th><th>Peso</th></tr></thead>
+        <tbody>
+          <tr><td data-r="Fator">Temperatura média do ciclo</td><td data-r="Valor na área">24,0 °C</td><td data-r="Faixa ideal">20 a 30</td><td data-r="Nota do fator">1,00</td><td data-r="Peso">0,25</td></tr>
+          <tr><td data-r="Fator">Chuva do ciclo</td><td data-r="Valor na área">887,4 mm</td><td data-r="Faixa ideal">450 a 700</td><td data-r="Nota do fator">0,62</td><td data-r="Peso">0,25</td></tr>
+          <tr><td data-r="Fator">Declividade média</td><td data-r="Valor na área">6,2 %</td><td data-r="Faixa ideal">0 a 8</td><td data-r="Nota do fator">1,00</td><td data-r="Peso">0,15</td></tr>
+          <tr><td data-r="Fator">Argila no solo</td><td data-r="Valor na área">41,1 %</td><td data-r="Faixa ideal">20 a 60</td><td data-r="Nota do fator">1,00</td><td data-r="Peso">0,10</td></tr>
+          <tr><td data-r="Fator">pH do solo</td><td data-r="Valor na área">5,3</td><td data-r="Faixa ideal">5,5 a 6,5</td><td data-r="Nota do fator">0,80</td><td data-r="Peso">0,10</td></tr>
+          <tr><td data-r="Fator">Dias de geada no ciclo (histórico)</td><td data-r="Valor na área">0,0 dias</td><td data-r="Faixa ideal">0 a 0</td><td data-r="Nota do fator">1,00</td><td data-r="Peso">0,10</td></tr>
+          <tr><td data-r="Fator">Irregularidade do NDVI na área (desvio)</td><td data-r="Valor na área">0,14</td><td data-r="Faixa ideal">0 a 0,08</td><td data-r="Nota do fator">0,67</td><td data-r="Peso">0,05</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Mapas da área</h2>
+    <div class="grid mapas">
+      <figure><img src="/app/exemplo/img/ndvi.png" width="900" height="700" loading="lazy" alt="Mapa de vigor da vegetação na área de exemplo">
+        <figcaption>Vigor da vegetação, visto pelo satélite em 12/11/2026.</figcaption></figure>
+      <figure><img src="/app/exemplo/img/slope.png" width="900" height="700" loading="lazy" alt="Mapa de declividade na área de exemplo">
+        <figcaption>Desnível do terreno: 6,2% em média.</figcaption></figure>
+    </div>
+
+    <h2>Sobre a área de exemplo</h2>
+    <ul>
+      <li><strong>Lugar:</strong> campo experimental da Embrapa Soja, em Londrina (PR).</li>
+      <li><strong>Latitude e longitude:</strong> -23.19975, -51.1736.</li>
+      <li><strong>Por que ela:</strong> A Embrapa é uma empresa pública federal. O BALK usa só dados abertos de satélite, clima, solo e relevo: ninguém entra no campo e não há dado pessoal nem produtor envolvido.</li>
+      <li><strong>Atenção:</strong> A cultura e a data de plantio são hipóteses do exemplo. A Embrapa não participa do BALK nem endossa o projeto.</li>
+    </ul>
+    <p><a class="btn" href="/app/teste.html">Testar com esta área</a></p>
+    <p class="aviso">O BALK orienta, não prescreve: não indica produto nem dose e não substitui um engenheiro agrônomo.</p>
+  </main>
+
+  <footer class="rodape">BALK · Hack Brasil 2026 · protótipo de demonstração ·
+    <a href="/app/termos.html">Termos de uso</a> · <a href="/app/privacidade.html">Privacidade</a></footer>
+</body>
+
+</html>

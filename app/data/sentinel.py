@@ -4,6 +4,7 @@ Usa UMA só coleção no projeto inteiro: sentinel-2-l2a (Earth Search v1).
 Reflectância: valor_real = DN * scale + offset, lidos dos metadados do item (raster:bands).
 """
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
@@ -110,21 +111,25 @@ def fetch_sentinel_clip(lat: float, lon: float, out_dir: Path, today: Optional[d
     if best is None or best_vf < 0.1:
         raise RuntimeError(f"nenhuma cena com o talhão visível (nuvem) nos últimos {days} dias: {tried}")
     item = best
+    jobs = []  # cada arquivo é uma leitura remota independente: em paralelo, a espera é a do mais lento, não a soma
     for key in ("red", "nir"):
         asset = item.assets[key]
         sc, off = scale_offset(item, asset)
-        _save_window(asset.href, bbox, out_dir / f"{key}.tif", scale=sc, offset=off, as_reflectance=True)
-    _save_window(item.assets["scl"].href, bbox, out_dir / "scl.tif")
+        jobs.append((asset.href, bbox, out_dir / f"{key}.tif", sc, off, True))
+    jobs.append((item.assets["scl"].href, bbox, out_dir / "scl.tif"))
     for key, fname in (("swir16", "swir.tif"), ("rededge1", "rededge.tif"), ("nir08", "nir08.tif")):  # 20 m: NDMI/NDRE (B11, B05, B8A)
         if key in item.assets:  # opcionais: sem elas o motor geo só não calcula NDMI/NDRE
             asset = item.assets[key]
             sc, off = scale_offset(item, asset)
-            _save_window(asset.href, bbox, out_dir / fname, scale=sc, offset=off, as_reflectance=True)
+            jobs.append((asset.href, bbox, out_dir / fname, sc, off, True))
     dem_items = list(client.search(collections=[DEM_COLLECTION], bbox=bbox, max_items=1).items())
     if dem_items:
-        _save_window(dem_items[0].assets["data"].href, bbox, out_dir / "dem.tif")
-    has_clay = fetch_clay(lat, lon, out_dir / "clay.tif")
-    has_ph = fetch_ph(lat, lon, out_dir / "ph.tif")
+        jobs.append((dem_items[0].assets["data"].href, bbox, out_dir / "dem.tif"))
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        clay, ph = pool.submit(fetch_clay, lat, lon, out_dir / "clay.tif"), pool.submit(fetch_ph, lat, lon, out_dir / "ph.tif")
+        for f in [pool.submit(_save_window, *j) for j in jobs]:
+            f.result()
+        has_clay, has_ph = clay.result(), ph.result()
     if not (has_clay and has_ph):  # o mapa de argila exige baixar um bloco grande e às vezes falha: reserva pela consulta por ponto
         pt = soilgrids_point(lat, lon)
         if not has_clay and pt.get("clay") is not None:

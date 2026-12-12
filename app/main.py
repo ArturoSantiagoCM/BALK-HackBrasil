@@ -24,7 +24,7 @@ from pydantic import BaseModel
 
 load_dotenv()
 
-from app import config, db, db_site, report, schedule, security, site_api, webhooks  # noqa: E402
+from app import keepalive, agentes, config, db, db_site, report, schedule, security, site_api, teste, webhooks  # noqa: E402
 from app.channels import OUTBOX  # noqa: E402
 from app.data import simulated  # noqa: E402
 from app.ingest.conversation import handle_message  # noqa: E402
@@ -65,7 +65,7 @@ async def observe(request: Request, call_next):
     # as páginas do mapa mandam só a origem (o MapTiler pode restringir a chave por domínio); o resto não manda nada.
     # A página do link do mapa (/m/) também: com "no-referrer" o navegador manda "Origin: null" no POST que abre o mapa,
     # e a checagem de origem (contra login CSRF) recusava o próprio site. "strict-origin" manda só a origem, sem o token
-    response.headers.setdefault("Referrer-Policy", "strict-origin" if path == "/" or path.startswith(("/app", "/m/"))
+    response.headers.setdefault("Referrer-Policy", "strict-origin" if path == "/" or path.startswith(("/app", "/m/", "/teste"))
                                 else "no-referrer")
     if config.public_base_url().startswith("https://"):
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
@@ -539,7 +539,7 @@ def jobs_reports():
 
 @internal.post("/jobs/purge")
 def jobs_purge():
-    return {"relatorios_apagados": db.purge_expired_reports(), "site": db_site.purge_expired()}
+    return {"relatorios_apagados": db.purge_expired_reports(), "site": db_site.purge_expired(), "contas_de_teste": teste.limpar()}
 
 
 # ------------------------------------------------------------------ demonstração (fora de produção)
@@ -549,6 +549,8 @@ def _pessoa_real(phone: Optional[str]) -> bool:
     (Regulamento do Hack Brasil, item 6.9, e LGPD). Os produtores fictícios e os números do simulador seguem visíveis."""
     if not phone:
         return False
+    if db.is_test_phone(phone):  # conta de teste: não tem dado pessoal, mas é de quem a abriu
+        return True
     if db.telegram_chat(phone):
         return True
     p = db.get_producer_by_phone(db.norm_phone(phone))
@@ -567,9 +569,8 @@ def simulate(body: ConversationIn):
 def simulate_daily(hora: Optional[int] = 10):
     """Roda o que o WF2 faz às 06:05, mas na hora pedida (padrão 10h, fora do horário quieto)."""
     now = datetime.now().replace(hour=hora, minute=0, second=0, microsecond=0)
-    enviados = run_daily(now)
-    if config.is_demo():
-        enviados = [e for e in enviados if not _pessoa_real(e.get("phone"))]
+    # rota aberta na demo pública: nunca analisa nem manda mensagem para quem se cadastrou de verdade
+    enviados = run_daily(now, skip=_pessoa_real if config.is_demo() else None)
     return {"enviados": enviados}
 
 
@@ -623,6 +624,7 @@ async def _lifespan(_app: FastAPI):
     if config.is_demo():
         _seed_in_background()
     schedule.start_scheduler()
+    keepalive.start()
     yield
 
 
@@ -721,13 +723,14 @@ def create_app() -> FastAPI:
     prod = config.is_production()
     if prod and config.production_problems():
         raise RuntimeError("BALK_ENV=production com pendências: " + "; ".join(config.production_problems()))
-    a = FastAPI(title="BALK", description="Orientação agronômica curta por WhatsApp e SMS", version="0.2.0",
+    a = FastAPI(title="BALK", description="Orientação agronômica curta pelo Telegram (WhatsApp e SMS no futuro)", version="0.2.0",
                 docs_url=None if prod else "/docs", redoc_url=None, openapi_url=None if prod else "/openapi.json",
                 lifespan=_lifespan)
     a.middleware("http")(observe)
     a.include_router(public)
     a.include_router(site_api.api)  # /api/*: cadastro com código, talhões, histórico (sessão por cookie)
-    a.include_router(site_api.pages)  # /m/{token}: link de uso único do WhatsApp
+    a.include_router(site_api.pages)  # /m/{token}: link de uso único do Telegram; /teste/entrar: conta de teste
+    a.include_router(agentes.router)  # robots.txt, sitemap.xml e llms.txt
     if not prod:
         # o simulador chama estas rotas sem chave (as versões "demo" vêm primeiro e têm o mesmo caminho das internas)
         a.include_router(demo)

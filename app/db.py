@@ -102,6 +102,13 @@ def norm_phone(phone: str) -> str:
     return "+" + "".join(ch for ch in str(phone) if ch.isdigit())
 
 
+TEST_PREFIX = "+00"  # conta de teste sem telefone (app/teste.py): nenhum número de verdade começa assim
+
+
+def is_test_phone(phone: str) -> bool:
+    return norm_phone(phone).startswith(TEST_PREFIX)
+
+
 def typed_phone(raw: str) -> str:
     """Telefone DIGITADO por uma pessoa (site, comando SUCESSOR): com DDD e sem o 55 (10 ou 11 dígitos) ganha o código do
     Brasil, para bater com o número que o WhatsApp manda (sempre com o código do país). Com o 55 fica como está.

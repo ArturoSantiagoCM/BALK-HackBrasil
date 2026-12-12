@@ -2,6 +2,7 @@
 import os
 from typing import Optional, Union
 
+from app.message import simples
 from app.message.polish import polish
 from app.message.templates import Report, render as render_fixed, to_sms
 from app.models import Alert
@@ -16,7 +17,7 @@ def render(item: Union[Alert, Report, dict], channel: str, lang: str = "pt", use
     return text
 
 
-LINK_LABEL = {"pt": "Detalhes, mapas e o porquê", "es": "Detalles, mapas y el porqué", "en": "Details, maps and the why"}
+LINK_LABEL = {"pt": simples.LINK, "es": "Detalles, mapas y el porqué", "en": "Details, maps and the why"}
 
 
 def with_link(text: str, channel: str, lang: str, link: Optional[str]) -> str:
@@ -30,6 +31,8 @@ def with_link(text: str, channel: str, lang: str, link: Optional[str]) -> str:
     if channel == "sms":
         extra = f" {link}"
         return text + extra if os.getenv("SMS_INCLUDE_LINK") == "1" and len(text) + len(extra) <= 160 else text
+    if lang == "pt":
+        return f"{text}\n\n{simples.LINK}\n{link}"
     return f"{text}\n\n{LINK_LABEL[lang]}: {link}"
 
 

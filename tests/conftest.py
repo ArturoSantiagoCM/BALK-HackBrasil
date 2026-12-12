@@ -16,6 +16,11 @@ def ambiente(tmp_path, monkeypatch):
     monkeypatch.setenv("BALK_WORK", str(tmp_path / "work"))
     monkeypatch.setenv("DATA_MODE", "simulado")
     monkeypatch.setenv("ENGINE", "python")
+    # os limites ficam em memória, por id da conta: como cada teste começa um banco novo, a conta 1 se repete
+    from app import site_api
+    from app.ingest import conversation
+    for limite in (site_api.test_limiter, site_api.test_msg_limiter, site_api.test_report_limiter, conversation._hello_limiter):
+        limite.reset()
 
 
 def make_hours(n=72, now=NOW, **over):

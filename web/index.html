@@ -4,14 +4,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>BALK</title>
-  <meta name="description" content="Orientação agronômica e logística curta por WhatsApp e SMS para pequenos e médios produtores.">
+  <title>BALK: orientação para a lavoura, por mensagem no Telegram</title>
+  <meta name="description" content="O BALK acompanha a lavoura por satélite, clima, solo e relevo e avisa o pequeno e médio produtor, pelo Telegram, o que fazer e quando. Teste grátis, sem telefone e sem senha.">
   <!-- Sem Google Fonts: a CSP do site só aceita arquivos do próprio servidor (a pilha de fontes cai no Segoe UI/system-ui) -->
+  <meta property="og:title" content="BALK: orientação para a lavoura, por mensagem no Telegram">
+  <meta property="og:description" content="Satélite, clima, solo e relevo em mensagens curtas para o pequeno produtor. Teste grátis, sem telefone e sem senha.">
+  <meta property="og:type" content="website">
+  <link rel="alternate" type="text/plain" title="Resumo do site em texto" href="/llms.txt">
   <link rel="stylesheet" href="/app/css/style.css">
   <link rel="shortcut icon" href="/app/assets/favicon.png" type="image/x-icon">
 </head>
 
 <body>
+  <a class="pular" href="#topo">Ir para o conteúdo</a>
 
   <header>
     <div class="wrap bar">
@@ -19,12 +24,12 @@
         <svg width="134" height="58" viewBox="0 0 134 58" role="img" aria-label="BALK"><text x="8" y="36" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="40" font-weight="400" letter-spacing="3" class="logo-t">BALK</text><rect x="2" y="41" width="3" height="12" fill="#FFDF00"/><rect x="8" y="44" width="50" height="3" fill="#009C3B"/><circle cx="66" cy="45.5" r="4.5" fill="#FFDF00" stroke="#009C3B" stroke-width="2"/><rect x="74" y="44" width="50" height="3" fill="#FFDF00"/><rect x="127" y="41" width="3" height="12" fill="#009C3B"/></svg>
       </a>
       <nav aria-label="Seções">
-        <a href="#numeros">O problema</a><a href="#como">Como funciona</a><a href="#demo">Demo</a><a
-          href="#transparencia">Transparência</a><a href="#quem">Para quem</a><a href="#time">Time</a><a href="#entrega">Entrega</a>
+        <a href="#como">Como funciona</a><a href="/app/exemplo.html">Exemplo pronto</a><a href="#teste">Como testar</a><a
+          href="#transparencia">O que é real</a><a href="#time">Time</a>
       </nav>
-      <div class="auth" role="group" aria-label="Acesso à conta">
+      <div class="auth" role="group" aria-label="Acesso">
         <a class="btn ghost sm" href="/app/entrar.html">Entrar</a>
-        <a class="btn sm" href="/app/cadastro.html">Criar conta</a>
+        <a class="btn sm" href="/app/teste.html">Começar o teste</a>
       </div>
     </div>
   </header>
@@ -33,23 +38,21 @@
     <section class="hero">
       <article class="wrap hero-grid">
         <div>
-          <aside class="eyebrow">Agricultura de precisão sem aplicativo</aside>
+          <p class="eyebrow">A agricultura de precisão na palma da mão de quem produz</p>
           <h1>Tecnologia não deve ser privilégio.</h1>
-          <p class="lead">O BALK transforma satélite, clima e dados de campo em recomendações agronômicas e logísticas
-            curtas, enviadas por WhatsApp ou SMS, para o pequeno e médio produtor reduzir perdas, produzir mais e ganhar
-            mais.
-          </p>
+          <p class="lead">O BALK acompanha a sua lavoura pelo satélite, pelo clima, pelo solo e pelo relevo. Quando há uma decisão a
+            tomar, ele avisa no seu celular: o que fazer, quando e por quê. Hoje ele funciona pelo Telegram.</p>
 
           <div class="cta">
-            <a class="btn" href="#demo">Testar como o produtor recebe</a>
-            <a class="btn ghost" href="#como">Ver como funciona</a>
+            <a class="btn" href="/app/teste.html">Começar o teste grátis</a>
+            <a class="btn ghost" href="/app/exemplo.html">Ver um exemplo pronto</a>
           </div>
-          <p class="hero-prod">É produtor? <a href="/app/produtor.html">Receba avisos da sua lavoura no WhatsApp</a></p>
+          <p class="hero-prod">É produtor? <a href="/app/produtor.html">Receba avisos da sua lavoura no Telegram</a></p>
 
           <ul class="marks">
-            <li>Mensagem curta</li>
-            <li>SMS de reserva sem internet</li>
-            <li>Sem hardware na fazenda</li>
+            <li>Sem telefone e sem senha no teste</li>
+            <li>Área de exemplo já pronta</li>
+            <li>Nada para comprar ou instalar na fazenda</li>
           </ul>
         </div>
 
@@ -57,8 +60,8 @@
           <div class="simtag">Exemplo simulado · dados de amostra</div>
           <div class="phone-top"><span>BALK</span><span>05:45</span></div>
           <div class="chat">
-            <div class="msg">Bom dia, Seu João! Hoje das 6h às 9h está bom para pulverizar. Depois das 10h vem vento
-              forte, melhor evitar. <small>Confiança: alta</small></div>
+            <div class="msg">Olá, Seu João! Bom momento para pulverizar: hoje de manhã. O vento vai estar fraco e quase não há
+              risco de chuva.</div>
             <div class="msg me">1<small>Vou fazer</small></div>
           </div>
         </div>
@@ -73,113 +76,161 @@
     <section class="nums" id="numeros">
       <div class="wrap">
         <span class="eyebrow">O problema</span>
-        <h2>Quem mais produz comida tem menos acesso à orientação técnica.</h2>
+        <h2>Uma decisão tomada tarde demais custa parte da colheita.</h2>
+        <p class="lead">A informação para decidir melhor já existe. Mas ela chega espalhada, difícil de entender e feita para quem
+          pode pagar por máquinas caras.</p>
         <div class="numgrid">
-          <div class="num"><b>77%</b><span>dos estabelecimentos agropecuários do país são da agricultura
-              familiar.</span></div>
-          <div class="num"><b>1 em 5</b><span>estabelecimentos recebe assistência técnica de forma regular.</span></div>
-          <div class="num"><b>0</b><span>aplicativos para instalar. A recomendação chega onde o produtor já está:
-              WhatsApp e SMS.</span></div>
+          <div class="num"><b>1 em 5</b><span>propriedades rurais recebe assistência técnica. A maioria decide sozinha.</span></div>
         </div>
-        <p class="src">Fontes: IBGE, Censo Agropecuário 2017 (valores arredondados). Conferir o dado exato antes de
-          citar em material oficial.</p>
+        <p class="src">Fonte: IBGE, Censo Agropecuário 2017.</p>
+      </div>
+    </section>
+
+    <section id="valor" style="background:var(--soft)">
+      <div class="wrap">
+        <span class="eyebrow">O que você ganha</span>
+        <h2>Menos perda e menos surpresa na lavoura.</h2>
+        <p class="lead">O BALK não vende mapas nem gráficos. Ele entrega a orientação na hora em que ela ainda ajuda.</p>
+        <div class="grid3">
+          <div class="card">
+            <h3>Menos produto desperdiçado</h3>
+            <p>Você sabe a hora boa de pulverizar, antes que o vento espalhe ou a chuva lave o que foi aplicado.</p>
+          </div>
+          <div class="card">
+            <h3>Tempo para proteger</h3>
+            <p>O aviso de geada considera o relevo: a parte baixa do terreno esfria mais, e você fica sabendo antes.</p>
+          </div>
+          <div class="card">
+            <h3>Problema visto cedo</h3>
+            <p>O satélite mostra qual parte da lavoura está mais fraca. Você vai direto ao lugar certo.</p>
+          </div>
+          <div class="card">
+            <h3>Colheita no tempo seco</h3>
+            <p>Você escolhe o dia de colher e de chamar o caminhão olhando a chuva que vem.</p>
+          </div>
+          <div class="card">
+            <h3>Nada para comprar</h3>
+            <p>Sem sensor, sem máquina e sem aplicativo do BALK para instalar. Basta o celular.</p>
+          </div>
+          <div class="card">
+            <h3>Alguém para falar</h3>
+            <p>Ficou em dúvida? Responda 2 e o pedido vai para um agrônomo. Nesta demonstração, quem recebe é a equipe.</p>
+          </div>
+        </div>
+        <p class="note"><strong>E o retorno?</strong> Pelas nossas contas para soja, colher cerca de 1% a mais já paga o serviço. É uma
+          estimativa, que ainda vamos medir no campo com produtores. O teste e a demonstração são grátis.</p>
       </div>
     </section>
 
     <section id="como">
       <div class="wrap">
         <span class="eyebrow">Como funciona</span>
-        <h2>Da imagem de satélite à mensagem de três linhas.</h2>
-        <p class="lead">Nada para instalar, nada para ler em manual. O produtor cadastra o talhão uma vez e passa a
-          receber só o que exige decisão.</p>
+        <h2>O dado já existe. O BALK leva até você.</h2>
+        <p class="lead">Você mostra a sua lavoura uma vez. O BALK faz o resto, do plantio à colheita.</p>
         <ol class="steps">
           <li>
-            <h3>Observa</h3>
-            <p>Combina imagens Sentinel-2, previsão do tempo, solo e relevo de fontes abertas para cada talhão.</p>
+            <h3>Você mostra a lavoura</h3>
+            <p>Desenhe no mapa, mande a localização ou escreva latitude e longitude.</p>
           </li>
           <li>
-            <h3>Calcula</h3>
-            <p>Aplica regras agronômicas sobre esses dados e gera um índice de viabilidade, com o fator que mais limita.
-            </p>
+            <h3>O BALK observa</h3>
+            <p>Ele cruza as fotos do satélite com o clima, o solo e o relevo do seu terreno.</p>
           </li>
           <li>
-            <h3>Traduz</h3>
-            <p>Escreve uma recomendação curta, em linguagem do campo, com nível de confiança.</p>
+            <h3>O BALK avisa</h3>
+            <p>Você recebe uma mensagem simples, com o seu nome, o que fazer e por quê.</p>
           </li>
           <li>
-            <h3>Entrega</h3>
-            <p>Envia por WhatsApp. Sem internet, cai para SMS de até 160 caracteres.</p>
+            <h3>Você decide</h3>
+            <p>Responda que vai fazer ou peça um agrônomo. Se quiser saber mais, abra a análise completa.</p>
           </li>
         </ol>
         <div class="grid3">
           <div class="card">
             <h3>Só quando importa</h3>
-            <p>Se o clima e a lavoura estão normais, o BALK fica em silêncio. Cada mensagem tem um motivo.</p>
+            <p>Os avisos só chegam quando há uma decisão a tomar. E você escolhe de quanto em quanto tempo quer a análise da lavoura.</p>
           </div>
           <div class="card">
             <h3>Mostra a conta</h3>
-            <p>Toda resposta pode ser explicada: fatores, pesos, fonte de cada dado e versão das regras.</p>
+            <p>Quem decide o aviso são regras agronômicas fixas, com fonte. A inteligência artificial pode ajudar na escrita, mas nunca decide.</p>
           </div>
           <div class="card">
-            <h3>Agrônomo no circuito</h3>
-            <p>As regras estão em revisão por agrônomos. O produtor pode pedir para falar com uma pessoa.</p>
+            <h3>Respeita o agrônomo</h3>
+            <p>O BALK orienta, não receita. Ele não indica produto nem dose e não substitui o agrônomo.</p>
           </div>
         </div>
       </div>
     </section>
 
+    <section id="teste" class="faixa-teste">
+      <div class="wrap">
+        <span class="eyebrow">Como testar</span>
+        <h2>Teste o BALK em 5 minutos, sem cadastro.</h2>
+        <p class="lead">O primeiro teste já vem com uma área de exemplo. Você não precisa procurar um lugar no mapa.</p>
+        <ol class="steps">
+          <li>
+            <h3><a href="/app/exemplo.html">Veja o exemplo pronto</a></h3>
+            <p>Uma análise real de um campo público de pesquisa, com solo, chuva, desnível e vegetação.</p>
+          </li>
+          <li>
+            <h3><a href="/app/teste.html">Entre no teste</a></h3>
+            <p>Escreva o seu nome, se quiser, e clique. Não pedimos telefone, e-mail ou senha.</p>
+          </li>
+          <li>
+            <h3><a href="/app/tutorial.html">Siga o tutorial</a></h3>
+            <p>Analise a área de exemplo no site e veja a resposta do BALK.</p>
+          </li>
+          <li>
+            <h3><a href="/app/tutorial.html#telegram">Continue no Telegram</a></h3>
+            <p>Mande <strong>Oi</strong> e receba a análise na hora. Depois, escolha a sua própria lavoura.</p>
+          </li>
+        </ol>
+        <div class="cta"><a class="btn" href="/app/teste.html">Começar o teste grátis</a></div>
+        <p class="note"><strong>Por que o Telegram?</strong> É o canal que está pronto e funcionando. No futuro, o BALK também vai
+          atender por WhatsApp, SMS e outras plataformas parecidas. Por enquanto, use o Telegram.</p>
+      </div>
+    </section>
+
     <section class="demo" id="demo">
       <div class="wrap">
-        <span class="eyebrow">Demonstração</span>
-        <h2>Veja o que o Seu João recebe no celular.</h2>
-        <p class="lead">Escolha um momento da safra. Os dados abaixo são de amostra e a conta é um exemplo ilustrativo
-          do que o BALK calcula.</p>
-        <div class="note limites" id="limites">
-          <strong>Limitações do estado atual</strong>
-          <ul>
-            <li>O WhatsApp real, com dados reais de satélite e clima, já funciona, mas roda num computador da equipe
-              com um número de teste. Ele não está aberto ao público: aparece no vídeo.</li>
-            <li>Para testar no seu celular, use o bot do BALK no <strong>Telegram</strong>: ele faz o mesmo que o
-              WhatsApp (cadastro, código do site, relatório e avisos). O Telegram é só o canal desta demonstração; o
-              produto é pensado para o WhatsApp. Como abrir o bot: veja a <a href="/app/cadastro.html">página de
-              cadastro</a>.</li>
-            <li>O SMS, para quem não tem internet, é o próximo passo e não está disponível ao público.</li>
-            <li>Nesta demonstração, as análises (inclusive as que chegam pelo Telegram) usam dados de amostra. A leitura
-              dos dados reais já funciona, mas foi testada em poucos locais e datas, e as regras agronômicas estão em
-              revisão.</li>
-            <li>O servidor gratuito desliga após 15 minutos sem acesso: o primeiro acesso pode levar cerca de 1 minuto.</li>
-          </ul>
-        </div>
+        <span class="eyebrow">Mensagens de exemplo</span>
+        <h2>Veja o tipo de aviso que chega ao produtor.</h2>
+        <p class="lead">Escolha um momento da safra. O Seu João e os avisos abaixo são inventados, só para mostrar o formato. Para
+          ver dados reais, abra o <a href="/app/exemplo.html">exemplo pronto</a>.</p>
         <div class="demo-grid">
           <div>
-            <div class="scen" id="scen" role="group" aria-label="Cenários"></div>
+            <div class="scen" id="scen" role="group" aria-label="Momentos da safra">
+              <button type="button" aria-pressed="true"><b>Hora de pulverizar</b><span>Para o vento não levar o que você aplicou.</span></button>
+              <button type="button" aria-pressed="false"><b>Alerta de geada</b><span>Protege hortaliças sensíveis antes do frio da madrugada.</span></button>
+              <button type="button" aria-pressed="false"><b>Colheita e estrada</b><span>Sincroniza a colheita e o transporte antes da chuva.</span></button>
+              <button type="button" aria-pressed="false"><b>Olho na lavoura</b><span>O satélite detecta uma área mais fraca que em outras safras.</span></button>
+            </div>
             <div class="tools">
-              <button class="btn ghost sm" id="chan" type="button" aria-pressed="false">Ver como SMS (sem
-                internet)</button>
-              <button class="btn sm" id="why" type="button" aria-expanded="false">Mostrar a conta</button>
+              <button class="btn sm" id="why" type="button" aria-expanded="false" aria-controls="trace">Mostrar a conta</button>
             </div>
             <div class="trace" id="trace" hidden>
               <div class="tscroll">
                 <table>
                   <thead>
-                    <tr>
-                      <th>Fator</th>
-                      <th>Valor</th>
-                      <th>Peso</th>
-                      <th>Pontos</th>
-                      <th>Fonte</th>
-                    </tr>
+                    <tr><th>Fator</th><th>Valor</th><th>Peso</th><th>Pontos</th><th>Fonte</th></tr>
                   </thead>
-                  <tbody id="rows"></tbody>
+                  <tbody id="rows">
+                    <tr><td>Vento às 7h</td><td>6 km/h</td><td>0,4</td><td>36,8</td><td>Open-Meteo</td></tr>
+                    <tr><td>Umidade do ar</td><td>68%</td><td>0,25</td><td>21,3</td><td>Open-Meteo</td></tr>
+                    <tr><td>Temperatura</td><td>22 °C</td><td>0,2</td><td>18,0</td><td>Open-Meteo</td></tr>
+                    <tr><td>Chuva em 6 h</td><td>0 mm</td><td>0,15</td><td>15,0</td><td>Open-Meteo</td></tr>
+                  </tbody>
                 </table>
               </div>
-              <p class="meta" id="tmeta"></p>
+              <p class="meta" id="tmeta">Índice da janela: 91 de 100 · Fator limitante: Vento depois das 10h · Confiança: alta. Valores de exemplo.</p>
             </div>
           </div>
           <div class="phone" id="phone" aria-live="polite">
-            <div class="simtag">Simulado · dados de amostra</div>
-            <div class="phone-top"><span id="ch">BALK · WhatsApp</span><span id="tm">05:45</span></div>
-            <div class="chat" id="chat"></div>
+            <div class="simtag">Simulado · dados inventados</div>
+            <div class="phone-top"><span id="ch">BALK · Telegram</span><span id="tm">05:45</span></div>
+            <div class="chat" id="chat">
+              <div class="msg">Olá, Seu João! Bom momento para pulverizar: hoje de manhã. O vento vai estar fraco e quase não há risco de chuva.<small>05:45 · Responda 1 se vai fazer ou 2 para falar com o agrônomo</small></div>
+            </div>
             <div class="replies">
               <button class="btn sm" id="r1" type="button">1 · Vou fazer</button>
               <button class="btn ghost sm" id="r2" type="button">2 · Agrônomo</button>
@@ -192,76 +243,74 @@
     <section id="transparencia">
       <div class="wrap">
         <span class="eyebrow">Transparência</span>
-        <h2>O que já funciona e o que ainda é simulado.</h2>
-        <p class="lead">A demonstração pública manda mensagens de verdade pelo Telegram, mas calcula com dados de
-          amostra. Veja o estado de cada peça e o que vem depois.</p>
-        <div style="overflow-x:auto">
-          <table class="rs">
+        <h2>O que já funciona e o que vem no futuro.</h2>
+        <div class="tabela">
+          <table class="rs empilha">
             <thead>
-              <tr>
-                <th>Peça</th>
-                <th>Status na demo</th>
-                <th>Observação</th>
-              </tr>
+              <tr><th>Parte</th><th>Situação</th><th>Detalhe</th></tr>
             </thead>
             <tbody>
               <tr>
-                <td>Simulador web (esta página)</td>
-                <td><span class="pill real">Real</span></td>
-                <td>Roda no navegador, sem coleta de dados pessoais.</td>
+                <td data-r="Parte">Uso pelo Telegram</td>
+                <td data-r="Situação"><span class="pill real">Funciona</span></td>
+                <td data-r="Detalhe">Bot oficial do Telegram. Recebe o local, responde com a orientação e o link da análise completa e manda os avisos.</td>
               </tr>
               <tr>
-                <td>Cadastro pelo site e mapa dos talhões</td>
-                <td><span class="pill real">Real</span></td>
-                <td>Código de 6 dígitos pelo bot do Telegram, sem senha. O produtor desenha um ou vários talhões.</td>
+                <td data-r="Parte">Teste sem telefone</td>
+                <td data-r="Situação"><span class="pill real">Funciona</span></td>
+                <td data-r="Detalhe">Um clique abre a conta de teste. A mesma conversa também funciona dentro do site.</td>
               </tr>
               <tr>
-                <td>Cálculo do índice e explicação</td>
-                <td><span class="pill real">Real</span></td>
-                <td>Nota de 0 a 100 por fatores e pesos publicados nas regras. "Mostrar a conta" e o relatório detalhado
-                  exibem cada fator e a fonte do dado.</td>
+                <td data-r="Parte">Escolha do local</td>
+                <td data-r="Situação"><span class="pill real">Funciona</span></td>
+                <td data-r="Detalhe">Área de exemplo, latitude e longitude ou desenho no mapa.</td>
               </tr>
               <tr>
-                <td>Dados de satélite, clima e solo</td>
-                <td><span class="pill sim">Amostra</span></td>
-                <td>A leitura real (Sentinel-2, Open-Meteo e SoilGrids) já funciona e foi testada em poucos locais. A demo
-                  pública usa amostra para responder rápido.</td>
+                <td data-r="Parte">Dados da área de exemplo</td>
+                <td data-r="Situação"><span class="pill real">Reais</span></td>
+                <td data-r="Detalhe">Satélite, solo e relevo reais, guardados no site para responder rápido. A previsão do tempo é buscada na hora.</td>
               </tr>
               <tr>
-                <td>Envio pelo Telegram</td>
-                <td><span class="pill real">Real</span></td>
-                <td>Bot oficial do Telegram: cadastro pela conversa, código do site, relatório com mapa, análise diária e
-                  avisos. É o canal da demonstração, no lugar do WhatsApp.</td>
+                <td data-r="Parte">Dados de outros locais</td>
+                <td data-r="Situação"><span class="pill sim">Reais, com reserva</span></td>
+                <td data-r="Detalhe">O BALK busca satélite, clima, solo e relevo na hora. Se uma fonte não responder, ele usa dados de amostra, e o relatório avisa.</td>
               </tr>
               <tr>
-                <td>Análise periódica</td>
-                <td><span class="pill real">Real</span></td>
-                <td>Uma análise às 5h, todo dia ou na frequência que o produtor escolhe respondendo 2 DIAS, SEMANAL ou
-                  MENSAL.</td>
+                <td data-r="Parte">Análise completa</td>
+                <td data-r="Situação"><span class="pill real">Funciona</span></td>
+                <td data-r="Detalhe">Nota de 0 a 100, com fatores e pesos publicados. O relatório mostra cada conta e a fonte de cada dado.</td>
               </tr>
               <tr>
-                <td>Envio por WhatsApp</td>
-                <td><span class="pill sim">Próximo passo</span></td>
-                <td>Funcionou num computador da equipe com um número de teste (aparece no vídeo); aqui é simulado. Próximo
-                  passo: a API oficial do WhatsApp Business, com número verificado.</td>
+                <td data-r="Parte">Análise periódica</td>
+                <td data-r="Situação"><span class="pill real">Funciona</span></td>
+                <td data-r="Detalhe">Todo dia às 5h, ou na frequência que o produtor escolher por mensagem.</td>
               </tr>
               <tr>
-                <td>Envio por SMS</td>
-                <td><span class="pill sim">Próximo passo</span></td>
-                <td>Mensagem de até 160 caracteres para quem não tem internet. O código está pronto e testado com respostas
-                  simuladas; falta um provedor de SMS oficial, com número próprio do BALK.</td>
+                <td data-r="Parte">Regras agronômicas</td>
+                <td data-r="Situação"><span class="pill sim">Em revisão</span></td>
+                <td data-r="Detalhe">Uma professora de Engenharia Agronômica fez uma verificação geral. Falta o parecer de cada regra e a prova no campo.</td>
               </tr>
               <tr>
-                <td>Regras agronômicas</td>
-                <td><span class="pill sim">Em revisão</span></td>
-                <td>Em revisão por agrônomos, ainda não validadas.</td>
+                <td data-r="Parte">Colheita ligada ao transporte e à cooperativa</td>
+                <td data-r="Situação"><span class="pill sim">No futuro</span></td>
+                <td data-r="Detalhe">A ideia é combinar o dia da colheita, o caminhão e o recebimento na cooperativa. Ainda não está pronto.</td>
+              </tr>
+              <tr>
+                <td data-r="Parte">WhatsApp</td>
+                <td data-r="Situação"><span class="pill sim">No futuro</span></td>
+                <td data-r="Detalhe">Já funcionou em um teste da equipe, que aparece no vídeo. Ainda não está aberto ao público.</td>
+              </tr>
+              <tr>
+                <td data-r="Parte">SMS e outras plataformas</td>
+                <td data-r="Situação"><span class="pill sim">No futuro</span></td>
+                <td data-r="Detalhe">Para quem não tem internet ou usa outro aplicativo. Ainda não está aberto ao público.</td>
               </tr>
             </tbody>
           </table>
         </div>
         <div class="note">Aviso: o BALK é uma ferramenta de apoio à decisão. Não substitui receituário agronômico nem a
-          avaliação de um engenheiro agrônomo. Os produtores de exemplo são fictícios. Quem se cadastra pelo site informa o
-          próprio celular e pode apagar a conta a qualquer momento em Minha área.</div>
+          avaliação de um engenheiro agrônomo. Os produtores de exemplo são fictícios. Quem cria uma conta
+          pode apagá-la a qualquer momento em Minha área. A conta de teste é apagada em 7 dias.</div>
       </div>
     </section>
 
@@ -272,7 +321,7 @@
         <div class="grid3">
           <div class="card">
             <h3>Pequeno e médio produtor</h3>
-            <p>Decide pela experiência e precisa de uma dica prática, sem baixar app nem aprender sistema novo.</p>
+            <p>Uma orientação do seu terreno, em palavras simples, sem aprender um sistema novo.</p>
             <p class="card-link"><a href="/app/produtor.html">Quero receber avisos</a></p>
           </div>
           <div class="card">
@@ -281,7 +330,7 @@
           </div>
           <div class="card">
             <h3>Cooperativas e assistência técnica</h3>
-            <p>Uma plataforma para atender muitos produtores com poucos técnicos e organizar o escoamento.</p>
+            <p>O técnico sabe quem precisa de visita primeiro, e a mesma equipe apoia mais produtores.</p>
           </div>
         </div>
       </div>
@@ -289,41 +338,29 @@
 
     <section>
       <div class="wrap">
-        <span class="eyebrow">Impacto</span>
-        <h2>Menos perda no campo, mais alimento inteiro na estrada.</h2>
-        <div class="grid3">
-          <div class="card">
-            <h3>Insumo na janela certa</h3>
-            <p>Aplicar com vento e umidade adequados evita que o produto seja levado ou evapore.</p>
-          </div>
-          <div class="card">
-            <h3>Colheita e transporte alinhados</h3>
-            <p>Antecipar a colheita antes de uma chuva forte reduz perda de carga e risco na estrada de terra.</p>
-          </div>
-          <div class="card">
-            <h3>Aviso antes do dano</h3>
-            <p>Alertas de geada e de área de lavoura mais fraca chegam com tempo de agir.</p>
-          </div>
-        </div>
+        <span class="eyebrow">Para onde vamos</span>
+        <h2>A inteligência precisa chegar a quem produz.</h2>
+        <p class="lead">O próximo passo é um piloto com uma cooperativa, para medir no campo quanto o produtor ganha. Depois,
+          queremos ligar a orientação da lavoura à colheita, ao transporte e ao recebimento na cooperativa.</p>
       </div>
     </section>
 
     <section id="time" style="background:var(--soft)">
       <div class="wrap">
         <span class="eyebrow">Time</span>
-        <h2>Quatro estudantes da área de tecnologia.</h2>
+        <h2>Quatro estudantes que transformaram um problema real em um produto que funciona.</h2>
         <div class="team">
           <div class="person">
-            <div class="ph"><img src="/app/assets/breno.jpeg" alt="Breno de Oliveira Martins da Silva"></div><b>Breno de Oliveira Martins da Silva</b><span>ADS</span>
+            <div class="ph"><img src="/app/assets/breno.jpeg" loading="lazy" width="400" height="400" alt="Breno de Oliveira Martins da Silva"></div><b>Breno de Oliveira Martins da Silva</b><span>ADS</span>
           </div>
           <div class="person">
-            <div class="ph"><img src="/app/assets/arturo.jpeg" alt="Arturo Santiago Contreras Montilla"></div><b>Arturo Santiago Contreras Montilla</b><span>Eng. Computação</span>
+            <div class="ph"><img src="/app/assets/arturo.jpeg" loading="lazy" width="400" height="400" alt="Arturo Santiago Contreras Montilla"></div><b>Arturo Santiago Contreras Montilla</b><span>Eng. Computação</span>
           </div>
           <div class="person">
-            <div class="ph"><img src="/app/assets/lucas.jpg" alt="Lucas Nogami Tung"></div><b>Lucas Nogami Tung</b><span>Eng. Computação</span>
+            <div class="ph"><img src="/app/assets/lucas.jpg" loading="lazy" width="400" height="400" alt="Lucas Nogami Tung"></div><b>Lucas Nogami Tung</b><span>Eng. Computação</span>
           </div>
           <div class="person">
-            <div class="ph"><img src="/app/assets/kaiky.jpeg" alt="Kaiky Augusto Bizon"></div><b>Kaiky Augusto Bizon</b><span>Eng. Computação</span>
+            <div class="ph"><img src="/app/assets/kaiky.jpeg" loading="lazy" width="400" height="400" alt="Kaiky Augusto Bizon"></div><b>Kaiky Augusto Bizon</b><span>Eng. Computação</span>
           </div>
         </div>
       </div>
@@ -336,8 +373,8 @@
 
         <div class="deliv">
           <a href="https://github.com/ArturoSantiagoCM/BALK-HackBrasil" id="l-repo"><b>Repositório</b><span>Código aberto no GitHub: como funciona, como rodar e o que é real na demo.</span></a>
-          <a href="/app/cadastro.html"><b>Teste no seu celular</b><span>Crie uma conta, desenhe o talhão e receba a análise no Telegram.</span></a>
-          <a href="/demo/index.html"><b>Simulador completo</b><span>WhatsApp e SMS simulados, com os relatórios e a conta de cada alerta.</span></a>
+          <a href="/app/teste.html"><b>Teste do BALK</b><span>Entre com um clique, use a área de exemplo e continue no Telegram.</span></a>
+          <a href="/app/exemplo.html"><b>Exemplo pronto</b><span>Uma análise real, com os dados, os mapas e a conta da nota.</span></a>
         </div>
 
         <div class="video-preview">
@@ -369,7 +406,7 @@
       <div class="cols">
         <div>
           <svg width="134" height="58" viewBox="0 0 134 58" role="img" aria-label="BALK"><text x="8" y="36" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="40" font-weight="400" letter-spacing="3" class="logo-t">BALK</text><rect x="2" y="41" width="3" height="12" fill="#FFDF00"/><rect x="8" y="44" width="50" height="3" fill="#009C3B"/><circle cx="66" cy="45.5" r="4.5" fill="#FFDF00" stroke="#009C3B" stroke-width="2"/><rect x="74" y="44" width="50" height="3" fill="#FFDF00"/><rect x="127" y="41" width="3" height="12" fill="#009C3B"/></svg>
-          <p>Technology should not be a privilege. Orientação agronômica e logística acessível para pequenos e médios
+          <p>Orientação agronômica e logística acessível para pequenos e médios
             produtores.</p>
         </div>
         <div>
@@ -378,6 +415,9 @@
             <li>Hack Brasil 2026</li>
             <li>Trilha Logística &amp; automação</li>
             <li>Time de 4 estudantes</li>
+            <li><a href="/app/teste.html">Começar o teste</a></li>
+            <li><a href="/app/tutorial.html">Tutorial</a></li>
+            <li><a href="/llms.txt">Resumo do site em texto</a></li>
             <li><a href="/app/produtor.html">Para produtores</a></li>
             <li><a href="/app/termos.html">Termos de uso</a></li>
             <li><a href="/app/privacidade.html">Privacidade</a></li>

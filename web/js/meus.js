@@ -19,7 +19,7 @@ async function carregar() {
   }
   $("conteudo").classList.remove("escondido");
   $("ola").textContent = me.name ? "Olá, " + me.name : "Olá";
-  $("numero").textContent = "WhatsApp terminado em " + me.phone_final;
+  $("numero").textContent = me.teste ? "Conta de teste, sem telefone. É apagada em 7 dias." : "Celular terminado em " + me.phone_final;
   $("estado").textContent = ESTADOS[me.state] || "";
   const tb = $("tabela");
   tb.replaceChildren();

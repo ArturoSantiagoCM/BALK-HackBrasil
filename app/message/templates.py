@@ -4,6 +4,7 @@ from datetime import date
 from dataclasses import dataclass
 from typing import Optional, Union
 
+from app.message import simples
 from app.models import Alert, SpatialStats, Viability
 from app.viability import DISCLAIMER
 
@@ -161,6 +162,8 @@ class Report:
     plot_name: Optional[str] = None  # só preenchido quando o produtor tem mais de um talhão
     relations: Optional[dict] = None  # {"saldo_mm": float, "atencao_agua": bool} (clima x umidade da vegetação)
     crop_source: Optional[str] = None  # "talhao" ou "cadastro": de onde veio a cultura analisada; None = não informada
+    fora: Optional[dict] = None  # fator fora do ideal -> "acima" ou "abaixo" (para dizer se é água demais ou de menos)
+    exemplo: bool = False  # a área de exemplo do site: a mensagem não diz "a sua lavoura"
     weather_days: Optional[list] = None  # cadastro por município: resumo do clima dos próximos dias (weather_days())
 
 
@@ -237,6 +240,10 @@ def render_alert(alert: Alert, channel: str, lang: str = "pt", plot: Optional[st
         return to_sms(body, 160 - len(SMS_SUFFIX)) + SMS_SUFFIX
     # WhatsApp: 3 linhas e ao ponto (ação, o dado que a justifica, confiança + como responder). O "por quê" completo,
     # com cada critério da regra, fica no relatório do link.
+    if lang == "pt":
+        acao, porque = simples.alerta(alert)
+        onde = f"Talhão {plot}. " if plot else ""
+        return f"{onde}{acao}\n{porque}\n{REPLY['pt']}"
     lc = LBL[lang][1]
     head = f"*{PLOT_LABEL[lang]} {plot}:* " if plot else ""
     return f"{head}{l1.format(**f)}\n{l2.format(**f)}\n{lc}: {CONF[lang][alert.confidence]}. {REPLY[lang]}"
@@ -289,6 +296,8 @@ def render_weather_report(days: list[dict], channel: str, lang: str = "pt") -> s
                              "Analisis del lote: responda MAPA",
                        "en": f"BALK weather {len(days)} days: rain {chuva:.0f}mm, min {tmin:.0f}C, max {tmax:.0f}C. "
                              "Field analysis: reply MAPA"}[lang], 160)
+    if lang == "pt":
+        return simples.clima(days)
     head = {"pt": "*BALK · clima no seu município*", "es": "*BALK · clima en su municipio*",
             "en": "*BALK · weather in your municipality*"}[lang]
     rows = []
@@ -312,14 +321,14 @@ def render_weather_report(days: list[dict], channel: str, lang: str = "pt") -> s
 def render_report(rep: Report, channel: str, lang: str = "pt") -> str:
     crops = CROPS[lang]
     if rep.sem_imagem:  # estado explícito "sem imagem adequada": não se apresenta dado velho nem simulado como atual
-        msg = {"pt": "Não consegui uma imagem de satélite recente e boa da sua área agora (nuvem ou falha). Hoje só envio avisos de clima, com menos confiança. Tento de novo amanhã.",
+        msg = {"pt": simples.SEM_IMAGEM,
                "es": "No conseguí una imagen de satélite reciente y buena de su área ahora (nubes o falla). Hoy solo envío avisos de clima, con menos confianza. Intento de nuevo mañana.",
                "en": "I could not get a recent, good satellite image of your area right now (clouds or outage). Today I only send weather alerts, with lower confidence. I will try again tomorrow."}[lang]
         return to_sms("BALK: sem imagem de satelite boa agora. So avisos de clima hoje. Tento amanha.", 160) if channel == "sms" else msg
     if (rep.only_weather or not rep.ranking) and rep.weather_days:
         return render_weather_report(rep.weather_days, channel, lang)
     if rep.only_weather or not rep.ranking:
-        msg = {"pt": "BALK: cadastro por município recebe alertas de clima. Para a análise da lavoura, envie o pin de localização pelo WhatsApp.",
+        msg = {"pt": "BALK: cadastro por município recebe alertas de clima. Para a análise da lavoura, envie a localização da lavoura (pin) por aqui.",
                "es": "BALK: el registro por municipio recibe alertas de clima. Para el análisis del lote, envíe la ubicación por WhatsApp.",
                "en": "BALK: municipality sign-up gets weather alerts. For field analysis, send your location pin on WhatsApp."}[lang]
         return to_sms(msg, 160) if channel == "sms" else msg
@@ -333,6 +342,8 @@ def render_report(rep: Report, channel: str, lang: str = "pt") -> str:
         pre = "" if mine_sms else {"pt": "sem cultura informada, melhor: ", "es": "sin cultivo informado, mejor: ",
                                    "en": "no crop given, best: "}[lang]
         return to_sms(f"{tag}: {pre}{crops[top.crop]} nota {top.score}/100. Limite: {lim}. {short}", 160)
+    if lang == "pt":  # português: linguagem simples e sem números (app/message/simples.py); es e en seguem o modelo abaixo
+        return simples.relatorio(rep) + (f"\nMapa: {rep.map_url}" if rep.map_url else "")
     # WhatsApp: curto e ao ponto. Nota da cultura, a melhor alternativa (se for bem melhor), UM ponto de atenção,
     # a confiança e o aviso. Os números, mapas, zonas, relevo, água e a conta de cada nota ficam no relatório do link.
     head = {"pt": "*BALK · sua lavoura*", "es": "*BALK · su cultivo*", "en": "*BALK · your field*"}[lang]

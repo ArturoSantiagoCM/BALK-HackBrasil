@@ -772,8 +772,33 @@ footer .legal {
     order: -1;
   }
 
+  /* o menu continua à mão no celular: uma linha que rola para o lado */
   nav {
-    display: none;
+    order: 3;
+    width: 100%;
+    margin: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  nav a {
+    white-space: nowrap;
+    padding-block: 10px;
+  }
+
+  .bar {
+    gap: 4px 12px;
+    padding-block: 8px 0;
+  }
+
+  .auth {
+    margin-left: auto;
+  }
+
+  .logo svg {
+    width: 104px;
+    height: auto;
   }
 
   .track {
@@ -829,4 +854,55 @@ footer .legal {
   display: block;
   font-size: 0.85rem;
   color: var(--suave, #5a6d61);
+}
+
+/* ---------- teste e acessibilidade ---------- */
+.pular {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  z-index: 50;
+  background: var(--field);
+  color: var(--field-ink);
+  padding: 10px 16px;
+}
+.pular:focus { left: 0; }
+.faixa-teste { background: var(--soft); border-block: 1px solid var(--line); }
+#como, #teste, #demo, #transparencia, #time { scroll-margin-top: 84px; }
+.auth { display: flex; gap: 10px; }
+.tabela { overflow-x: auto; }
+
+/* ---------- tamanhos de tela: monitor, notebook, tablet, celular grande e celular pequeno ---------- */
+@media (min-width: 1600px) {
+  .wrap { max-width: 1280px; }
+}
+@media (max-width: 1100px) {
+  .hero-grid, .demo-grid { gap: 32px; }
+  .bar { gap: 14px; }
+}
+@media (max-width: 860px) {
+  .demo-grid .phone { order: 0; }
+  .hero { padding-block: 36px 48px; }
+  .scen button, .replies .btn, .tools .btn { min-height: 44px; }
+  #como, #teste, #demo, #transparencia, #time { scroll-margin-top: 120px; }
+}
+@media (max-width: 600px) {
+  section { padding-block: 44px; }
+  .cta .btn { width: 100%; text-align: center; }
+  .grid3, .numgrid, .steps { margin-top: 24px; }
+  .num b { font-size: 2.8rem; }
+  .card { padding: 18px; }
+  .team { grid-template-columns: 1fr 1fr; }
+  .empilha thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .empilha, .empilha tbody, .empilha tr, .empilha td { display: block; width: 100%; }
+  .empilha tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .empilha td { border: 0; padding: 2px 0; }
+}
+@media (max-width: 380px) {
+  .auth { gap: 6px; }
+  .btn.sm { padding: 8px 10px; font-size: 0.85rem; }
+  .logo svg { width: 88px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  header { position: static; }
 }

@@ -7,16 +7,18 @@ tenha validado (Turf): nunca se confia só no cliente.
 import json
 import logging
 import re
+import uuid
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
-from app import auth, config, db, db_site, plots as plots_mod, security
+from app import auth, config, db, db_site, exemplo, plots as plots_mod, security, teste
 from app.data import geocode as geo
 from app.delivery import deliver
+from app.message import simples
 from app.models import Producer
 
 log = logging.getLogger("balk.site")
@@ -24,6 +26,7 @@ TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 INVITES_PER_DAY = 3
 REPORTS_PER_DAY = 3
 invite_limiter = security.RateLimiter(INVITES_PER_DAY, 86400)  # por produtor
+test_report_limiter = security.RateLimiter(12, 86400)  # por conta de teste
 report_limiter_site = security.RateLimiter(REPORTS_PER_DAY, 86400)  # por produtor
 api = APIRouter(prefix="/api")
 pages = APIRouter()
@@ -61,7 +64,7 @@ def site_config():
     return {"consentimento": {"versao": c["versao"], "dados_localizacao": c["finalidades"]["dados_localizacao"],
                               "mensagens": c["finalidades"]["mensagens"], "status": c.get("status", "")},
             "mapa": config.map_tiles(), "limites": plots_mod.limits(), "culturas": crop_names(),
-            "brasil_bbox": plots_mod.BRASIL_BBOX, "telegram": _telegram_info()}
+            "brasil_bbox": plots_mod.BRASIL_BBOX, "exemplo": exemplo.publico(), "telegram": _telegram_info()}
 
 
 def _telegram_info():
@@ -69,7 +72,7 @@ def _telegram_info():
     bot = config.telegram_bot_username()
     if not (config.telegram_token() and bot):
         return None
-    return {"bot": "@" + bot, "link": f"https://t.me/{bot}?start=site"}
+    return {"bot": "@" + bot, "link": f"https://t.me/{bot}?start=site", "link_teste": f"https://t.me/{bot}?start=teste"}
 
 
 class SignupStart(BaseModel):
@@ -131,7 +134,7 @@ def magic_page(token: str, request: Request):
     if not link_limiter.check(security.client_ip(request)):
         raise HTTPException(429, "muitas requisições")
     if not TOKEN_RE.match(token):  # nada vindo da URL entra no HTML
-        raise HTTPException(404, "Link inválido, já usado ou expirado. Peça outro escrevendo MAPA no WhatsApp.")
+        raise HTTPException(404, "Link inválido, já usado ou expirado. Peça outro escrevendo MAPA na conversa com o BALK.")
     html = ('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<meta name="robots" content="noindex"><title>BALK: abrir o mapa</title>'
             '<link rel="stylesheet" href="/app/css/site.css"><body class="center"><main class="card">'
@@ -149,7 +152,7 @@ def magic_consume(token: str, request: Request):
         raise HTTPException(403, "Origem não permitida.")
     link = db_site.consume_magic_link(token) if TOKEN_RE.match(token) else None
     if link is None or db.get_producer(link["producer_id"]) is None:
-        raise HTTPException(404, "Link inválido, já usado ou expirado. Peça outro escrevendo MAPA no WhatsApp.")
+        raise HTTPException(404, "Link inválido, já usado ou expirado. Peça outro escrevendo MAPA na conversa com o BALK.")
     resp = RedirectResponse("/app/mapa.html", status_code=303)
     auth.open_session(resp, link["producer_id"])
     resp.headers["Cache-Control"] = "no-store"
@@ -167,7 +170,8 @@ class MeIn(BaseModel):
 
 def _me(p: Producer) -> dict:
     farm = db_site.get_farm(p.id)
-    return {"id": p.id, "name": p.name, "phone_final": p.phone[-4:], "state": p.state, "channel": p.channel, "crop": p.crop,
+    return {"id": p.id, "name": p.name, "teste": db.is_test_phone(p.phone),
+            "telegram_ligado": db.telegram_chat(p.phone) is not None, "phone_final": p.phone[-4:], "state": p.state, "channel": p.channel, "crop": p.crop,
             "farm": {"name": farm["name"], "delivery_name": farm["delivery_name"], "delivery_lat": farm["delivery_lat"],
                      "delivery_lon": farm["delivery_lon"]},
             "plots": len(db.list_plots(p.id)),
@@ -216,6 +220,12 @@ def plots_get(s: dict = Session):
     return {"talhoes": [_plot_out(x) for x in db.list_plots(s["producer_id"])]}
 
 
+def _report_allowed(p: Producer) -> bool:
+    """Cada relatório consulta clima e satélite: 3 por dia na conta comum; mais folga na de teste, que serve para experimentar."""
+    limiter = test_report_limiter if db.is_test_phone(p.phone) else report_limiter_site
+    return limiter.check(f"p{p.id}")
+
+
 def _plot_report(pid: int, plot_id: int) -> None:
     from app.service import send_plot_report
     try:
@@ -236,8 +246,8 @@ def plots_post(body: PlotBody, tasks: BackgroundTasks, s: dict = Session):
     plot = db.create_plot(pid, chk["name"], chk["geometry"], chk["area_ha"], chk["crop"], chk["planting_date"])
     out = _plot_out(plot)
     p = db.get_producer(pid)
-    if (p and p.state == "AGUARDA_TALHAO" and p.active and db.has_consent(p.phone, "mensagens")
-            and db.has_consent(p.phone, "dados_localizacao") and report_limiter_site.check(f"p{pid}")):
+    if (p and p.state in ("AGUARDA_TALHAO", "PEDE_LOCAL", "PEDE_CULTURA", "PEDE_PLANTIO") and p.active and db.has_consent(p.phone, "mensagens")
+            and db.has_consent(p.phone, "dados_localizacao") and _report_allowed(p)):
         # primeiro talhão confirmado no site: ativa como o /finish faz e a análise sai na hora, sem esperar o "Concluir"
         # nem um "Oi" no bot. Depois, o "Concluir" só guarda fazenda e ponto de entrega (não repete o relatório).
         plots = db.list_plots(pid)
@@ -246,7 +256,7 @@ def plots_post(body: PlotBody, tasks: BackgroundTasks, s: dict = Session):
                            crop=plots[0]["crop"] or p.crop, planting_date=plots[0]["planting_date"] or p.planting_date)
         tasks.add_task(_first_reports, pid)
         return {**out, "relatorio_a_caminho": True}
-    send = bool(p and p.state == "ATIVO" and p.active and report_limiter_site.check(f"p{pid}"))
+    send = bool(p and p.state == "ATIVO" and p.active and _report_allowed(p))
     if send:
         tasks.add_task(_plot_report, pid, plot["id"])
     return {**out, "relatorio_a_caminho": send}
@@ -297,7 +307,7 @@ def finish(body: FinishIn, tasks: BackgroundTasks, s: dict = Session):
     if not plots:
         raise HTTPException(422, "Desenhe pelo menos um talhão no mapa antes de concluir.")
     if not (db.has_consent(p.phone, "mensagens") and db.has_consent(p.phone, "dados_localizacao")):
-        raise HTTPException(403, "Falta o seu aceite. Refaça o cadastro pelo número de WhatsApp.")
+        raise HTTPException(403, "Falta o seu aceite. Refaça o cadastro pelo site.")
     c = __import__("shapely.geometry", fromlist=["shape"]).shape(plots[0]["geojson"]).centroid  # o maior talhão fixa o ponto
     first = p.state != "ATIVO"
     db.update_producer(p.id, lat=c.y, lon=c.x, location_precision="ponto", state="ATIVO", active=True, consent=True,
@@ -340,8 +350,10 @@ class ContactIn(BaseModel):
 @api.post("/contacts")
 def contact_add(body: ContactIn, s: dict = Session):
     """Convida um segundo contato (sucessor). Ele só recebe depois de responder SIM; nunca altera dados."""
-    from app.ingest.conversation import SUCCESSOR_ASKED, _active_reply
+    from app.ingest.conversation import SUCCESSOR_ASKED, TEST_NO_INVITE, _active_reply
     p = _producer(s)
+    if db.is_test_phone(p.phone):  # conta anônima não manda mensagem para terceiros
+        raise HTTPException(403, TEST_NO_INVITE)
     raw = "".join(c for c in body.phone if c.isdigit())
     if len(raw) < 10:
         raise HTTPException(422, "Não entendi o número. Escreva com DDD, só números.")
@@ -410,3 +422,91 @@ def me_delete(body: DeleteIn, response: Response, s: dict = Session):
     counts = db.delete_producer(s["producer_id"])
     auth.clear_session_cookie(response)
     return {"ok": True, "apagado": counts}
+
+
+# ------------------------------------------------------------------ conta de teste (app/teste.py)
+TEST_MESSAGES_PER_MIN = 20
+test_limiter = security.RateLimiter(120, 3600)  # por IP: contas de teste (avaliadores podem dividir a mesma rede)
+test_msg_limiter = security.RateLimiter(TEST_MESSAGES_PER_MIN, 60)  # por conta
+_test_busy: set[int] = set()  # contas com uma mensagem em processamento (uma análise por vez)
+
+
+@pages.get("/teste/entrar", include_in_schema=False)
+def test_enter_get():
+    return RedirectResponse("/app/teste.html", status_code=303)
+
+
+@pages.post("/teste/entrar")
+def test_enter(request: Request, nome: str = Form("", max_length=80)):
+    """Login simplificado: um botão e, se a pessoa quiser, o nome. Abre (ou retoma) a conta de teste e segue para o tutorial.
+    É um formulário comum: funciona mesmo sem JavaScript."""
+    if not auth.same_origin(request):
+        raise HTTPException(403, "Origem não permitida.")
+    resp = RedirectResponse("/app/tutorial.html", status_code=303)
+    resp.headers["Cache-Control"] = "no-store"
+    s = db_site.get_session(request.cookies.get(auth.COOKIE, ""))
+    if s and db.get_producer(s["producer_id"]):  # já está dentro (teste ou conta de verdade): não cria outra
+        p = db.get_producer(s["producer_id"])
+        if db.is_test_phone(p.phone) and simples.nome_limpo(nome):
+            db.update_producer(p.id, name=simples.nome_limpo(nome))
+        return resp
+    if not test_limiter.check(security.client_ip(request)):
+        raise HTTPException(429, "Muitos testes abertos deste acesso. Tente de novo em alguns minutos ou abra o bot no Telegram.")
+    auth.open_session(resp, teste.criar(consentiu=True, nome=nome).id)
+    return resp
+
+
+def _test_producer(s: dict) -> Producer:
+    p = _producer(s)
+    if not db.is_test_phone(p.phone):
+        raise HTTPException(403, "Esta conversa é só para a conta de teste. A sua conta fala pelo bot do Telegram.")
+    return p
+
+
+def _test_view(p: Producer, after: int = 0) -> dict:
+    from app.ingest.conversation import TEST_HELLO, quick_replies
+    msgs = [m for m in reversed(db.list_messages(p.id, limit=200)) if m["id"] > after]
+    out = [{"id": m["id"], "de": "voce" if m["direction"] == "in" else "balk", "texto": m["content"], "hora": (m["created_at"] or "")[11:16],
+            "relatorio": f"/r/{m['report_token']}" if m["direction"] == "out" and m.get("report_token") else None} for m in msgs]
+    return {"estado": p.state, "saudacao": TEST_HELLO, "mensagens": out, "ocupado": p.id in _test_busy,
+            "respostas": [b for row in quick_replies(p) for b in row], "telegram_ligado": db.telegram_chat(p.phone) is not None}
+
+
+@api.get("/teste")
+def test_state(depois: int = 0, s: dict = Session):
+    """Estado do teste e as mensagens (as mesmas que vão para o Telegram, quando ele está ligado)."""
+    return _test_view(_test_producer(s), depois)
+
+
+@api.post("/teste/telegram")
+def test_telegram(s: dict = Session):
+    """Link do bot já ligado a esta conta de teste."""
+    return {"link": teste.link_telegram(_test_producer(s))}
+
+
+class TestMessage(BaseModel):
+    texto: str = Field(..., min_length=1, max_length=300)
+
+
+def _test_process(pid: int, phone: str, text: str) -> None:
+    from app.webhooks import Incoming, process_whatsapp
+    try:
+        process_whatsapp(Incoming(f"site-{uuid.uuid4().hex}", phone, text))
+    except Exception:  # noqa: BLE001
+        log.exception("conversa de teste falhou (produtor %s)", pid)
+        deliver(pid, phone, "whatsapp", "Tive um problema agora. Tente de novo em instantes.", kind="reply")
+    finally:
+        _test_busy.discard(pid)
+
+
+@api.post("/teste/mensagem")
+def test_message(body: TestMessage, tasks: BackgroundTasks, s: dict = Session):
+    """Uma mensagem para o BALK pela conversa do site. Passa pelo MESMO caminho do webhook do Telegram."""
+    p = _test_producer(s)
+    if p.id in _test_busy:
+        raise HTTPException(409, "Ainda estou respondendo a mensagem anterior. Aguarde um instante.")
+    if not test_msg_limiter.check(f"p{p.id}"):
+        raise HTTPException(429, "Muitas mensagens seguidas. Aguarde um minuto.")
+    _test_busy.add(p.id)
+    tasks.add_task(_test_process, p.id, p.phone, body.texto.strip())
+    return {"ok": True}

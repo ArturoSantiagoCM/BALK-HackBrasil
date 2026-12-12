@@ -30,7 +30,7 @@ def test_conversa_pelo_simulador_gera_relatorio_ao_ficar_ativo():
     r = say("20/07")
     assert r["became_active"]
     rel = [m for m in r["messages"] if m["kind"] == "report"][0]
-    assert "Não substitui um engenheiro agrônomo" in rel["text"] and "soja" in rel["text"].lower()
+    assert "fale com um engenheiro agrônomo" in rel["text"] and "soja" in rel["text"].lower()
     assert rel["media_url"].endswith("/img/mapa.png") and "/r/" in rel["media_url"]
     assert "http" in rel["text"].rstrip().split("\n")[-1]  # a mensagem termina com o link do relatório
     png = client.get(rel["media_url"].replace("http://localhost:8000", ""))
@@ -48,7 +48,7 @@ def test_csv_da_cooperativa_gera_5_relatorios():
         if rel["channel"] == "sms":
             assert len(rep) <= 160 and rep.isascii()
         else:
-            assert "Não substitui" in rep and "Indicadas" not in rep.replace("Mais indicadas", "")
+            assert "fale com um engenheiro agrônomo" in rep
 
 
 def test_json_e_csv_com_erro_por_linha():

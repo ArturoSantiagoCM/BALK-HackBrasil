@@ -7,7 +7,7 @@ import logging
 import time
 from typing import Optional
 
-from app import db
+from app import config, db
 from app.channels import ConsoleChannel, TelegramNotLinked, get_channel, is_fictitious, is_real_provider
 from app.security import mask_phone
 
@@ -25,6 +25,10 @@ def deliver(producer_id: Optional[int], phone: str, channel: str, text: str, *, 
     `log_text`: o que fica gravado em `messages` quando o texto enviado tem segredo (ex.: o código de verificação).
     `purpose`: "code" ou "invite" escolhe o template do WhatsApp próprio da finalidade (fora da janela de 24 h)."""
     mid = db.log_message(producer_id, phone, "out", channel, kind, log_text or text, type_, confidence, evidence, report_token)
+    if db.is_test_phone(phone) and not (config.telegram_token() and db.telegram_chat(phone)):
+        # conta de teste sem o bot aberto: a mensagem aparece na conversa do site, que lê este mesmo registro
+        db.update_message(mid, state="sent")
+        return {"ok": True, "channel": "site", "message_id": mid, "error": ""}
     extra = {"purpose": purpose} if purpose else {}
     err = ""
     for attempt in range(RETRIES):

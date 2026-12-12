@@ -50,13 +50,17 @@ def build_local_package(producer: Producer, now: Optional[datetime] = None, poly
     mode = config.data_mode()
     ph = polygon_hash(polygon) if polygon else None
     seed = producer.id if not key else producer.id * 1000 + int(key.rsplit("p", 1)[-1] or 0)  # talhões diferentes, cenas diferentes
+    from app import exemplo
+    if _fresh(meta, now, "earth-search", ph):
+        return out
+    if exemplo.copiar_pacote(polygon, out, now):  # área de exemplo: dados reais já guardados no repositório
+        _stamp(meta, ph)
+        return out
     if mode == "simulado":
         if _fresh(meta, now, "simulado", ph):
             return out
         simulated.make_synthetic_package(out, producer.lat, producer.lon, seed=seed, today=now)
         _stamp(meta, ph)
-        return out
-    if _fresh(meta, now, "earth-search", ph):
         return out
     try:
         from app.data.sentinel import fetch_sentinel_clip

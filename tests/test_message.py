@@ -39,9 +39,8 @@ def test_todo_alerta_sai_em_whatsapp_e_sms_nos_3_idiomas(lang):
 def test_whatsapp_pt_tem_acao_motivo_confianca_e_como_responder():
     wa = render(evaluate_spraying(Weather(hours=make_hours()), now=NOW), "whatsapp", "pt")
     linhas = wa.splitlines()
-    assert "Pulverize" in linhas[0] and "11h" in linhas[0]
-    assert "km/h" in linhas[1]
-    assert "Confiança" in linhas[2] and "Responda 1" in linhas[2]
+    assert linhas[0] == "Bom momento para pulverizar: hoje de manhã." and "vento" in linhas[1]
+    assert "Responda 1" in linhas[2]
     assert len(wa) <= 260  # cabe na tela do celular sem rolar
 
 
@@ -68,10 +67,10 @@ def test_relatorio_tem_aviso_fixo_e_sms_curto():
                  map_url="/maps/1.png")
     for lang in ("pt", "es", "en"):
         wa = render(rep, "whatsapp", lang)
-        assert "/maps/1.png" in wa and "72/100" in wa
-        assert len(wa.splitlines()) <= 6, wa  # curto: os detalhes ficam no relatório do link
+        assert "/maps/1.png" in wa and (lang == "pt" or "72/100" in wa)
+        assert len(wa.splitlines()) <= 7, wa  # curto: os detalhes ficam no relatório do link
     wa = render(rep, "whatsapp", "pt")
-    assert "Não substitui um engenheiro agrônomo" in wa and "Atenção: a chuva histórica" in wa and "(boa)" in wa
+    assert "fale com um engenheiro agrônomo" in wa and "O que eu recomendo: a chuva dessa época" in wa and "bom para a soja" in wa
     sms = render(rep, "sms", "pt")
     assert len(sms) <= 160 and sms.isascii() and "72/100" in sms
 
@@ -126,11 +125,9 @@ def test_empate_na_frente_aparece_como_empate():
     def v(c, s):
         return Viability(crop=c, score=s, factors={"chuva_mm": 0.0, "temp_media_c": 0.9}, limiting_factor="chuva_mm",
                          orientation="x", confidence="media")
-    txt = render(Report(ranking=[v("soja", 40), v("milho", 40), v("feijao", 40)], stats=None), "whatsapp", "pt")
-    assert "Empatam na frente, com nota 40/100: soja, milho e feijão." in txt
-    assert "Nota limitada a 40: chuva fora da faixa que essas culturas toleram." in txt
+    txt = render(Report(ranking=[v("soja", 40), v("milho", 40), v("feijao", 40)], stats=None), "whatsapp", "es")
+    assert "Empatan adelante, con nota 40/100: soja, maíz y frijol." in txt
     txt = render(Report(ranking=[v("feijao", 40), v("soja", 40), v("milho", 40)], stats=None, crop_pref="feijao",
                         crop_source="talhao"), "whatsapp", "pt")
-    assert txt.splitlines()[1].startswith("Feijão (a que você escolheu para este talhão): nota 40/100")
-    assert "Nota parecida: soja (40) e milho (40)" in txt
+    assert "Esse lugar não é bom para o feijão" in txt
     assert render(Report(ranking=[v("soja", 40)], stats=None), "sms", "pt").startswith("BALK: sem cultura informada")

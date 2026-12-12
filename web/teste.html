@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Começar o teste do BALK, sem telefone e sem senha</title>
+  <meta name="description" content="Entre no teste do BALK com um clique, sem telefone, e-mail ou senha, e siga o tutorial até o Telegram.">
+  <link rel="stylesheet" href="/app/css/site.css">
+  <link rel="shortcut icon" href="/app/assets/favicon.png" type="image/x-icon">
+</head>
+
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topo">
+    <div class="wrap">
+      <a class="logo" href="/" aria-label="BALK, voltar ao início"><svg width="134" height="58" viewBox="0 0 134 58" role="img" aria-label="BALK"><text x="8" y="36" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="40" font-weight="400" letter-spacing="3" class="logo-t">BALK</text> <rect x="2" y="41" width="3" height="12" fill="#FFDF00" /> <rect x="8" y="44" width="50" height="3" fill="#009C3B" /> <circle cx="66" cy="45.5" r="4.5" fill="#FFDF00" stroke="#009C3B" stroke-width="2" /> <rect x="74" y="44" width="50" height="3" fill="#FFDF00" /> <rect x="127" y="41" width="3" height="12" fill="#009C3B" /> </svg></a>
+      <nav aria-label="Páginas"><a href="/">Início</a> <a href="/app/exemplo.html">Exemplo</a> <a href="/app/teste.html" aria-current="page">Começar o teste</a> <a href="/app/tutorial.html">Tutorial</a> <a href="/app/meus.html">Minha área</a></nav>
+    </div>
+  </header>
+  <main class="wrap" id="conteudo">
+    <p class="eyebrow">Passo 1 de 3</p>
+    <h1>Comece o teste com um clique</h1>
+    <p>Você não precisa informar telefone, e-mail ou senha. O botão abaixo abre uma conta de teste e leva ao tutorial.</p>
+
+    <section class="card destaque" aria-labelledby="entrar-t">
+      <h2 id="entrar-t">Entrar no teste</h2>
+      <form method="post" action="/teste/entrar">
+        <label for="nome">Como podemos chamar você? (opcional)</label>
+        <input id="nome" name="nome" type="text" maxlength="40" autocomplete="given-name" placeholder="Ex.: Maria">
+        <button class="btn grande" type="submit">Começar o teste grátis</button>
+      </form>
+      <p class="suave">Ao clicar, você concorda que o BALK use o nome que você escrever e o local que você escolher no teste para analisar clima,
+        satélite, solo e relevo, e mostre as respostas aqui e no Telegram. A conta de teste é apagada em 7 dias.
+        Leia os <a href="/app/termos.html">termos de uso</a> e a <a href="/app/privacidade.html">política de privacidade</a>.</p>
+    </section>
+
+    <h2>O que acontece depois</h2>
+    <ol class="passos">
+      <li><strong>Você entra no tutorial.</strong> Ele já traz uma área de exemplo, então não é preciso desenhar nada no
+        primeiro teste.</li>
+      <li><strong>Você vê a primeira análise no site.</strong> Um botão analisa a área de exemplo e mostra a
+        recomendação e o link da análise completa.</li>
+      <li><strong>Você abre o BALK no Telegram e manda Oi.</strong> A análise chega na hora. Depois você escolhe a sua própria
+        lavoura.</li>
+    </ol>
+
+    <h2>Quer usar na sua lavoura?</h2>
+    <p>A conta de teste serve para conhecer o BALK. Para receber avisos da sua lavoura todos os dias,
+      <a href="/app/cadastro.html">crie uma conta com o seu celular</a>.</p>
+    <p>Prefere só olhar? <a href="/app/exemplo.html">Veja o exemplo pronto, sem entrar</a>.</p>
+  </main>
+
+  <footer class="rodape">BALK · Hack Brasil 2026 · protótipo de demonstração ·
+    <a href="/app/termos.html">Termos de uso</a> · <a href="/app/privacidade.html">Privacidade</a></footer>
+</body>
+
+</html>

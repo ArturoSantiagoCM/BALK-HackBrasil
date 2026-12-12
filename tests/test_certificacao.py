@@ -24,7 +24,7 @@ def _cadastrar_por_whatsapp(tel=TEL):
 def test_whatsapp_cadastro_relatorio_alerta_resposta_e_pedido_de_agronomo_ficam_ligados():
     r = _cadastrar_por_whatsapp()
     rel = [m for m in r["messages"] if m["kind"] == "report"]
-    assert r["became_active"] and rel and "/r/" in rel[0]["text"] and len(rel[0]["text"].splitlines()) <= 8  # curto + link
+    assert r["became_active"] and rel and "/r/" in rel[0]["text"] and len(rel[0]["text"].splitlines()) <= 11  # curto + link
     OUTBOX.clear()
     enviados = run_daily(NOW)
     meus = [e for e in enviados if e["phone"] == TEL]
@@ -35,7 +35,7 @@ def test_whatsapp_cadastro_relatorio_alerta_resposta_e_pedido_de_agronomo_ficam_
     assert client.post("/simulate", json={"phone": TEL, "text": "2"}).json()["reply"].startswith("Certo")
     ped = client.get("/escalations").json()[0]
     assert ped["phone"] == TEL and "aviso de" in ped["note"] and "/r/" in ped["note"]  # a equipe sabe sobre o quê e abre o relatório
-    m = client.get("/metricas").json()
+    m = client.get("/metricas", params={"dias": 3650}).json()
     assert m["avisos_enviados"] >= 1 and m["respostas_vou_fazer"] == 1 and m["pedidos_de_agronomo"] == 1 and m["taxa_de_resposta_pct"] > 0
     tok = ped["note"].split("/r/")[1].strip()
     assert client.get(f"/r/{tok}").status_code == 200

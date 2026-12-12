@@ -18,24 +18,23 @@ colheita e melhor hora de saída da carga.
 | **Repositório** | <https://github.com/ArturoSantiagoCM/BALK-HackBrasil> (branch `main`) |
 
 **Como o júri testa, em 5 minutos:**
-1. **No navegador:** abra a demo. Na página inicial, a seção *Demonstração* mostra o que o produtor recebe e a conta
-   de cada recomendação. O **simulador completo** (`/demo/index.html`) tem dois celulares na tela e os painéis da
-   equipe e da cooperativa. Nada é enviado de verdade.
-2. **No seu celular, pelo Telegram:** em *Criar conta*, abra o bot do BALK no Telegram, toque em **Iniciar** e em
-   **Compartilhar meu número**. Volte ao site, peça o código (chega no bot), desenhe um talhão e conclua. O relatório
-   do talhão chega no bot, com o mapa e o link do relatório completo. Responda **SEMANAL** e depois **DIARIO** para
-   ver a troca de frequência.
-3. **Pela conversa:** mande **Oi** para o bot e faça o cadastro respondendo às perguntas (pin de localização,
+1. **Sem entrar:** abra o [exemplo pronto](https://balk-demo.onrender.com/app/exemplo.html), uma análise real de um campo
+   público de pesquisa, com os dados, os mapas e a conta da nota.
+2. **Com um clique:** em [Começar o teste](https://balk-demo.onrender.com/app/teste.html), entre sem telefone, e-mail ou
+   senha. O tutorial analisa a área de exemplo no próprio site e leva ao bot **@BALK_demo_bot** no Telegram: mande **Oi** e a análise chega na hora. Lá o local
+   pode ser a área de exemplo (**EXEMPLO**), latitude e longitude (**-23.1998, -51.1736**) ou o desenho no mapa (**MAPA**).
+3. **Conta de produtor:** no bot, toque em **Compartilhar meu número**, mande **Oi** e faça o cadastro respondendo às perguntas (pin de localização,
    cultura, data do plantio).
 
-O servidor gratuito dorme depois de 15 minutos sem acesso: o primeiro acesso pode levar cerca de 1 minuto.
+O servidor gratuito dorme depois de 15 minutos sem acesso. Para evitar isso, o próprio servidor pede `/health` a cada 5
+minutos (`app/keepalive.py`), e o GitHub faz o mesmo pedido de fora (`.github/workflows/keepalive.yml`).
 
 ### Canais de mensagem: o que está na entrega e o que vem depois
 
 | Canal | Estado | Detalhe |
 |---|---|---|
 | **Telegram** (bot oficial) | **Funcionando na demo pública** | Faz tudo o que o WhatsApp faria: cadastro pela conversa, código do site, relatório com mapa, análise diária, avisos e respostas 1/2. É o canal da demonstração porque o júri consegue testar no próprio celular, sem chip e sem custo |
-| **WhatsApp** | **Próximo passo** | O produto é pensado para o WhatsApp. O código fala com a API oficial da Meta (WhatsApp Cloud API, com templates aprovados) e com o OpenWA, um gateway para testes. Com o OpenWA, funcionou num computador da equipe com um número de teste (aparece no vídeo). Falta uma conta da Meta com número verificado e templates aprovados |
+| **WhatsApp** | **No futuro** | O produto é pensado para o WhatsApp. O código fala com a API oficial da Meta (WhatsApp Cloud API, com templates aprovados) e com o OpenWA, um gateway para testes. Com o OpenWA, funcionou num computador da equipe com um número de teste (aparece no vídeo). Falta uma conta da Meta com número verificado e templates aprovados |
 | **SMS** | **Próximo passo** | Pensado para quem não tem internet: mensagem de até 160 caracteres, sem acento. O código tem a Twilio e um celular-ponte (um Android com chip e o app SMS Gateway for Android), testados com respostas simuladas. Não está na demo pública. Em produção, o caminho é um provedor de SMS nacional com número próprio |
 
 Os três canais usam a mesma conversa e as mesmas mensagens: trocar de canal não muda a lógica.
@@ -88,6 +87,8 @@ FastAPI decide, o motor espacial calcula, os canais só entregam. Toda a lógica
 | `app/message/` | M6: textos fixos em pt/es/en, SMS de até 160 caracteres, validador, IA de redação opcional |
 | `app/logistics/` | M7: rota (OSRM), melhor hora de saída, frete, previsão da cooperativa |
 | `app/schedule.py` | Análise periódica, comandos de frequência e agendador interno |
+| `app/teste.py`, `app/exemplo.py`, `app/agentes.py` | Conta de teste sem telefone (apagada em 7 dias), área de exemplo com dados reais guardados, `robots.txt`, `sitemap.xml` e `llms.txt` para agentes de IA |
+| `demo/gerar_exemplo.py` | Regera `web/exemplo.html` e `web/exemplo/` a partir de `demo/area_exemplo/` (`DATA_MODE=real python -m demo.gerar_exemplo`) |
 | `app/channels.py`, `app/delivery.py`, `app/webhooks.py` | Canais (Telegram, WhatsApp da Meta, OpenWA, Twilio, celular-ponte, console), entrega com repetição e reserva, webhooks assinados |
 | `app/auth.py`, `app/site_api.py`, `web/` | Site: código de 6 dígitos (sem senha), mapa para desenhar talhões, minha área, histórico por safra |
 | `app/report/` | Relatório detalhado do link: dados, mapas, a conta da nota e o porquê de cada aviso |

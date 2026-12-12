@@ -11,7 +11,7 @@ import os
 from datetime import datetime
 from typing import Optional
 
-from app import config, db, db_site, report
+from app import config, db, db_site, exemplo, report, viability
 from app.alerts import evaluate
 from app.data.climate import get_climate_history, mean_monthly_rain
 from app.data.package import build_local_package
@@ -19,7 +19,7 @@ from app.data.weather import get_weather
 from app.delivery import deliver
 from app.engine import analyze
 from app.geo.relations import water_attention, water_balance
-from app.message import render, with_link
+from app.message import render, simples, with_link
 from app.message.templates import Report, weather_days
 from app.viability import rank_crops
 
@@ -28,6 +28,15 @@ log = logging.getLogger("balk.service")
 
 def _use_ai() -> bool:
     return bool(os.getenv("ANTHROPIC_API_KEY")) and os.getenv("USE_AI_POLISH", "1") == "1"
+
+
+def _fora_do_ideal(stats, climate, crop: str, month: Optional[int]) -> dict:
+    """Para cada fator fora da faixa ideal da cultura, diz se está acima ou abaixo (a mensagem simples usa só isso)."""
+    cfg = viability.load_crops().get(crop)
+    if cfg is None:
+        return {}
+    return {r["id"]: "acima" if r["valor"] > r["faixa"]["c"] else "abaixo" for r in viability.explain_crop(stats, climate, cfg, month)
+            if r["valor"] is not None and not r["faixa"]["b"] <= r["valor"] <= r["faixa"]["c"]}
 
 
 def _work_key(pid: int, plot: Optional[dict]) -> Optional[str]:
@@ -143,9 +152,11 @@ def _analyze_unit(p, plot: Optional[dict], full: bool, now: datetime, multi: boo
                       skip=None if first_on_weather else {"pulverizacao"})
     messages = []
     if full:
+        foco = (p.crop if any(v.crop == p.crop for v in ranking) else max(ranking, key=lambda v: v.score).crop) if ranking else None
+        fora = _fora_do_ideal(stats, climate, foco, month) if foco else None
         so_clima = stats is None and not sem_imagem  # cadastro por município: relatório do clima dos próximos dias
         rep = Report(ranking=ranking, stats=stats, crop_pref=p.crop, map_url=None, only_weather=stats is None,
-                     relations=relations_, sem_imagem=sem_imagem, plot_name=label, crop_source=crop_source,
+                     relations=relations_, sem_imagem=sem_imagem, plot_name=label, crop_source=crop_source, fora=fora, exemplo=polygon == exemplo.area()["geometry"],
                      weather_days=weather_days(weather.hours, now.date()) if so_clima else None)
         messages.append({"kind": "report", "type": "relatorio", "text": render(rep, p.channel, p.lang),
                          "sms_text": render(rep, "sms", p.lang), "media_url": None, "confidence": None, "evidence": None,
@@ -159,6 +170,8 @@ def _analyze_unit(p, plot: Optional[dict], full: bool, now: datetime, multi: boo
         report_url, token = _make_report(p, now, weather, stats, ranking, climate, alerts, relations_, messages, full, plot,
                                          extras={"referencia_vigor": hist, "safras": safras})
         for m in messages:
+            if p.channel != "sms" and p.lang == "pt":  # o nome entra só aqui, depois da redação: nunca vai para serviço externo
+                m["text"] = simples.saudar(m["text"], p.name)
             m["text"] = with_link(m["text"], p.channel, p.lang, report_url)
             m["report_token"], m["plot_id"], m["plot_name"] = token, plot_id, plot_name
             if m["kind"] == "report" and stats is not None and p.channel == "whatsapp":
@@ -236,7 +249,7 @@ def send_plot_report(pid: int, plot_id: int, now: Optional[datetime] = None) -> 
     return out
 
 
-def run_daily(now: Optional[datetime] = None, errors: Optional[list] = None) -> list[dict]:
+def run_daily(now: Optional[datetime] = None, errors: Optional[list] = None, skip=None) -> list[dict]:
     """O ciclo diário: para cada produtor ativo, analisa, entrega (com reserva por SMS), registra e copia ao sucessor.
 
     Um produtor que falha (clima fora do ar, erro interno) é pulado e anotado em `errors`: os outros continuam,
@@ -245,6 +258,10 @@ def run_daily(now: Optional[datetime] = None, errors: Optional[list] = None) -> 
     now = now or datetime.now()
     sent = []
     for p in db.list_active():
+        if skip and skip(p.phone):
+            continue
+        if db.is_test_phone(p.phone) and not db.telegram_chat(p.phone):
+            continue  # conta de teste que ficou só no site: não há para onde enviar
         try:
             res = analyze_producer(p.id, full=False, now=now)
         except Exception as e:  # noqa: BLE001

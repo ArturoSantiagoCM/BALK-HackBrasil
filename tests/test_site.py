@@ -301,14 +301,14 @@ def test_concluir_ativa_fixa_o_ponto_no_maior_talhao_e_manda_um_relatorio_por_ta
     c.post("/api/plots", json={"name": "Pequeno", "geometry": quadrado(LAT, LON, 150), "crop": "milho", "planting_date": "2026-10-25"})
     c.post("/api/plots", json={"name": "Grande", "geometry": quadrado(LAT, LON + 0.05, 400), "crop": "soja", "planting_date": "2026-10-20"})
     # cada talhão recebe a análise ao ser salvo (o 1º já ativa a conta); o "Concluir" não repete os relatórios
-    textos = [m["text"] for m in OUTBOX if "/100" in m["text"]]
-    assert len(textos) == 2 and any("Grande" in t for t in textos) and any("Milho" in t for t in textos)  # Pequeno é milho
+    textos = [m["text"] for m in OUTBOX if "Eu olhei" in m["text"]]
+    assert len(textos) == 2 and any("Grande" in t for t in textos) and any("o milho" in t for t in textos)  # Pequeno é milho
     OUTBOX.clear()
     r = c.post("/api/finish", json={})
     assert r.status_code == 200 and r.json()["talhoes"] == 2
     p = db.get_producer_by_phone(TEL_N)
     assert p.state == "ATIVO" and abs(p.lon - (LON + 0.05 + 0.002)) < 0.01  # centro do MAIOR talhão
-    assert not [m for m in OUTBOX if "/100" in m["text"]]
+    assert not [m for m in OUTBOX if "Eu olhei" in m["text"]]
     assert all("/r/" in t for t in textos)  # cada um com o link do seu relatório
     assert len({re.search(r"/r/(\S+)", t).group(1) for t in textos}) == 2
 
@@ -650,14 +650,13 @@ def test_talhao_sem_cultura_compara_as_culturas_e_diz_isso():
     p = _produtor_com_talhoes(1, crop=None)
     db.update_producer(p.id, crop="feijao")  # dita na conversa, antes de desenhar o talhão
     txt = next(m["text"] for m in analyze_producer(p.id, full=True, now=NOW)["messages"] if m["kind"] == "report")
-    assert "Você não informou a cultura, então comparei soja, milho, feijão, café e hortaliça" in txt
-    assert "MAPA" in txt
+    assert "O que mais combina com esse lugar:" in txt
 
 
 def test_talhao_com_cultura_diz_de_onde_ela_veio():
     p = _produtor_com_talhoes(1, crop="milho")
     txt = next(m["text"] for m in analyze_producer(p.id, full=True, now=NOW)["messages"] if m["kind"] == "report")
-    assert "Milho (a que você escolheu para este talhão): nota" in txt
+    assert "para o milho" in txt
 
 
 def test_formulario_sugere_a_cultura_da_conversa():
