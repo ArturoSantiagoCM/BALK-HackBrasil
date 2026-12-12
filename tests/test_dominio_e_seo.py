@@ -23,7 +23,11 @@ def _demo(monkeypatch):
 def test_teste_abre_pelo_dominio_publico(monkeypatch):
     _demo(monkeypatch)
     c = TestClient(create_app(), base_url="https://balk-demo.onrender.com")  # o repasse troca o Host; o navegador manda o Origin público
-    assert c.post("/teste/entrar", headers={"Origin": W}, follow_redirects=False).status_code == 303
+    r = c.post("/teste/entrar", headers={"Origin": W}, follow_redirects=False)
+    assert r.status_code == 200 and "balk_session=" in r.headers["set-cookie"]  # sem 303: o repasse o seguiria e perderia o cookie
+    assert 'http-equiv="refresh" content="0;url=/app/tutorial.html"' in r.text
+    direto = TestClient(create_app(), base_url="https://balk-demo.onrender.com")
+    assert direto.post("/teste/entrar", headers={"Origin": "https://balk-demo.onrender.com"}, follow_redirects=False).status_code == 303
     assert c.post("/api/teste/mensagem", json={"texto": "EXEMPLO"}, headers={"Origin": W}).status_code == 200
     assert c.post("/teste/entrar", headers={"Origin": "https://golpe.workers.dev"}, follow_redirects=False).status_code == 403
 

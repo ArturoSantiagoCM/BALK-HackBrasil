@@ -11,6 +11,8 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
+from urllib.parse import urlparse
+
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
@@ -127,6 +129,17 @@ def signup_verify(body: SignupVerify, request: Request, response: Response):
     return {"ok": True, "estado": p.state, "talhoes": len(db.list_plots(p.id))}
 
 
+def _seguir(request: Request, destino: str) -> Response:
+    """Leva à próxima página depois de abrir a sessão. No acesso direto é um 303 comum. Pelo domínio público, o repasse do
+    Cloudflare seguiria o 303 por conta própria e perderia o cookie: ali a resposta é uma página que abre o destino."""
+    if urlparse(request.headers.get("origin") or "").netloc in ("", request.headers.get("host", "")):
+        return RedirectResponse(destino, status_code=303)
+    return HTMLResponse('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                        f'<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={destino}"><title>BALK: abrindo</title>'
+                        '<link rel="stylesheet" href="/app/css/site.css"><body class="center"><main class="card"><h1>BALK</h1>'
+                        f'<p>Pronto. <a class="btn" href="{destino}">Continuar</a></p></main></body></html>')
+
+
 @pages.get("/m/{token}", response_class=HTMLResponse)
 def magic_page(token: str, request: Request):
     """Página intermediária do link do WhatsApp. O GET NÃO consome o link (robôs de pré-visualização do WhatsApp também fazem
@@ -153,7 +166,7 @@ def magic_consume(token: str, request: Request):
     link = db_site.consume_magic_link(token) if TOKEN_RE.match(token) else None
     if link is None or db.get_producer(link["producer_id"]) is None:
         raise HTTPException(404, "Link inválido, já usado ou expirado. Peça outro escrevendo MAPA na conversa com o BALK.")
-    resp = RedirectResponse("/app/mapa.html", status_code=303)
+    resp = _seguir(request, "/app/mapa.html")
     auth.open_session(resp, link["producer_id"])
     resp.headers["Cache-Control"] = "no-store"
     return resp
@@ -442,7 +455,7 @@ def test_enter(request: Request, nome: str = Form("", max_length=80)):
     É um formulário comum: funciona mesmo sem JavaScript."""
     if not auth.same_origin(request):
         raise HTTPException(403, "Origem não permitida.")
-    resp = RedirectResponse("/app/tutorial.html", status_code=303)
+    resp = _seguir(request, "/app/tutorial.html")
     resp.headers["Cache-Control"] = "no-store"
     s = db_site.get_session(request.cookies.get(auth.COOKIE, ""))
     if s and db.get_producer(s["producer_id"]):  # já está dentro (teste ou conta de verdade): não cria outra
