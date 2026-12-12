@@ -164,6 +164,7 @@ class Report:
     crop_source: Optional[str] = None  # "talhao" ou "cadastro": de onde veio a cultura analisada; None = não informada
     fora: Optional[dict] = None  # fator fora do ideal -> "acima" ou "abaixo" (para dizer se é água demais ou de menos)
     exemplo: bool = False  # a área de exemplo do site: a mensagem não diz "a sua lavoura"
+    sem_clima: bool = False  # a previsão não respondeu: a mensagem diz isso e não fala da chuva que vem
     weather_days: Optional[list] = None  # cadastro por município: resumo do clima dos próximos dias (weather_days())
 
 

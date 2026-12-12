@@ -42,7 +42,7 @@ ROOT = config.ROOT
 internal = APIRouter(dependencies=[Depends(security.require_api_key)])
 public = APIRouter()
 demo = APIRouter(dependencies=[Depends(security.require_api_key_outside_demo)])  # em BALK_ENV=demo abre sem chave
-report_limiter = security.RateLimiter(60, 60)
+report_limiter = security.RateLimiter(600, 60)  # cada relatório pede ~10 imagens, e pelo Cloudflare o IP é dividido
 webhook_limiter = security.RateLimiter(600, 60)
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 IMG_RE = re.compile(r"^[a-z0-9_]{1,32}\.png$")
@@ -132,7 +132,7 @@ def _conversation(body: ConversationIn) -> dict:
 
 
 # ------------------------------------------------------------------ públicas
-@public.get("/health")
+@public.api_route("/health", methods=["GET", "HEAD"])
 def health():
     """Vivo? (para o balanceador e o Docker). Em production não revela configuração."""
     if config.is_production():
@@ -308,10 +308,16 @@ def _load_report(token: str, request: Request) -> dict:
 def report_page(token: str, request: Request):
     """Relatório detalhado: dados coletados, mapas, a conta da nota e o porquê de cada alerta."""
     data = _load_report(token, request)
-    out = report.ensure_images(data)
-    data["imagens"] = report.load_images_meta(out)
+    cab = dict(_SEC)
+    if (config.is_demo() or config.is_production()) and not report.images_ready(data):
+        report.draw_in_background(data)  # o texto e os números abrem já; a página se atualiza até os mapas ficarem prontos
+        data["imagens_pendentes"], cab["Refresh"] = True, "15"
+        out = report.report_dir(data["_producer_id"], token)
+    else:
+        out = report.ensure_images(data)
+        data["imagens"] = report.load_images_meta(out)
     return HTMLResponse(report.render_page(data, out, f"/r/{token}/img", inline=False, expires_at=data["_expires_at"]),
-                        headers=_SEC)
+                        headers=cab)
 
 
 @public.get("/h/{token}", response_class=HTMLResponse)
@@ -702,7 +708,7 @@ def demo_logistics(body: LogisticsIn):
 WEB = ROOT / "web"
 
 
-@public.get("/", include_in_schema=False)
+@public.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 def landing():
     """Página inicial do site (o simulador da demo fica em /demo/index.html, só fora de produção)."""
     return FileResponse(WEB / "index.html")

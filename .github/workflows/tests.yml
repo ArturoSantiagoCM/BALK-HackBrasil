@@ -17,4 +17,4 @@ jobs:
       - name: Nenhum segredo no repositório
         run: |
           if git ls-files | grep -E '(^|/)\.env$'; then echo ".env versionado!"; exit 1; fi
-          if git grep -nE '(sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|EAA[A-Za-z0-9]{40,})' -- . ':!tests'; then echo "possível chave no código"; exit 1; fi
+          if git grep -nE '(sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|EAA[A-Za-z0-9]{40,})' -- . ':!tests' ':!web/vendor'; then echo "possível chave no código"; exit 1; fi

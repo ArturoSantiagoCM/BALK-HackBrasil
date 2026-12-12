@@ -19,6 +19,7 @@ import base64
 import itertools
 import logging
 import os
+import threading
 from typing import Optional
 
 import requests
@@ -181,10 +182,17 @@ class TelegramChannel:
                                     "one_time_keyboard": True}
         res = self._api("sendMessage", body)
         if media_url and media_url.startswith("https://"):  # o Telegram busca a imagem: precisa ser um endereço público
-            try:
-                self._api("sendPhoto", {"chat_id": chat, "photo": media_url})
-            except Exception as e:  # noqa: BLE001  (o texto, com o link, já foi: a imagem é um extra)
-                log.warning("imagem não enviada pelo Telegram: %s", e)
+            def foto():
+                try:
+                    if config.is_demo() or config.is_production():
+                        requests.get(media_url, timeout=180)  # espera o mapa ficar pronto: o Telegram desiste em poucos segundos
+                    self._api("sendPhoto", {"chat_id": chat, "photo": media_url})
+                except Exception as e:  # noqa: BLE001  (o texto, com o link, já foi: a imagem é um extra)
+                    log.warning("imagem não enviada pelo Telegram: %s", type(e).__name__)
+            if config.is_demo() or config.is_production():
+                threading.Thread(target=foto, name="balk-foto", daemon=True).start()
+            else:
+                foto()
         return str(res.get("message_id")) if res.get("message_id") is not None else None
 
     def ask_contact(self, chat_id: str, text: str) -> None:

@@ -30,7 +30,7 @@ test_report_limiter = security.RateLimiter(12, 86400)  # por conta de teste
 report_limiter_site = security.RateLimiter(REPORTS_PER_DAY, 86400)  # por produtor
 api = APIRouter(prefix="/api")
 pages = APIRouter()
-signup_limiter = security.RateLimiter(20, 3600)  # por IP: pedidos de código (além dos limites por telefone, em auth.py)
+signup_limiter = security.RateLimiter(60, 3600)  # por IP: pedidos de código (além dos limites por telefone, em auth.py)
 verify_limiter = security.RateLimiter(30, 600)
 geocode_limiter = security.RateLimiter(60, 60)
 link_limiter = security.RateLimiter(30, 60)
@@ -426,7 +426,7 @@ def me_delete(body: DeleteIn, response: Response, s: dict = Session):
 
 # ------------------------------------------------------------------ conta de teste (app/teste.py)
 TEST_MESSAGES_PER_MIN = 20
-test_limiter = security.RateLimiter(120, 3600)  # por IP: contas de teste (avaliadores podem dividir a mesma rede)
+test_limiter = security.RateLimiter(600, 3600)  # por IP: contas de teste (avaliadores podem dividir a mesma rede)
 test_msg_limiter = security.RateLimiter(TEST_MESSAGES_PER_MIN, 60)  # por conta
 _test_busy: set[int] = set()  # contas com uma mensagem em processamento (uma análise por vez)
 

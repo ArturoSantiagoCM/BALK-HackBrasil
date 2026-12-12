@@ -24,24 +24,24 @@ PAGINAS = [  # (caminho, título, o que tem)
 ]
 
 
-@router.get("/robots.txt", include_in_schema=False)
+@router.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
 def robots():
-    base = config.public_base_url()
+    base = config.site_url()
     # links pessoais (relatório, histórico, mapa) ficam de fora dos buscadores; o resto do site é aberto a todos
     return PlainTextResponse(f"User-agent: *\nAllow: /\nDisallow: /h/\nDisallow: /m/\n\nSitemap: {base}/sitemap.xml\n")
 
 
-@router.get("/sitemap.xml", include_in_schema=False)
+@router.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
 def sitemap():
-    base = config.public_base_url()
+    base = config.site_url()
     urls = "".join(f"<url><loc>{escape(base + path)}</loc></url>" for path, _, _ in PAGINAS)
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                     + urls + "</urlset>", media_type="application/xml")
 
 
-@router.get("/llms.txt", include_in_schema=False)
+@router.api_route("/llms.txt", methods=["GET", "HEAD"], include_in_schema=False)
 def llms():
-    base, a = config.public_base_url(), exemplo.area()
+    base, a = config.site_url(), exemplo.area()
     bot = config.telegram_bot_username()
     tg = f"https://t.me/{bot}?start=teste" if bot else f"{base}/app/tutorial.html"
     paginas = "\n".join(f"- [{t}]({base}{path}): {d}" for path, t, d in PAGINAS)

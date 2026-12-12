@@ -133,6 +133,14 @@ def public_base_url() -> str:
     return os.getenv("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
 
 
+SITE_OFICIAL = "https://balk.ctrlaltelite-balk.workers.dev"  # domínio público do BALK (Cloudflare), que repassa tudo ao servidor do Render
+
+
+def site_url() -> str:
+    """Endereço divulgado do site: robots.txt, sitemap.xml e llms.txt usam só ele (um domínio, sem duplicidade)."""
+    return os.getenv("SITE_URL", SITE_OFICIAL if is_demo() else public_base_url()).rstrip("/")
+
+
 def auth_secret() -> str:
     """Segredo do HMAC dos códigos de verificação. Em dev, sem variável, usa um valor fixo de desenvolvimento."""
     return os.getenv("BALK_AUTH_SECRET") or "balk-dev-only-secret-not-for-production"

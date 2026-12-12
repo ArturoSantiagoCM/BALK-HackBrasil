@@ -130,7 +130,7 @@ def test_nome_de_imagem_malicioso_e_recusado():
 
 
 def test_limite_de_requisicoes_na_pagina_do_relatorio():
-    codigos = [client.get("/r/" + "b" * 22).status_code for _ in range(62)]
+    codigos = [client.get("/r/" + "b" * 22).status_code for _ in range(report_limiter.limit + 5)]
     assert codigos.count(429) >= 1 and codigos[0] == 404
 
 

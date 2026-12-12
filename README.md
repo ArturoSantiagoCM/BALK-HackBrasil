@@ -13,20 +13,20 @@ colheita e melhor hora de saída da carga.
 | | |
 |---|---|
 | **Trilha** | Logística & automação (o BALK automatiza o fluxo de informação do campo: dados abertos → análise → mensagem → resposta do produtor → equipe e cooperativa) |
-| **Demo (sem instalar nada)** | <https://balk-demo.onrender.com> |
+| **Demo (sem instalar nada)** | <https://balk.ctrlaltelite-balk.workers.dev> |
 | **Vídeo (até 3 min)** | [[link do vídeo]](https://youtu.be/SZi8SZr_2pE?si=-n8xbw4Tr7GxSYKJ) |
 | **Repositório** | <https://github.com/ArturoSantiagoCM/BALK-HackBrasil> (branch `main`) |
 
 **Como o júri testa, em 5 minutos:**
-1. **Sem entrar:** abra o [exemplo pronto](https://balk-demo.onrender.com/app/exemplo.html), uma análise real de um campo
+1. **Sem entrar:** abra o [exemplo pronto](https://balk.ctrlaltelite-balk.workers.dev/app/exemplo.html), uma análise real de um campo
    público de pesquisa, com os dados, os mapas e a conta da nota.
-2. **Com um clique:** em [Começar o teste](https://balk-demo.onrender.com/app/teste.html), entre sem telefone, e-mail ou
+2. **Com um clique:** em [Começar o teste](https://balk.ctrlaltelite-balk.workers.dev/app/teste.html), entre sem telefone, e-mail ou
    senha. O tutorial analisa a área de exemplo no próprio site e leva ao bot **@BALK_demo_bot** no Telegram: mande **Oi** e a análise chega na hora. Lá o local
    pode ser a área de exemplo (**EXEMPLO**), latitude e longitude (**-23.1998, -51.1736**) ou o desenho no mapa (**MAPA**).
 3. **Conta de produtor:** no bot, toque em **Compartilhar meu número**, mande **Oi** e faça o cadastro respondendo às perguntas (pin de localização,
    cultura, data do plantio).
 
-O servidor gratuito dorme depois de 15 minutos sem acesso. Para evitar isso, o próprio servidor pede `/health` a cada 5
+O domínio público é um repasse do Cloudflare para o servidor do Render (`balk-demo.onrender.com`). O servidor gratuito dorme depois de 15 minutos sem acesso. Para evitar isso, o próprio servidor pede `/health` a cada 5
 minutos (`app/keepalive.py`), e o GitHub faz o mesmo pedido de fora (`.github/workflows/keepalive.yml`).
 
 ### Canais de mensagem: o que está na entrega e o que vem depois

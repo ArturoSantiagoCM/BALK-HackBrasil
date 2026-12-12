@@ -61,7 +61,8 @@ def data_table(p: Producer, stats: Optional[SpatialStats], weather: Weather, cli
     hrs = weather.hours
     rows.append({
         "camada": "Previsão do tempo (próximas 72 horas)",
-        "fonte": {"simulado": "SIMULADO (demonstração)", "cache": "Open-Meteo (cache)"}.get(weather.source, "Open-Meteo"),
+        "fonte": {"simulado": "SIMULADO (demonstração)", "cache": "Open-Meteo (cache)",
+                  "met-norway": "MET Norway (CC BY 4.0); chance de chuva e evapotranspiração estimadas pelo BALK"}.get(weather.source, "Open-Meteo"),
         "data": hrs[0]["time"][:10] if hrs else None, "resolucao": "horária, grade de alguns km",
         "valor": (f"mínima {min(h['temp'] for h in hrs):.0f}°C, máxima {max(h['temp'] for h in hrs):.0f}°C, "
                   f"chuva total {sum(h['rain_mm'] for h in hrs):.0f} mm") if hrs else "sem dado",

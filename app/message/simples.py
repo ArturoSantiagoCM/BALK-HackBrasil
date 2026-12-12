@@ -102,6 +102,8 @@ def relatorio(rep) -> str:
         linhas.append("O que eu recomendo: " + t[0].lower() + t[1:])
     else:
         linhas.append("O que eu recomendo: siga cuidando como está. Não vi problema agora.")
+    if rep.sem_clima:
+        linhas.append("Hoje eu não consegui ver a previsão do tempo.")
     if r.get("cena_antiga"):
         linhas.append("A foto do satélite não é recente, então confira no campo.")
     elif foco.confidence == "baixa":

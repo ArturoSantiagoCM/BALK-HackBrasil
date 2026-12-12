@@ -63,7 +63,11 @@ def _make_report(p, now, weather, stats, ranking, climate, alerts, relations_, m
     token = db.create_report(p.id, data, config.report_ttl_days())
     if prerender_images:  # primeiro relatório: o link já abre com os mapas prontos
         try:
-            report.prerender(p.id, token, data, p.lat, p.lon, data["chuva_mes_mm"])
+            pronto = {**data, "_producer_id": p.id, "_token": token}
+            if config.is_demo() or config.is_production():
+                report.draw_in_background(pronto)  # no servidor gratuito os mapas levam quase 1 minuto: a mensagem não espera
+            else:
+                report.ensure_images(pronto)
         except Exception:  # noqa: BLE001  (sem imagem a página ainda abre; elas são geradas na primeira visita)
             log.exception("falha ao gerar as imagens do relatório")
     return f"{config.public_base_url()}/r/{token}", token
@@ -107,6 +111,8 @@ def _analyze_unit(p, plot: Optional[dict], full: bool, now: datetime, multi: boo
     else:
         first_on_weather = False
     weather = shared["weather"]
+    # as fontes caíram e o modo auto entregou clima simulado: nenhuma pessoa recebe conselho feito com ele
+    sem_clima = weather.source == "simulado" and config.data_mode() == "auto"
     stats, ranking, map_url, relations_, climate, sem_imagem = None, [], None, None, None, False
     sat = config.rules().get("satelite", {})
     season, hist = None, None
@@ -148,8 +154,10 @@ def _analyze_unit(p, plot: Optional[dict], full: bool, now: datetime, multi: boo
                           "cena_antiga": age is not None and age > sat.get("aviso_apos_dias", 30),
                           "atencao_agua": water_attention(stats.moisture_class, wb["saldo_mm"],
                                                           config.rules().get("agua", {}).get("balanco_deficit_mm", -5))}
-    alerts = evaluate(p, weather, stats, now=now, ndvi_history=hist, plot_id=plot_id, already=already,
-                      skip=None if first_on_weather else {"pulverizacao"})
+    if sem_clima and relations_:
+        relations_["atencao_agua"] = False
+    alerts = [] if sem_clima else evaluate(p, weather, stats, now=now, ndvi_history=hist, plot_id=plot_id, already=already,
+                                           skip=None if first_on_weather else {"pulverizacao"})
     messages = []
     if full:
         foco = (p.crop if any(v.crop == p.crop for v in ranking) else max(ranking, key=lambda v: v.score).crop) if ranking else None
@@ -157,7 +165,8 @@ def _analyze_unit(p, plot: Optional[dict], full: bool, now: datetime, multi: boo
         so_clima = stats is None and not sem_imagem  # cadastro por município: relatório do clima dos próximos dias
         rep = Report(ranking=ranking, stats=stats, crop_pref=p.crop, map_url=None, only_weather=stats is None,
                      relations=relations_, sem_imagem=sem_imagem, plot_name=label, crop_source=crop_source, fora=fora, exemplo=polygon == exemplo.area()["geometry"],
-                     weather_days=weather_days(weather.hours, now.date()) if so_clima else None)
+                     sem_clima=sem_clima,
+                     weather_days=weather_days(weather.hours, now.date()) if so_clima and not sem_clima else None)
         messages.append({"kind": "report", "type": "relatorio", "text": render(rep, p.channel, p.lang),
                          "sms_text": render(rep, "sms", p.lang), "media_url": None, "confidence": None, "evidence": None,
                          "so_clima": so_clima and not rep.weather_days})  # sem resumo do clima, não há o que enviar

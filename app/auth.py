@@ -5,7 +5,7 @@ WhatsApp (SMS se falhar) -> ele digita o código -> a sessão abre (cookie opaco
 BALK manda no WhatsApp ("MAPA"): abre o site já identificado.
 
 Defesas: código aleatório (secrets), guardado só como HMAC com segredo do servidor; vale 10 min e uma única vez; 5 tentativas;
-limite por telefone (3 por hora, 1 por minuto) e por IP (10 por hora); sessão = token aleatório guardado só como hash;
+limite por telefone (3 por hora, 1 por minuto) e por IP (30 por hora); sessão = token aleatório guardado só como hash;
 cookie HttpOnly + SameSite=Lax (+ Secure em https); chamadas que alteram dados exigem a mesma origem (anti-CSRF).
 """
 import hashlib
@@ -24,7 +24,7 @@ COOKIE = "balk_session"
 CODE_TTL_MIN = 10
 MAX_ATTEMPTS = 5
 PER_PHONE_HOUR = 3
-PER_IP_HOUR = 10
+PER_IP_HOUR = 30  # pelo domínio do Cloudflare, várias pessoas chegam com o mesmo IP; o limite por telefone é o que protege
 COOLDOWN_S = 60
 SESSION_DAYS = 30
 CODE_RE = __import__("re").compile(r"^\d{6}$")
@@ -125,7 +125,7 @@ def same_origin(request: Request) -> bool:
         return not secure_cookie()  # sem cabeçalho: só aceito em desenvolvimento (testes, curl)
     o = urlparse(origin)
     host = request.headers.get("host", "")
-    allowed = {host, urlparse(config.public_base_url()).netloc}
+    allowed = {host, urlparse(config.public_base_url()).netloc, urlparse(config.site_url()).netloc}
     return o.netloc in allowed
 
 

@@ -906,3 +906,7 @@ footer .legal {
 @media (max-height: 480px) and (orientation: landscape) {
   header { position: static; }
 }
+
+.faq { margin: 1.4rem 0 0; display: grid; gap: 1.2rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.faq dt { font-weight: 600; margin: 0 0 .3rem; }
+.faq dd { margin: 0; color: var(--muted); line-height: 1.6; }

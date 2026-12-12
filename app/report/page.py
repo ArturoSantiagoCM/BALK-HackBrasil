@@ -273,6 +273,9 @@ def render_page(d: dict, img_dir: Optional[Path] = None, img_base: str = "img", 
 
     imgs = {i["arquivo"][:-4]: i for i in d.get("imagens", [])}
     maps = [imgs[k] for k in ("ndvi", "ndmi", "slope", "tpi", "zonas", "anomalia", "erosao") if k in imgs]
+    if d.get("imagens_pendentes"):
+        sec("mapas", "Mapas da área", "<p>Os mapas estão sendo desenhados. Esta página se atualiza sozinha e eles aparecem "
+                                      "aqui em cerca de 1 minuto. O resto da análise já está completo.</p>")
     if maps:
         sec("mapas", "Mapas da área", "<p class=\"small\">Cada mapa mostra uma camada, no estilo de um projeto de SIG: "
                                       "contorno tracejado = área analisada, barra de escala, norte e legenda.</p>"
